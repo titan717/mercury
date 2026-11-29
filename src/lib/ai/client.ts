@@ -1,5 +1,7 @@
 import type { AiChatRequest, AiProvider, AiStreamEvent } from "@shared";
 import { AI_URL } from "../../config";
+import { mockChatStream, mockConfirm, mockStop } from "../../api/mock/ai";
+import { MODELS, modelDisplayName } from "./catalog";
 
 export class AiHttpError extends Error {
   constructor(public status: number, message: string) {
@@ -36,6 +38,11 @@ function headersFor(h: StreamHeaders): Record<string, string> {
 
 /** POST /v1/chat and yield parsed SSE events from the ReadableStream. */
 export async function* streamChat(body: AiChatRequest, h: StreamHeaders, signal: AbortSignal): AsyncGenerator<AiStreamEvent> {
+  // The keyless demo provider runs in the browser (this repo has no AI service).
+  if (body.provider === "mock") {
+    yield* mockChatStream(body, signal);
+    return;
+  }
   let res: Response;
   try {
     res = await fetch(`${AI_URL}/v1/chat`, { method: "POST", headers: headersFor(h), body: JSON.stringify(body), signal });
@@ -80,6 +87,7 @@ export async function* streamChat(body: AiChatRequest, h: StreamHeaders, signal:
 }
 
 export async function stopRun(runId: string) {
+  mockStop(runId);
   try {
     await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/stop`, { method: "POST" });
   } catch {
@@ -87,7 +95,8 @@ export async function stopRun(runId: string) {
   }
 }
 
-export async function confirmCall(runId: string, call_id: string, approve: boolean) {
+export async function confirmCall(runId: string, call_id: string, approve: boolean, provider?: AiProvider) {
+  if (provider === "mock") return mockConfirm(runId, call_id, approve);
   const res = await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/confirm`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -104,6 +113,7 @@ export interface ModelOption {
 }
 
 export async function fetchModels(provider: AiProvider, key: string, signal?: AbortSignal): Promise<ModelOption[]> {
+  if (provider === "mock") return MODELS.map((m) => ({ id: m.id, name: modelDisplayName(m) }));
   const res = await fetch(`${AI_URL}/v1/models?provider=${provider}`, { headers: key ? { "x-provider-key": key } : {}, signal }).catch((e) => {
     throw new Error(networkMessage(e));
   });

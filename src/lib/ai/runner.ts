@@ -250,7 +250,7 @@ export async function answerConfirm(chatId: string, callId: string, approve: boo
     }));
   set(approve ? "approved" : "denied");
   try {
-    await confirmCall(l.runId, callId, approve);
+    await confirmCall(l.runId, callId, approve, useAiSettings.getState().provider);
   } catch (e) {
     set("pending");
     throw e;

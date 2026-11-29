@@ -1,3 +1,4 @@
+import { ASSISTANT_NAME } from "../../lib/ai/settings";
 import { useState } from "react";
 import { AlertTriangle, Brain, Check, ChevronDown, CircleSlash, Hammer, Loader2, PenLine, ShieldAlert, X } from "lucide-react";
 import { Button } from "../../ui";
@@ -92,7 +93,10 @@ export function ToolCard({ part, chatId, live }: { part: ToolPart; chatId: strin
       {pending && (
         <div className="ai-confirm">
           <p>
-            <ShieldAlert size={15} /> The assistant wants to <strong>{toolLabel(part.name).toLowerCase()}</strong>. Allow it?
+            <ShieldAlert size={15} />
+            <span>
+              {ASSISTANT_NAME} needs your OK for <strong>{toolLabel(part.name).toLowerCase()}</strong>. Allow it?
+            </span>
           </p>
           <div className="row">
             <Button size="sm" variant="secondary" icon={<X size={15} />} loading={busy === "deny"} disabled={!!busy} onClick={() => answer(false)}>

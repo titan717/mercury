@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AiProvider, Effort, EffortLevel } from "@shared";
 import { toEffort } from "./effort";
+import { bestFor, findModel, modelDisplayName } from "./catalog";
 
 /** AI settings live on this device only (localStorage "secrets.ai.settings"). Keys never leave the browser except as request headers to the AI service. */
 export interface AiSettingsState {
@@ -10,6 +11,10 @@ export interface AiSettingsState {
   models: { gemini: string; openrouter: string; mock: string };
   /** "best" lets the service pick; "fast" models are preferred on instant effort. */
   modelChoice: "best" | "pinned";
+  /** Model picked in the Models sheet (catalog id), or null for Best. */
+  pick: string | null;
+  /** Demo plan. Catalog models are locked on Free (blueprint p6–7) and open on Apex. */
+  plan: "free" | "apex";
   effort: EffortLevel;
   customSteps: number;
   thinkingBudget: number;
@@ -39,6 +44,8 @@ export const useAiSettings = create<AiSettingsState>()(
       keys: { gemini: "", openrouter: "" },
       models: { ...DEFAULT_MODELS },
       modelChoice: "best",
+      pick: null,
+      plan: "free",
       effort: "medium",
       customSteps: 12,
       thinkingBudget: 4096,
@@ -53,11 +60,12 @@ export const useAiSettings = create<AiSettingsState>()(
     }),
     {
       name: "secrets.ai.settings",
-      version: 2,
-      migrate: (state) => {
+      version: 3,
+      migrate: (state, version) => {
         const s = (state ?? {}) as Partial<AiSettingsState>;
-        // v1 had no instant/ultra and pinned models only.
-        return { modelChoice: "pinned", memoryEnabled: true, bridgeSync: false, bridgeToken: "", ...s } as AiSettingsState;
+        // v1 had no instant/ultra and pinned models only; v3 adds the model catalog and plan.
+        const base = version < 2 ? { modelChoice: "pinned" as const } : {};
+        return { memoryEnabled: true, bridgeSync: false, bridgeToken: "", ...base, pick: null, plan: "free", ...s } as AiSettingsState;
       },
       partialize: ({ autoApprove: _a, set: _s, ...rest }) => rest as Partial<AiSettingsState>,
     },
@@ -66,12 +74,17 @@ export const useAiSettings = create<AiSettingsState>()(
 
 export function currentModel(s: AiSettingsState, override?: string): string {
   if (override) return override;
+  if (s.provider === "mock") return findModel(s.pick)?.id ?? bestFor(s.effort).id;
   if (s.modelChoice === "best") return s.effort === "instant" ? FAST_MODELS[s.provider] : DEFAULT_MODELS[s.provider];
   return s.models[s.provider] || DEFAULT_MODELS[s.provider];
 }
 
 /** Short display name for the header chip. */
 export function modelLabel(s: AiSettingsState): string {
+  if (s.provider === "mock") {
+    const m = findModel(s.pick);
+    return m ? modelDisplayName(m) : "Best";
+  }
   if (s.modelChoice === "best") return `${ASSISTANT_NAME} · Best`;
   const id = s.models[s.provider] || DEFAULT_MODELS[s.provider];
   const short = id.split("/").pop() ?? id;

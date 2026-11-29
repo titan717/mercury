@@ -5,6 +5,7 @@
  */
 import type { AiChatRequest, AiStreamEvent } from "@shared";
 import { uuid } from "../../lib/id";
+import { bestFor, findModel, modelDisplayName } from "../../lib/ai/catalog";
 
 interface Pending {
   callId: string;
@@ -71,6 +72,16 @@ const OPENERS = [
   "Let’s make this simple.",
 ];
 
+const GREETING = /^(hi|hey|hello|yo|sup|hiya|good (morning|afternoon|evening))\b/i;
+
+/** p22: "Hey! Good morning. How's your Saturday starting out?" */
+function greetingReply(now = new Date()): string {
+  const h = now.getHours();
+  const part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+  const day = now.toLocaleDateString("en-US", { weekday: "long" });
+  return `Hey! Good ${part}. How's your ${day} ${part === "morning" ? "starting out" : "going"}?`;
+}
+
 const CLOSERS = [
   "Want me to turn this into a message or a checklist?",
   "I can draft something you can send, if you like.",
@@ -85,15 +96,29 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
   const opener = OPENERS[Math.floor(Math.random() * OPENERS.length)];
   const closer = CLOSERS[Math.floor(Math.random() * CLOSERS.length)];
 
+  const model = findModel(body.model) ?? bestFor(body.effort.level);
+  const started = Date.now();
   yield { type: "run", run_id: runId };
-  yield { type: "reasoning", delta: `Reading “${topic}” and checking what context is available.` };
+  yield { type: "reasoning", delta: `Reading “${topic}” and checking what context is available. Answering with ${modelDisplayName(model)}.` };
   await sleep(380, signal);
   if (signal.aborted) {
     yield { type: "done", reason: "stopped" };
     return;
   }
+  yield { type: "thinking.summary", seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) };
 
-  const answer = `${opener}\n\n${topic.endsWith("?") ? "Short answer: yes — and the details matter more than the headline." : "The short version: start with the smallest version that feels good, then let it grow."} I’d keep one clear goal, remove anything that doesn’t serve it, and give yourself a deadline you can actually keep.\n\n${closer}`;
+  const greeting = GREETING.test(lastUser);
+  if (!greeting && lastUser.length > 12) {
+    // p21: a short "Searching the web…" activity before the answer.
+    yield { type: "activity", label: "Searching the web…" };
+    await sleep(500, signal);
+    yield { type: "activity", label: `Reading 4 sources about “${topic.slice(0, 40)}”` };
+    await sleep(300, signal);
+  }
+
+  const answer = greeting
+    ? greetingReply()
+    : `${opener}\n\n${topic.endsWith("?") ? "Short answer: yes — and the details matter more than the headline." : "The short version: start with the smallest version that feels good, then let it grow."} I’d keep one clear goal, remove anything that doesn’t serve it, and give yourself a deadline you can actually keep.\n\n${closer}`;
 
   for (const word of answer.split(/(\s+)/)) {
     if (signal.aborted) {
@@ -105,7 +130,7 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
     await sleep(word.trim() ? 18 + Math.random() * 22 : 4, signal);
   }
 
-  if (body.agent_mode) {
+  if (body.agent_mode && !greeting) {
     const maxSteps = body.effort.maxSteps ?? 8;
     await sleep(320, signal);
     if (signal.aborted) {
