@@ -94,3 +94,32 @@ follows the blueprint page named in `BLUEPRINT-CHECKLIST.md`.
 The blueprint's phone pages have no desktop versions. On desktop (≥861 px) the same screens sit in
 the shell's content column (max 440–680 px), next to the sidebar from the overview mockup (p64).
 Onboarding and sign-in are a centred phone-width column.
+
+## AI blueprint (ai.secrets blueprint ui.pdf, 22 pages)
+
+- **Branding:** the blueprint is captured from Perplexity. "perplexity" wordmark → Secrets logo +
+  "secrets"; "Computer" → Grace; the teal accent → the app accent (Midnight by default), so the
+  setup card, Max badges, toggles, checks and "All 335 providers" follow the accent you pick.
+- **Model data:** names, order, Max/New badges and Thinking suffixes are from p6–7. The one-line
+  model descriptions (tooltips) are ours. The Best icon is drawn as a line glyph in the shape of the
+  Secrets mark. OpenAI, Grok, GLM and Outlook marks are drawn by hand (not in Simple Icons); the
+  other brand marks come from Simple Icons (CC0).
+- **Locks:** every model is locked in the blueprint. We read this as the Free plan: locked rows open
+  Apex, and Apex has a demo "Try Apex" switch (no billing) that unlocks them.
+- **Mascot chip:** reads "Grace 3.5" while Best is selected (p1); otherwise the picked model.
+- **Greeting (p1):** top-left under the header, regular size (was centred and large).
+- **Cut-off text:** descriptions the blueprint truncates with "…" are completed in the same voice.
+- **Plugins Discover vs Installed:** p11 shows "+" on skills that p12 shows as installed. We show a
+  check for installed items in Discover so the two tabs agree.
+- **Search (p13):** results rank by word match, then each section is topped up with related items
+  you haven't installed, which reproduces the blueprint's "ship a full" results.
+- **Sources (p17):** the blueprint shows GitHub connected. Connectors count what you have installed
+  and switched on, so a fresh account shows 0 until you install GitHub.
+- **Start something new (p8–9):** the photo background is a CSS glow-and-dots art, not an image.
+- **Teammate art (p8):** drawn as SVG shapes in the same colours.
+- **Not in the blueprint:** Library, Artifacts and Teammates pages, the setup checklist contents,
+  the session Privacy dialog, the provider directory list and the Manual form follow the closest
+  blueprint patterns (back-arrow page, dark list rows, pill buttons). Sessions and Plugins were added
+  to the Grace drawer so the agent screens can be reached.
+- **Simulation:** sessions, steps, artifacts, plugins and providers are browser-only mock data.
+  Incognito sessions are never written to storage and are removed when you close them.

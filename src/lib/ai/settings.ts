@@ -83,7 +83,8 @@ export function currentModel(s: AiSettingsState, override?: string): string {
 export function modelLabel(s: AiSettingsState): string {
   if (s.provider === "mock") {
     const m = findModel(s.pick);
-    return m ? modelDisplayName(m) : "Best";
+    // AI blueprint p1: the mascot chip reads "Grace 3.5" while Best is selected.
+    return m ? modelDisplayName(m) : `${ASSISTANT_NAME} 3.5`;
   }
   if (s.modelChoice === "best") return `${ASSISTANT_NAME} · Best`;
   const id = s.models[s.provider] || DEFAULT_MODELS[s.provider];

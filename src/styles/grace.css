@@ -139,7 +139,9 @@
 
 /* ---------- Home ---------- */
 .g-home { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: clamp(24px, 9vh, 120px) var(--s-6) var(--s-6); gap: var(--s-4); text-align: center; }
-.g-greet { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; max-width: 16ch; }
+.g-greet { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.35; align-self: stretch; text-align: left; max-width: 760px; width: 100%; margin: 0 auto; }
+/* AI blueprint p1: greeting sits top-left under the header. */
+.g-home:has(> .g-greet) { padding-top: var(--s-4); }
 .g-incog h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); font-weight: 600; letter-spacing: -0.02em; }
 .g-incog p { color: var(--g-text-2); max-width: 36ch; margin: var(--s-3) auto 0; line-height: 1.5; }
 .g-proj-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: var(--g-raise); border: 1px solid var(--g-line); color: var(--g-text-2); font-size: var(--text-sm); }

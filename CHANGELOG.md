@@ -4,6 +4,29 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 
 ## [Unreleased]
 
+### Added (AI blueprint, `docs/BLUEPRINT-CHECKLIST.md` → AI blueprint)
+- **Models sheet (p6–7):** Best plus the 11 blueprint models (GPT-6.2 Sol/Astra, Gemini 4 Carbon/Neon,
+  Claude Sonnet/Opus 5.5, Claude Fable 5.2, Kimi K3, GLM 5.3, Grok 4.7, Nemotron 3.5 Super VL) with
+  brand icons, Max/New badges and Thinking suffixes. Locked on the Free plan; Apex (demo plan switch)
+  unlocks them and the picked model is used for Grace chats.
+- **Grace agent (`/ai/agent`, p5, p14–18):** setup progress (0/3), recents, "Put Grace to work"
+  suggestions with refresh, ask/do composer with Model chip, dictation and file attach, incognito
+  mode, and a session view with live steps, worked-for timer, follow-ups, stop, Sources (Web,
+  Connectors), rename, privacy link and delete.
+- **Account panel (`/ai/account`, p8–9):** Automations, Artifacts, Plugins, Projects, Teammates
+  (create), Sessions with All/Ask/Do filter and "Start something new".
+- **Plugins (`/ai/plugins`, p10–13):** Plugins/Skills × Discover/Installed, install, on/off toggles
+  and search.
+- **Custom providers (`/ai/providers`, p19):** Connect grid, "All 335 providers" directory, Manual
+  OpenAI/Anthropic-compatible endpoints, keys on this device.
+- Library, Artifacts and Teammates pages; Sessions and Plugins in the Grace drawer.
+
+### Fixed (AI)
+- The demo AI provider streamed from a removed local service and every chat failed with "Can't reach
+  the AI service". It now runs in the browser, with a thought summary, web-search activity and a
+  time-of-day greeting (p20–22).
+- Approval prompt grammar ("The assistant wants to drafting message").
+
 ### Changed
 - Default accent is now Midnight blue (new first gradient, `g-midnight`). Existing installs on the old
   purple default move to Midnight once; the purple Secrets gradient is still in Colors.

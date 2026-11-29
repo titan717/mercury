@@ -49,3 +49,20 @@ blueprint is captured in); System / Light / Dark reuse the same structure with t
 | 59–60, 62–63 | Discord Nitro references | — | reference only | n/a |
 | 64 | Secrets overview: desktop chat (sidebar, list, chat, info panel), desktop notes, mobile home | `/chats`, `/notes` | `routes/Shell.tsx`, `routes/chats/*`, `routes/notes/*` | done |
 | 65–66 | Mascot, logo | — | `assets/`, `public/` | used as-is |
+
+## AI blueprint (ai.secrets blueprint ui.pdf)
+
+| Page | Screen | Route | Code | Status |
+|---|---|---|---|---|
+| 1 | Grace home (mascot, model chip, greeting, composer) | `/ai` | `routes/ai/AiPage.tsx`, `TopBar.tsx`, `Composer.tsx` | done |
+| 2–3 | Effort slider (Ultra / Instant) | `/ai` | `routes/ai/EffortSlider.tsx` | done |
+| 4 | Grace drawer | `/ai` | `routes/ai/GraceNav.tsx` | done (+ Sessions, Plugins) |
+| 5, 15, 18 | Agent home: setup n/3, recents, suggestions, composer | `/ai/agent` | `routes/ai/agent/AgentHome.tsx`, `AgentComposer.tsx` | done |
+| 6–7 | Models sheet | `/ai` (model chip), `/ai/agent` (Model) | `routes/ai/ModelSheet.tsx`, `lib/ai/catalog.ts` | done |
+| 8–9 | Account panel | `/ai/account` | `routes/ai/agent/Account.tsx` | done |
+| 10–13 | Plugins, Skills, Installed, search | `/ai/plugins` | `routes/ai/agent/Plugins.tsx` | done |
+| 14 | Incognito mode | `/ai/agent` | `routes/ai/agent/AgentHome.tsx` | done |
+| 16 | Session menu (Worked for, Rename, Privacy, Delete) | `/ai/agent/s/:id` | `routes/ai/agent/AgentSession.tsx` | done |
+| 17 | Sources (Web, Connectors) | `/ai/agent/s/:id` | `routes/ai/agent/AgentSession.tsx` | done |
+| 19 | Custom providers | `/ai/providers` | `routes/ai/pages/Providers.tsx` | done |
+| 20–22 | Conversation: thought summary, web activity, actions | `/ai/:chatId` | `routes/ai/AiThread.tsx`, `Message.tsx`, `api/mock/ai.ts` | done |

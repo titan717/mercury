@@ -41,7 +41,7 @@ To point at a real API later, copy `.env.example` to `.env.local` and set `VITE_
 
 | Path | What |
 |---|---|
-| `src/routes` | Screens: auth/onboarding, chats, docks, calls, ai (Grace), profile, settings, What's new, workspace (notes, tasks, vault, moments) |
+| `src/routes` | Screens: auth/onboarding, chats, docks, calls, ai (Grace chat, agent sessions, models, plugins, providers), profile, settings, What's new, workspace (notes, tasks, vault, moments) |
 | `src/ui` | UI kit (buttons, inputs, sheets, coachmarks, blueprint primitives in `bp.tsx`) |
 | `src/styles` | Design tokens (`tokens.css`, `bp.css`) for System, Light, Dark and Black themes |
 | `src/stores` | Zustand stores (session, settings, chat, ui, toast) |
