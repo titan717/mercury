@@ -22,6 +22,7 @@ import { AiSettingsModal } from "./AiSettings";
 import { useAiUi } from "./uiState";
 import "../../styles/ai.css";
 import "../../styles/grace.css";
+import "../../styles/agent.css";
 
 const ProjectsPage = lazy(() => import("./pages/Projects"));
 const ProjectDetail = lazy(() => import("./pages/Projects").then((m) => ({ default: m.ProjectDetail })));
@@ -33,6 +34,13 @@ const SharedPage = lazy(() => import("./pages/Shared"));
 const SharedView = lazy(() => import("./pages/Shared").then((m) => ({ default: m.SharedView })));
 const ProvidersPage = lazy(() => import("./pages/Providers"));
 const ApexPage = lazy(() => import("./pages/Apex"));
+const AgentHome = lazy(() => import("./agent/AgentHome"));
+const AgentSession = lazy(() => import("./agent/AgentSession"));
+const AccountPanel = lazy(() => import("./agent/Account"));
+const PluginsPage = lazy(() => import("./agent/Plugins"));
+const LibraryPage = lazy(() => import("./agent/Lists").then((m) => ({ default: m.LibraryPage })));
+const ArtifactsPage = lazy(() => import("./agent/Lists").then((m) => ({ default: m.ArtifactsPage })));
+const TeammatesPage = lazy(() => import("./agent/Lists").then((m) => ({ default: m.TeammatesPage })));
 
 function firstName(name?: string | null) {
   return (name ?? "").trim().split(/\s+/)[0] || "there";
@@ -161,6 +169,13 @@ export function AiPage() {
             <Route path="shared" element={<SharedPage />} />
             <Route path="providers" element={<ProvidersPage />} />
             <Route path="apex" element={<ApexPage />} />
+            <Route path="agent" element={<AgentHome />} />
+            <Route path="agent/s/:id" element={<AgentSession />} />
+            <Route path="account" element={<AccountPanel />} />
+            <Route path="plugins" element={<PluginsPage />} />
+            <Route path="library" element={<LibraryPage />} />
+            <Route path="artifacts" element={<ArtifactsPage />} />
+            <Route path="teammates" element={<TeammatesPage />} />
             <Route path="s/:shareId" element={<SharedView />} />
             <Route path=":chatId" element={<ThreadRoute />} />
             <Route path="*" element={<Navigate to="/ai" replace />} />

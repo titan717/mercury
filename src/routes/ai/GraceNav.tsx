@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { ArrowLeft, BarChart3, Bookmark, Clock, FolderClosed, Link2, PenLine, Search, Share2, Zap, KeyRound } from "lucide-react";
+import { ArrowLeft, BarChart3, Bookmark, Clock, FolderClosed, Link2, PenLine, Search, Share2, Zap, KeyRound, Monitor, Plug } from "lucide-react";
 import { Avatar } from "../../ui";
 import { useSession } from "../../stores/session";
 import { useAiChats } from "../../lib/ai/chats";
@@ -18,6 +18,8 @@ const LINKS = [
   { to: "/ai/shared", label: "Shared links", icon: Share2 },
   { to: "/ai/providers", label: "Providers", icon: KeyRound },
   { to: "/ai/apex", label: "Apex", icon: Zap },
+  { to: "/ai/agent", label: "Sessions", icon: Monitor },
+  { to: "/ai/plugins", label: "Plugins", icon: Plug },
 ];
 
 /** Left drawer from the blueprint: title + search, section links, Recents, New chat + avatar. */

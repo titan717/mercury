@@ -8,7 +8,7 @@ import { EffortSlider } from "./EffortSlider";
 import { Popover } from "./Popover";
 import { toast } from "../../stores/toast";
 
-type SpeechRec = {
+export type SpeechRec = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
@@ -19,7 +19,7 @@ type SpeechRec = {
   onerror: ((e: { error: string }) => void) | null;
 };
 
-function speechCtor(): (new () => SpeechRec) | null {
+export function speechCtor(): (new () => SpeechRec) | null {
   const w = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }

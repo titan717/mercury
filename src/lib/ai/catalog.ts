@@ -113,9 +113,18 @@ export const PROVIDER_CONNECT = [
   { id: "copilot", name: "GitHub Copilot", sub: "Your Copilot subscription", icon: "copilot" as BrandKey },
   { id: "claude-sub", name: "Claude subscription", sub: "Uses Claude Code's login", icon: "claude" as BrandKey },
   { id: "supergrok", name: "SuperGrok", sub: "Grok subscription or API key", icon: "grok" as BrandKey },
-  { id: "opencode-zen", name: "OpenCode Zen", sub: "Connected · tap to add another", icon: "plug" as BrandKey, connected: true },
+  { id: "opencode-zen", name: "OpenCode Zen", sub: "OpenCode's pay-as-you-go · key", icon: "plug" as BrandKey, connected: true },
   { id: "opencode-go", name: "OpenCode Go", sub: "OpenCode's plan · key", icon: "plug" as BrandKey },
-  { id: "openrouter", name: "OpenRouter", sub: "Connected · tap to add another", icon: "openrouter" as BrandKey, connected: true },
+  { id: "openrouter", name: "OpenRouter", sub: "300+ models · key", icon: "openrouter" as BrandKey, connected: true },
   { id: "anthropic", name: "Anthropic API", sub: "Claude models · key", icon: "anthropic" as BrandKey },
 ];
 export const PROVIDER_TOTAL = 335;
+/** A searchable slice of the provider directory behind "All 335 providers". */
+export const PROVIDER_DIRECTORY = [
+  "Alibaba Cloud", "Amazon Bedrock", "Anthropic", "Azure OpenAI", "Baseten", "Cerebras", "Chutes", "Cloudflare Workers AI",
+  "Cohere", "DeepInfra", "DeepSeek", "Fireworks AI", "GitHub Copilot", "GitHub Models", "Google Gemini", "Google Vertex AI",
+  "Groq", "Hugging Face", "Hyperbolic", "Inception", "Inference.net", "LM Studio", "LiteLLM", "Llama API", "Mistral",
+  "Moonshot AI", "Nebius", "Novita", "NVIDIA NIM", "Ollama", "OpenAI", "OpenCode Go", "OpenCode Zen", "OpenRouter",
+  "Perplexity", "Requesty", "SambaNova", "Scaleway", "SiliconFlow", "Together AI", "Upstage", "Venice", "vLLM", "xAI",
+  "Z.ai", "Zhipu AI",
+];
