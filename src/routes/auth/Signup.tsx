@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown, Eye, EyeOff } from "lucide-react";
 import { create } from "zustand";
-import { api, errorMessage } from "../../lib/api";
+import { api, HttpError } from "../../lib/api";
+import { AUTH_MESSAGES, authError } from "../../lib/authErrors";
+import { Mascot } from "../../ui/Mascot";
+import "./auth.css";
 import { useSession } from "../../stores/session";
 import { useSettings } from "../../stores/settings";
 import { DatePickerDialog, ObScreen, fromIso, longDate } from "./ob";
@@ -12,13 +15,23 @@ const MIN_AGE = 13;
 type Avail = "idle" | "invalid" | "checking" | "available" | "taken" | "error";
 
 /** In-progress sign-up (kept in memory across the three steps). */
-export const useSignupDraft = create<{ name: string; birthday: string | null; username: string; set: (p: Partial<{ name: string; birthday: string | null; username: string }>) => void; reset: () => void }>((set) => ({
+interface Draft {
+  name: string;
+  birthday: string | null;
+  username: string;
+  email: string;
+}
+export const useSignupDraft = create<Draft & { set: (p: Partial<Draft>) => void; reset: () => void }>((set) => ({
   name: "",
   birthday: null,
   username: "",
+  email: "",
   set: (p) => set(p),
-  reset: () => set({ name: "", birthday: null, username: "" }),
+  reset: () => set({ name: "", birthday: null, username: "", email: "" }),
 }));
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const MIN_PASSWORD = 8;
 
 export const normalizeUsername = (v: string) => v.toLowerCase().replace(/^@/, "").replace(/\s+/g, "").replace(/[^a-z0-9_.]/g, "").slice(0, 24);
 
@@ -120,11 +133,9 @@ function BirthdayStep() {
 
 function UsernameStep() {
   const nav = useNavigate();
-  const setSession = useSession((s) => s.setSession);
-  const { name, birthday, username, set, reset } = useSignupDraft();
+  const { name, birthday, username, set } = useSignupDraft();
   const [avail, setAvail] = useState<Avail>("idle");
   const [ideas, setIdeas] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reqId = useRef(0);
   const ref = useRef<HTMLInputElement>(null);
@@ -170,22 +181,10 @@ function UsernameStep() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, avail === "taken"]);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!(avail === "available" || avail === "error")) return ref.current?.focus();
-    setBusy(true);
-    try {
-      const s = await api("POST /v1/auth/signup", { body: { username, display_name: name.trim(), birthday: birthday ?? undefined } });
-      // Brand-new accounts see the first-run tour, not What's new.
-      useSettings.getState().set({ whatsNewSeen: null });
-      setSession(s);
-      reset();
-      nav("/chats", { replace: true });
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+    nav("/signup/account");
   };
 
   const hint =
@@ -205,8 +204,8 @@ function UsernameStep() {
         label="Pick a username"
         onBack={() => nav("/signup/birthday")}
         foot={
-          <button type="submit" className={`ob-pill ${busy ? "busy" : ""}`} disabled={busy}>
-            Create account
+          <button type="submit" className="ob-pill">
+            Next
           </button>
         }
       >
@@ -244,10 +243,119 @@ function UsernameStep() {
   );
 }
 
-/** Sign-up (blueprint p38–44): name → birthday → username. */
+
+function AccountStep() {
+  const nav = useNavigate();
+  const setSession = useSession((s) => s.setSession);
+  const { name, birthday, username, email, set, reset } = useSignupDraft();
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [focus, setFocus] = useState<"email" | "password" | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const pwRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!name.trim() || !birthday || !username) nav("/signup", { replace: true });
+  }, [name, birthday, username, nav]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!EMAIL_RE.test(email.trim())) {
+      setError("Enter a valid email address.");
+      return emailRef.current?.focus();
+    }
+    if (password.length < MIN_PASSWORD) {
+      setError(AUTH_MESSAGES.weak_password);
+      return pwRef.current?.focus();
+    }
+    setBusy(true);
+    try {
+      const s = await api("POST /v1/auth/signup", {
+        body: { username, email: email.trim().toLowerCase(), password, display_name: name.trim(), birthday: birthday ?? undefined },
+      });
+      // Brand-new accounts see the first-run tour, not What's new.
+      useSettings.getState().set({ whatsNewSeen: null });
+      setSession(s);
+      reset();
+      nav("/chats", { replace: true });
+    } catch (err) {
+      const code = err instanceof HttpError ? err.code : "";
+      setError(authError(err));
+      if (code === "username_taken" || code === "invalid_username") nav("/signup/username");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const strength = password.length === 0 ? 0 : password.length < MIN_PASSWORD ? 1 : password.length < 12 ? 2 : 3;
+  return (
+    <form onSubmit={submit} className="contents" noValidate>
+      <ObScreen
+        label="Secure your account"
+        onBack={() => nav("/signup/username")}
+        foot={
+          <button type="submit" className={`ob-pill ${busy ? "busy" : ""}`} disabled={busy}>
+            Create account
+          </button>
+        }
+      >
+        <Mascot className="ob-guide" size={88} state={error ? "think" : focus === "password" ? "sleep" : "wave"} />
+        <h1 className="ob-title">Secure your account</h1>
+        <p className="ob-sub">Your email is for sign-in and recovery. It isn&apos;t shown on your profile.</p>
+        <label className="ob-box">
+          <span>Email</span>
+          <input
+            ref={emailRef}
+            type="email"
+            name="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => set({ email: e.target.value })}
+            onFocus={() => setFocus("email")}
+            onBlur={() => setFocus(null)}
+            autoFocus
+          />
+        </label>
+        <label className="ob-box ob-box-pw" style={{ marginTop: 12 }}>
+          <span>Password</span>
+          <input
+            ref={pwRef}
+            type={show ? "text" : "password"}
+            name="new-password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onFocus={() => setFocus("password")}
+            onBlur={() => setFocus(null)}
+            aria-describedby="ob-pw-hint"
+          />
+          <button type="button" className="ob-eye" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+            {show ? <EyeOff strokeWidth={1.75} /> : <Eye strokeWidth={1.75} />}
+          </button>
+        </label>
+        <div className="ob-meter" data-level={strength} aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
+        <p id="ob-pw-hint" className={`ob-hint ${error ? "bad" : ""}`} role={error ? "alert" : undefined} aria-live="polite">
+          {error ?? `At least ${MIN_PASSWORD} characters. A short sentence works well.`}
+        </p>
+      </ObScreen>
+    </form>
+  );
+}
+
+/** Sign-up (blueprint p38–44): name → birthday → username → email + password. */
 export function Signup() {
   const { pathname } = useLocation();
   if (pathname.startsWith("/signup/birthday")) return <BirthdayStep />;
   if (pathname.startsWith("/signup/username")) return <UsernameStep />;
+  if (pathname.startsWith("/signup/account")) return <AccountStep />;
   return <NameStep />;
 }

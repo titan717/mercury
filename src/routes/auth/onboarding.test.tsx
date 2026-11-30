@@ -90,9 +90,33 @@ describe("Onboarding (p38–47)", () => {
     await waitFor(() => expect(screen.getByText("@maya is taken.")).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText("Username"), { target: { value: "amit_k" } });
     await waitFor(() => expect(screen.getByText("@amit_k is available.")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "Secure your account" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "amit@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "short" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("at least 8 characters");
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct horse" } });
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
     await waitFor(() => expect(screen.getByTestId("chats")).toBeInTheDocument());
-    expect(useSession.getState().user).toMatchObject({ username: "amit_k", display_name: "Amit" });
+    expect(useSession.getState().user).toMatchObject({ username: "amit_k", display_name: "Amit", email: "amit@example.com" });
+  });
+
+  it("account step sends the user back when the username was taken meanwhile", async () => {
+    useSignupDraft.setState({ name: "Maya", birthday: "2000-01-30", username: "maya", email: "m@example.com" });
+    at("/signup/account");
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "long enough pw" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Pick a username" })).toBeInTheDocument());
+  });
+
+  it("maps a wrong password to one friendly line", async () => {
+    at("/login");
+    fireEvent.change(screen.getByLabelText("Email or username"), { target: { value: "ava" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "nope" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Wrong username or password."));
   });
 
   it("rejects birthdays under 13", () => {

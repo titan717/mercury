@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AtSign, CircleCheck, KeyRound, Laptop, Lock, Mail, Trash2 } from "lucide-react";
 import { api, errorMessage } from "../../lib/api";
+import { authError } from "../../lib/authErrors";
+import { isMissingRoute, useIsMissing } from "../../lib/missing";
 import { useSession } from "../../stores/session";
 import { toast } from "../../stores/toast";
 import { Avatar, Group, PillButton, Row, Screen, ScreenBody, ScreenHeader, SectionLabel, Sheet } from "../../ui";
@@ -17,6 +19,7 @@ export function AccountScreen() {
   const [sheet, setSheet] = useState<null | "password" | "devices" | "delete" | "2fa">(null);
   const [pw, setPw] = useState({ old: "", next: "" });
   const [busy, setBusy] = useState(false);
+  const noChangePw = useIsMissing("POST /v1/auth/change-password");
   if (!user) return null;
   const close = () => setSheet(null);
 
@@ -28,7 +31,8 @@ export function AccountScreen() {
       setPw({ old: "", next: "" });
       close();
     } catch (e) {
-      toast.error(errorMessage(e));
+      if (isMissingRoute(e)) close();
+      toast.error(isMissingRoute(e) ? "Changing your password isn't available on this server yet." : authError(e, "change-password"));
     } finally {
       setBusy(false);
     }
@@ -64,7 +68,7 @@ export function AccountScreen() {
         <SectionLabel>Security</SectionLabel>
         <Group label="Security">
           <Row icon={<Lock />} title="Two-factor authentication" value="Off" chevron onClick={() => setSheet("2fa")} />
-          <Row icon={<KeyRound />} title="Password" chevron onClick={() => setSheet("password")} />
+          <Row icon={<KeyRound />} title="Password" value={noChangePw ? "Coming soon" : undefined} chevron={!noChangePw} disabled={noChangePw} onClick={() => setSheet("password")} />
           <Row icon={<Laptop />} title="Linked devices" chevron onClick={() => setSheet("devices")} />
         </Group>
 

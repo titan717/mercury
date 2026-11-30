@@ -86,7 +86,7 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
       if (db.users.some((u) => u.username.toLowerCase() === username)) throw new HttpError(409, "username_taken", "That username is taken.");
       // Onboarding (blueprint p38–44) signs up with name, birthday and username only; email/password are optional.
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad("Enter a valid email address.");
-      if (b.password && b.password.length < 10) throw bad("Use at least 10 characters for your password.");
+      if (b.password && b.password.length < 8) throw new HttpError(400, "weak_password", "Password must be at least 8 characters");
       if (b.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(b.birthday)) throw bad("Enter your date of birth.");
       const user: User = {
         id: uuid(),
