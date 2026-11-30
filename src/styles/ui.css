@@ -58,7 +58,7 @@ select.select { height: 42px; background: var(--surface-2); border: 1px solid va
 /* ---------- Avatar ---------- */
 .avatar {
   position: relative; display: inline-grid; place-items: center; flex: none; font-weight: 600; letter-spacing: 0.01em; color: #fff;
-  background: linear-gradient(140deg, hsl(var(--hue) 70% 62%), hsl(calc(var(--hue) + 40) 62% 42%));
+  background: linear-gradient(140deg, hsl(var(--hue) 58% 32%), hsl(calc(var(--hue) + 22) 54% 28%));
   user-select: none;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }

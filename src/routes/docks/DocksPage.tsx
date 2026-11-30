@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { hueFor } from "../../ui/Avatar";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Plus, Search, KeyRound, Link2, Copy, Hash, Users, Globe, Lock, Settings2, ArrowLeft, LogOut, UserPlus, X, Megaphone, Anchor } from "lucide-react";
 import type { Dock, User } from "@shared";
@@ -16,12 +17,8 @@ import { useInChatClass } from "../chats/ChatsPage";
 import { CreateDockModal, JoinCodeModal, ManageDockModal, RoleBadge, InviteBox } from "./DockModals";
 import "./docks.css";
 
-const HUES = [268, 290, 248, 320, 200, 170, 340, 25];
-function hue(seed: string) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return HUES[h % HUES.length];
-}
+/** Dock tints share the avatar's purple-free hue set. */
+const hue = hueFor;
 
 export function DockIcon({ dock, size = 44 }: { dock: Pick<Dock, "id" | "name" | "icon_url">; size?: number }) {
   const letters = dock.name

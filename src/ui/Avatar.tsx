@@ -1,9 +1,23 @@
 import { useState } from "react";
 import { resolveApiUrl } from "../config";
 
-/** Warm and neutral hues only (no purple band 250-335). */
-const HUES = [14, 26, 4, 350, 196, 168, 186, 38];
-function hueFor(seed: string) {
+/**
+ * Generated avatar hues: warm, teal and blue only. The purple/magenta band (roughly
+ * 250-330deg) is never used, including the gradient's second stop (hue + AVATAR_HUE_SHIFT).
+ */
+export const AVATAR_HUES = [4, 14, 24, 34, 168, 182, 196, 206] as const;
+export const AVATAR_HUE_SHIFT = 22;
+/** Saturation/lightness of the two gradient stops; dark enough for white initials at AA (4.5:1). */
+export const AVATAR_STOPS = [
+  { s: 58, l: 32 },
+  { s: 54, l: 28 },
+] as const;
+const HUES = AVATAR_HUES;
+export function avatarGradient(hue: number) {
+  const [a, b] = AVATAR_STOPS;
+  return `linear-gradient(140deg, hsl(${hue} ${a.s}% ${a.l}%), hsl(${hue + AVATAR_HUE_SHIFT} ${b.s}% ${b.l}%))`;
+}
+export function hueFor(seed: string) {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return HUES[h % HUES.length];

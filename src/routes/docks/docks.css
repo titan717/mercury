@@ -2,7 +2,7 @@
 .dock-icon {
   flex: none; display: grid; place-items: center; overflow: hidden;
   border-radius: 30%; font-weight: 700; font-family: var(--font-display); color: #fff; letter-spacing: -0.02em;
-  background: linear-gradient(140deg, hsl(var(--hue) 78% 62%), hsl(calc(var(--hue) + 38) 70% 42%));
+  background: linear-gradient(140deg, hsl(var(--hue) 58% 32%), hsl(calc(var(--hue) + 22) 54% 28%));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 .dock-icon img { width: 100%; height: 100%; object-fit: cover; }
@@ -37,7 +37,7 @@
   transition: transform var(--t-med) var(--ease-out), border-color var(--t-fast), box-shadow var(--t-med);
 }
 .dock-card:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--accent) 35%, var(--border)); box-shadow: var(--shadow-md); }
-.dock-card-banner { height: 64px; background: linear-gradient(120deg, hsl(var(--hue) 70% 38% / 0.9), hsl(calc(var(--hue) + 50) 70% 28% / 0.9)), radial-gradient(circle at 80% 20%, rgb(255 255 255 / 0.2), transparent 60%); }
+.dock-card-banner { height: 64px; background: linear-gradient(120deg, hsl(var(--hue) 70% 38% / 0.9), hsl(calc(var(--hue) + 22) 70% 28% / 0.9)), radial-gradient(circle at 80% 20%, rgb(255 255 255 / 0.2), transparent 60%); }
 .dock-card-body { padding: 0 var(--s-4) var(--s-4); display: flex; flex-direction: column; gap: 4px; }
 .dock-card-body .dock-icon { margin-top: -28px; box-shadow: 0 0 0 4px var(--surface-2); margin-bottom: 6px; }
 .dock-card h3 { font-size: var(--text-base); margin: 0; }
@@ -48,7 +48,7 @@
 /* dock view */
 .dock-side { background: var(--surface-1); }
 .dock-side-head { position: relative; padding: 0 var(--s-4) var(--s-3); border-bottom: 1px solid var(--border); }
-.dock-side-banner { position: absolute; inset: 0 0 auto 0; height: 92px; background: linear-gradient(120deg, hsl(var(--hue) 70% 40% / 0.55), hsl(calc(var(--hue) + 50) 70% 30% / 0.35)); mask-image: linear-gradient(#000 40%, transparent); pointer-events: none; }
+.dock-side-banner { position: absolute; inset: 0 0 auto 0; height: 92px; background: linear-gradient(120deg, hsl(var(--hue) 70% 40% / 0.55), hsl(calc(var(--hue) + 22) 70% 30% / 0.35)); mask-image: linear-gradient(#000 40%, transparent); pointer-events: none; }
 .dock-side-top { position: relative; padding-top: max(env(safe-area-inset-top), 10px); margin: 0 calc(var(--s-2) * -1); }
 .dock-side-id { position: relative; display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 .dock-side-id h2 { font-size: var(--text-lg); margin: 0; letter-spacing: -0.02em; }
