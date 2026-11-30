@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Eye, Plus, Settings2, Shield } from "lucide-react";
 import type { Moment, MomentGroup } from "@shared";
-import { AuthImage, Avatar, Button, EmptyState, IconButton, Spinner } from "../../ui";
+import { AuthImage, Avatar, Button, EmptyState, IconButton, RingLoader } from "../../ui";
 import { PageHeader } from "../PageHeader";
 import { bgFor, timeAgo, useMoments } from "../../lib/features/moments";
 import { useSession } from "../../stores/session";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMotionOK } from "../../lib/motion";
 import { MomentViewer } from "./MomentViewer";
+import { ringLayoutId } from "./viewerLogic";
 import { MomentComposer } from "./MomentComposer";
 import { MomentSettings } from "./MomentSettings";
 import "./moments.css";
@@ -24,6 +27,7 @@ export default function MomentsPage() {
   const [viewing, setViewing] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
   const [settings, setSettings] = useState(false);
+  const ok = useMotionOK();
 
   useEffect(() => {
     void load();
@@ -54,9 +58,9 @@ export default function MomentsPage() {
       <div className="page-body mp-body">
         <section className="mp-mine">
           <button className="mp-mine-main" onClick={() => (mine ? setViewing(me!.id) : setComposing(true))}>
-            <span className={`mring ${mine ? "is-seen is-mine" : "is-empty"}`}>
+            <motion.span layoutId={ok && mine && me ? ringLayoutId(me.id) : undefined} style={{ borderRadius: 999 }} className={`mring ${mine ? "is-seen is-mine" : "is-empty"}`}>
               <Avatar name={me?.display_name ?? "You"} src={me?.avatar_url} seed={me?.id} size={64} />
-            </span>
+            </motion.span>
             <span className="grow">
               <span className="mp-mine-title">Your moment</span>
               <span className="mp-mine-sub">
@@ -94,12 +98,13 @@ export default function MomentsPage() {
 
         {!loaded ? (
           <div className="page-loading">
-            <Spinner />
+            <RingLoader />
           </div>
         ) : error ? (
-          <EmptyState compact title="Couldn't load moments" body={error} action={<Button variant="secondary" onClick={() => void load()}>Try again</Button>} />
+          <EmptyState compact mood="think" title="Couldn't load moments" body={error} action={<Button variant="secondary" onClick={() => void load()}>Try again</Button>} />
         ) : others.length === 0 ? (
           <EmptyState
+            mood="sleep"
             title="No moments yet"
             body="When friends share moments, they'll show up here and at the top of your chats."
             action={<Button onClick={() => setComposing(true)} icon={<Plus size={16} />}>Share the first one</Button>}
@@ -111,7 +116,7 @@ export default function MomentsPage() {
           </>
         )}
       </div>
-      {viewing && <MomentViewer userId={viewing} onClose={() => setViewing(null)} />}
+      <AnimatePresence>{viewing && <MomentViewer key={viewing} userId={viewing} onClose={() => setViewing(null)} />}</AnimatePresence>
       <MomentComposer open={composing} onClose={() => setComposing(false)} />
       <MomentSettings open={settings} onClose={() => setSettings(false)} />
     </div>
@@ -119,6 +124,7 @@ export default function MomentsPage() {
 }
 
 function Grid({ title, groups, onOpen }: { title: string; groups: MomentGroup[]; onOpen: (id: string) => void }) {
+  const ok = useMotionOK();
   return (
     <section>
       <h3 className="mp-h">{title}</h3>
@@ -126,7 +132,7 @@ function Grid({ title, groups, onOpen }: { title: string; groups: MomentGroup[];
         {groups.map((g) => {
           const last = g.moments.at(-1)!;
           return (
-            <button key={g.user.id} className={`mp-card ${g.has_unseen ? "is-new" : ""}`} onClick={() => onOpen(g.user.id)}>
+            <motion.button key={g.user.id} layoutId={ok ? ringLayoutId(g.user.id) : undefined} style={{ borderRadius: 16 }} className={`mp-card ${g.has_unseen ? "is-new" : ""}`} onClick={() => onOpen(g.user.id)}>
               <Thumb m={last} size="lg" />
               <span className="mp-card-shade" />
               <span className="mp-card-av">
@@ -141,7 +147,7 @@ function Grid({ title, groups, onOpen }: { title: string; groups: MomentGroup[];
                   {g.moments.length > 1 ? ` · ${g.moments.length}` : ""}
                 </span>
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
