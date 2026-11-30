@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Code2, ArrowRight, Bell, ChevronDown, CircleHelp, Cloud, Languages, LogOut, Palette, Pencil, QrCode, Search, ShieldCheck, Smartphone, User as UserIcon, UserPlus, X } from "lucide-react";
+import { Archive, ListChecks, NotebookPen, ArrowLeft, Code2, ArrowRight, Bell, ChevronDown, CircleHelp, Cloud, Languages, LogOut, Palette, Pencil, QrCode, Search, ShieldCheck, Smartphone, User as UserIcon, UserPlus, X } from "lucide-react";
 import { useSession } from "../../stores/session";
 import { useSettings } from "../../stores/settings";
 import { toast } from "../../stores/toast";
@@ -102,7 +102,7 @@ export function SettingsHome() {
             </button>
             <div className="sh-handle">@{user.username}</div>
             <div className="sh-apex">
-              <img src="/logo-mark.png" alt="" width={34} height={34} />
+              <img src="/logo-mark.webp" alt="" width={34} height={34} />
               <div className="sh-apex-text">
                 <strong>Apex</strong>
                 <span>Unlock all features</span>
@@ -113,6 +113,17 @@ export function SettingsHome() {
             </div>
           </div>
         </div>
+      )}
+
+      {query === null && (
+        <nav className="bp-list sh-list sh-workspace" aria-label="Workspace">
+          <p className="sh-label">Workspace</p>
+          <Row to="/notes" icon={<NotebookPen />} title="Notes" chevron={false} />
+          <Row to="/tasks" icon={<ListChecks />} title="Tasks" chevron={false} />
+          <Row to="/vault" icon={<Archive />} title="Vault" chevron={false} />
+          <Row to="/notifications" icon={<Bell />} title="Notifications center" chevron={false} />
+          <div className="sh-gap" />
+        </nav>
       )}
 
       <nav className="bp-list sh-list" aria-label="Settings">

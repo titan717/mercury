@@ -26,7 +26,7 @@ export function LibraryGlyph({ size = 24 }: { size?: number }) {
 
 /** The Secrets mark as a muted placeholder (blueprint p5/p18 centre logo). */
 export function MarkGhost({ size = 64 }: { size?: number }) {
-  return <img src="/logo-mark.png" width={size} height={size} alt="" className="a-mark-ghost" draggable={false} />;
+  return <img src="/logo-mark.webp" width={size} height={size} alt="" className="a-mark-ghost" draggable={false} />;
 }
 
 export function RoundBtn({ label, onClick, children, on, className = "" }: { label: string; onClick?: () => void; children: ReactNode; on?: boolean; className?: string }) {

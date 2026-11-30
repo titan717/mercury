@@ -4,6 +4,14 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 
 ## [Unreleased]
 
+### Polish (P9)
+- Removed the last glass blurs (`backdrop-filter`) from headers, the day separator, modal scrims, the vault viewer, call labels and moments chips. Surfaces are solid now.
+- Removed gradient text. `.grad-text` is solid accent, and the Grace "live" label pulses its opacity instead of using a shimmering gradient clip.
+- Swept the last cool or purple-leaning hexes into the Ember neutrals: auth, the settings hero (dark and light), the agent provider panel and the vault viewer.
+- Settings switches and radios now fill with the accent when on, in every theme. Before this, light mode overrode the checked state.
+- Phones: `/profile` gains a Workspace group (Notes, Tasks, Vault, Notifications center). Those routes now highlight the Profile tab.
+- Perf: the boot logo and the in-app logo mark are served as small WebP files (from 228 KB to 10 KB), the Fontshare stylesheet loads without blocking render, and `robots.txt` is added. Lighthouse mobile on the shell scores 98–100 for performance and 100 for accessibility, best practices and SEO.
+
 ### Changed (Ember redesign)
 - **P8 set pieces + micro animations:** chat bubbles take their squircle radius from
   `--r-bubble`/`--r-scale` with `html[data-bubble]` round / soft / sharp / outline variants and

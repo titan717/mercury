@@ -7,7 +7,7 @@
 .profile-banner::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.12) 1px, transparent 0) 0 0 / 18px 18px; mask-image: linear-gradient(transparent, #000); }
 @media (min-width: 900px) { .profile-hero { padding: var(--s-4) var(--s-6) 0; } .profile-banner { border-radius: var(--r-xl); height: 200px; } }
 .profile-banner-actions { position: absolute; top: max(env(safe-area-inset-top), 12px); right: 12px; display: flex; gap: 8px; z-index: 1; }
-.profile-banner .icon-btn-soft { background: rgb(0 0 0 / 0.28); color: #fff; backdrop-filter: blur(10px); }
+.profile-banner .icon-btn-soft { background: rgb(0 0 0 / 0.28); color: #fff; }
 .profile-id { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); margin-top: -58px; padding: 0 var(--s-4); position: relative; z-index: 2; }
 .profile-avatar { position: relative; border-radius: 50%; }
 .profile-avatar .avatar, .profile-id > .avatar { box-shadow: 0 0 0 5px var(--surface-0); }

@@ -29,7 +29,7 @@ export function Welcome() {
         </>
       }
     >
-      <img className="ob-welcome-mark" src="/logo-mark.png" alt="Secrets" />
+      <img className="ob-welcome-mark" src="/logo-mark.webp" alt="Secrets" />
       <h1>The chat app that thinks with you.</h1>
       {g.chooser}
     </ObScreen>

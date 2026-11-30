@@ -59,7 +59,7 @@ export function Login() {
           <X />
         </button>
         <div className="ob-brand">
-          <img src="/logo-mark.png" alt="" /> Secrets
+          <img src="/logo-mark.webp" alt="" /> Secrets
         </div>
         <Mascot className="ob-guide" size={72} track state={error ? "think" : pwFocus ? "sleep" : step === "password" ? "happy" : "wave"} />
         <h1 className="ob-title">{step === "id" ? "Join or sign in" : "Enter your password"}</h1>

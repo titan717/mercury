@@ -33,7 +33,7 @@ p { text-wrap: pretty; }
 
 .muted { color: var(--text-2); }
 .faint { color: var(--text-3); }
-.grad-text { background: var(--accent-fill); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-text { color: var(--accent); }
 .mono { font-family: var(--font-mono); }
 .row { display: flex; align-items: center; gap: var(--s-2); }
 .col { display: flex; flex-direction: column; gap: var(--s-2); }

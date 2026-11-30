@@ -18,7 +18,7 @@ export const TABS: NavTab[] = [
   { to: "/chats", label: "Messages", icon: MessageCircle, match: /^\/(chats|calls)(\/|$)/, coach: "nav-messages" },
   { to: "/docks", label: "Docks", icon: Anchor, match: /^\/docks/, coach: "nav-docks", mcoach: "m-docks" },
   { to: "/moments", label: "Moments", icon: Orbit, match: /^\/moments/ },
-  { to: "/profile", label: "Profile", icon: UserRound, match: /^\/(profile|settings|share)/, mcoach: "m-profile" },
+  { to: "/profile", label: "Profile", icon: UserRound, match: /^\/(profile|settings|share|tasks|notes|vault|notifications)/, mcoach: "m-profile" },
 ];
 
 /** Notes, Tasks and Vault live under "Workspace" on Home, in the sidebar and in the profile menu. */

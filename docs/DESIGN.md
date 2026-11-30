@@ -142,3 +142,8 @@ under the active tab, floating buttons and modals.
 - **Pull-to-refresh** (`ui/PullToRefresh.tsx`, `lib/pull.ts`): touch-only and only at scrollTop 0.
   The damped distance tops out at 120px and triggers at 68px with a haptic tick. The rings stretch
   (`ringStretch`) while you pull and spin while it refreshes.
+
+## Final pass (P9)
+- Surfaces are always solid. Overlays on photos and video use `rgba(0,0,0,.45–.55)` with no blur.
+- Toggles: when checked, the track uses `--accent-fill` and the knob uses `--on-accent`. When unchecked, the track is `--surface-4` (with a white knob in light mode). Radios use the accent ring and dot.
+- Workspace on phones lives in the Profile tab under a "Workspace" label, and is hidden at 900px+ where the sidebar has it.

@@ -110,7 +110,7 @@ export function GoogleChooser({ open, onClose, onPick, onAdd }: { open: boolean;
     <div className="ob-scrim" onClick={onClose}>
       <div className="ob-gsheet" role="dialog" aria-modal="true" aria-labelledby="ob-g-t" ref={ref} onClick={(e) => e.stopPropagation()}>
         <span className="ob-g-logo">
-          <img src="/logo-mark.png" alt="" />
+          <img src="/logo-mark.webp" alt="" />
         </span>
         <h2 id="ob-g-t">Choose an account</h2>
         <p>to continue to Secrets</p>

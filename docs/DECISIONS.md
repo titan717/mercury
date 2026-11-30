@@ -125,3 +125,9 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
   moves. Desktop users refresh through the existing Try again buttons.
 - Mascot eye tracking follows the focused field with a rough caret estimate (0.55em per
   character), with no text measuring.
+
+## Final pass (P9)
+- The glassmorphism ban is applied literally: no `backdrop-filter` anywhere. Overlays over media use plain translucent black, and sticky headers use the solid surface colour.
+- Third-party brand marks in `src/lib/ai/brandPaths.ts` (the Gemini and Stripe logos) keep their official colours. They are logos, not Secrets UI colour, so the no-purple rule does not apply to them.
+- Reduced motion is enforced in three layers: `motion.ts` (springs become instant fades), the global `prefers-reduced-motion` and `html[data-reduce-motion]` CSS guards, and per-component opt-outs for loops such as typing dots, rings, ripple, presence and pull-to-refresh.
+- Lighthouse was measured on `pnpm preview` (production build, mock mode) with Lighthouse 12 mobile emulation in headless Chromium.

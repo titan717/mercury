@@ -1,6 +1,6 @@
 import { Mascot, type MascotState } from "./Mascot";
 export function LogoMark({ size = 28 }: { size?: number }) {
-  return <img src="/logo-mark.png" width={size} height={size} alt="" className="logo-mark" draggable={false} />;
+  return <img src="/logo-mark.webp" width={size} height={size} alt="" className="logo-mark" draggable={false} />;
 }
 export function Wordmark({ size = 28 }: { size?: number }) {
   return (

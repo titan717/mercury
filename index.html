@@ -11,7 +11,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" /></noscript>
     <title>Secrets — Your world. Your people. Your space.</title>
     <script>
       (function () {
@@ -36,7 +37,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <div id="boot" aria-hidden="true"><img src="/brand/logo-mark.png" alt="" /></div>
+    <div id="boot" aria-hidden="true"><img src="/brand/logo-mark.webp" alt="" /></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

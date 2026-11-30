@@ -204,8 +204,8 @@
 .a-tile .lucide-plug, .a-links .lucide-plug, .a-src .lucide-plug { transform: rotate(45deg); }
 
 /* Custom providers (p19) */
-.a-prov { --a-bg: #121722; --a-raise: #1a2130; --a-raise-2: #222a3b; --a-line: #2a3345; }
-:root[data-theme="black"] .a-prov { --a-bg: #07090d; --a-raise: #10141c; --a-raise-2: #171c27; --a-line: #1f2633; }
+.a-prov { --a-bg: #16120f; --a-raise: #1f1a16; --a-raise-2: #29221d; --a-line: #352c25; }
+:root[data-theme="black"] .a-prov { --a-bg: #000; --a-raise: #0f0d0b; --a-raise-2: #171411; --a-line: #221d19; }
 :root[data-theme="light"] .a-prov { --a-bg: var(--surface-0); --a-raise: var(--surface-1); --a-raise-2: var(--surface-2); --a-line: var(--border); }
 .a-prov-head { gap: 8px; border-bottom: 1px solid var(--a-line); }
 .a-round.is-flat { background: transparent; }

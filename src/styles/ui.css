@@ -125,7 +125,7 @@ select.select { height: 42px; background: var(--surface-2); border: 1px solid va
 .li-chevron { color: var(--text-3); flex: none; }
 
 /* ---------- Modal ---------- */
-.modal-root { position: fixed; inset: 0; z-index: 100; background: var(--scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; padding: var(--s-4); animation: fade-in var(--t-med) var(--ease-out); }
+.modal-root { position: fixed; inset: 0; z-index: 100; background: var(--scrim); display: grid; place-items: center; padding: var(--s-4); animation: fade-in var(--t-med) var(--ease-out); }
 .modal { background: var(--surface-1); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); width: 100%; max-height: min(86vh, 760px); display: flex; flex-direction: column; animation: pop var(--t-med) var(--ease-out); overflow: hidden; }
 .modal-sm { max-width: 400px; }
 .modal-md { max-width: 520px; }

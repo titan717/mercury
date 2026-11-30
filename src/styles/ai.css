@@ -24,7 +24,7 @@
 
 /* thread */
 .ai-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
-.ai-thread-head { display: flex; align-items: center; gap: var(--s-2); min-height: var(--header-h); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--surface-0) 85%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); position: relative; z-index: 2; }
+.ai-thread-head { display: flex; align-items: center; gap: var(--s-2); min-height: var(--header-h); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--border); background: var(--surface-0); position: relative; z-index: 2; }
 .ai-head-ghost { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #000; box-shadow: 0 0 0 1px var(--border-strong), 0 4px 14px -4px color-mix(in oklab, var(--accent) 60%, transparent); }
 .ai-thread-title { font-weight: 600; font-size: var(--text-base); line-height: 1.25; }
 .ai-model-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font-size: var(--text-xs); color: var(--text-3); padding: 0; }
