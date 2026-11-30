@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, CircleHelp, Cloud, Languages, LogOut, Palette, Pencil, QrCode, Search, ShieldCheck, Smartphone, User as UserIcon, UserPlus, X } from "lucide-react";
+import { ArrowLeft, Code2, ArrowRight, Bell, ChevronDown, CircleHelp, Cloud, Languages, LogOut, Palette, Pencil, QrCode, Search, ShieldCheck, Smartphone, User as UserIcon, UserPlus, X } from "lucide-react";
 import { useSession } from "../../stores/session";
 import { useSettings } from "../../stores/settings";
 import { toast } from "../../stores/toast";
@@ -21,6 +21,7 @@ const ITEMS = [
   { to: "/ai", label: "Grace", icon: <GraceIcon />, keys: "assistant ai" },
   { to: "/settings/language", label: "App language", icon: <Languages />, keys: "language" },
   { to: "/settings/help", label: "Help", icon: <CircleHelp />, keys: "support tips about what's new" },
+  { to: "/settings/developer", label: "Developer", icon: <Code2 />, keys: "demo mode server api url backend debug" },
 ];
 
 /** Settings home (blueprint p17, p18, p20). `/profile` renders this same screen. */

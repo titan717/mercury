@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { DEFAULT_FLAGS, type FeatureFlags } from "@shared";
 import { apiRaw } from "./api";
+import { isMissingRoute } from "./missing";
 
 /**
  * Server-evaluated flags for UX gating only. Authorization always happens server-side.
@@ -20,8 +21,9 @@ export const useFlags = create<FlagsState>((set, get) => ({
     try {
       const r = await apiRaw<{ features?: Partial<FeatureFlags> }>("GET /v1/config");
       set({ flags: { ...DEFAULT_FLAGS, ...(r?.features ?? {}) }, loaded: true });
-    } catch {
-      set({ loaded: true });
+    } catch (e) {
+      // api.secrets without /v1/config: it already serves Moments, Notes, Tasks and Vault, so show them.
+      set({ loaded: true, flags: isMissingRoute(e) ? { ...DEFAULT_FLAGS, experimental: true } : get().flags });
     }
   },
 }));

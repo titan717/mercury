@@ -2,6 +2,8 @@ import type { Routes, ApiError } from "@shared";
 import { API_URL, USE_MOCKS } from "../config";
 import { mockRequest } from "../api/mock/router";
 import { HttpError } from "./httpError";
+import { isMissingRoute, useMissing } from "./missing";
+import { markServerDown } from "../stores/server";
 
 export { HttpError };
 
@@ -36,13 +38,19 @@ interface RawOpts {
 /** Typed REST call against the shared Routes contract. */
 export async function api<K extends RouteKey>(route: K, opts: CallOpts<K> = {}): Promise<ResOf<K>> {
   const [method, rawPath] = (route as string).split(" ") as [Method<K>, PathOf<K>];
-  return request(method, rawPath, opts as RawOpts) as Promise<ResOf<K>>;
+  return request(method, rawPath, opts as RawOpts).catch((e) => {
+    if (isMissingRoute(e)) useMissing.getState().mark(route as string);
+    throw e;
+  }) as Promise<ResOf<K>>;
 }
 
 /** Untyped call for API extras not (yet) in the shared Routes map. */
 export function apiRaw<T>(route: string, opts: RawOpts = {}): Promise<T> {
   const [method, path] = route.split(" ");
-  return request(method, path, opts) as Promise<T>;
+  return request(method, path, opts).catch((e) => {
+    if (isMissingRoute(e)) useMissing.getState().mark(route);
+    throw e;
+  }) as Promise<T>;
 }
 
 async function request(method: string, rawPath: string, opts: RawOpts): Promise<unknown> {
@@ -86,6 +94,7 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
     res = await fetch(`${API_URL}${path}`, { method, headers, body, signal: opts.signal, credentials: "include" });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
+    markServerDown(`Can't connect to ${API_URL}`);
     throw new HttpError(0, "network", "Can't reach Secrets right now. Check your connection.");
   }
   if (res.status === 401 && token) onUnauthorized();

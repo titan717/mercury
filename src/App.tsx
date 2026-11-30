@@ -8,6 +8,8 @@ import { useSettings } from "./stores/settings";
 import { useFlags } from "./lib/flags";
 import { startChat, stopChat } from "./stores/chat";
 import { Toaster, Spinner, Splash } from "./ui";
+import { ServerBanner } from "./ui/ServerBanner";
+import { ReconnectChip } from "./ui/ReconnectChip";
 import { Shell } from "./routes/Shell";
 import { Welcome } from "./routes/auth/Welcome";
 import { Login } from "./routes/auth/Login";
@@ -157,6 +159,8 @@ export function App() {
         {token && <CallOverlay />}
       </Suspense>
       <Toaster />
+      <ServerBanner />
+      {token && <ReconnectChip />}
       <Splash />
     </>
   );

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, MessageCircle, Phone, Anchor, Sparkle, NotebookPen, ListChecks, Vault, Bell, Settings, Plus, User as UserIcon,
-  ChevronUp, LogOut, WifiOff, UserPlus, Users, Hash, KeyRound,
+  ChevronUp, LogOut, UserPlus, Users, Hash, KeyRound,
 } from "lucide-react";
 import { useSession } from "../stores/session";
 import { useChat } from "../stores/chat";
@@ -212,17 +212,6 @@ function MobileNav({ onPlus }: { onPlus: () => void }) {
   );
 }
 
-function ConnectionBanner() {
-  const status = useChat((s) => s.status);
-  const pending = useChat((s) => Object.keys(s.pending).length);
-  if (status !== "offline") return null;
-  return (
-    <div className="conn-banner" role="status">
-      <WifiOff size={14} /> You’re offline. {pending ? `${pending} message${pending > 1 ? "s" : ""} will send when you reconnect.` : "Reconnecting…"}
-    </div>
-  );
-}
-
 const isMobile = () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
 
 /** First-run Chats tour (blueprint p29–32): Add friends, Ask Grace, Docks, Your settings, Stories are optional. */
@@ -265,7 +254,6 @@ export function Shell() {
     <div className="shell">
       <Sidebar />
       <div className={`shell-main ${hideNav ? "hide-nav" : ""}`}>
-        <ConnectionBanner />
         <VerifyBanner />
         <Outlet />
       </div>

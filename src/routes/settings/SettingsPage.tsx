@@ -4,6 +4,7 @@ import { AboutScreen, NameScreen, ProfileScreen } from "./Profile";
 import { AccountScreen } from "./Account";
 import { AppIconScreen, AppearanceScreen, ClockScreen, ColorsScreen, HapticsScreen, ThemeScreen, WallpaperScreen } from "./Appearance";
 import { AddAccountScreen, FontsScreen, HelpScreen, LanguageScreen, NotificationsScreen, PrivacyScreen, StorageScreen, StoriesScreen } from "./Other";
+import { DeveloperScreen } from "./Developer";
 import "./settings.css";
 
 /**
@@ -40,6 +41,7 @@ export function SettingsPage() {
           <Route path="privacy" element={<PrivacyScreen />} />
           <Route path="notifications" element={<NotificationsScreen />} />
           <Route path="storage" element={<StorageScreen />} />
+          <Route path="developer" element={<DeveloperScreen />} />
           <Route path="*" element={<Navigate to="/settings" replace />} />
         </Routes>
       </div>
