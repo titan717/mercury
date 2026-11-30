@@ -5,7 +5,6 @@ import { apiRaw } from "../../lib/api";
 import { authError } from "../../lib/authErrors";
 import { isMissingRoute } from "../../lib/missing";
 import { useSession } from "../../stores/session";
-import { Mascot } from "../../ui/Mascot";
 import { RingLoader } from "../../ui/RingLoader";
 import { ObScreen } from "./ob";
 import "./auth.css";
@@ -59,6 +58,7 @@ export function VerifyEmail() {
   return (
     <ObScreen
       label="Email verification"
+        mascot={mascot}
       onBack={() => nav(home)}
       foot={
         state === "idle" && signedIn ? (
@@ -72,7 +72,6 @@ export function VerifyEmail() {
         )
       }
     >
-      <Mascot className="ob-guide" size={88} state={mascot} />
       <h1 className="ob-title">Verify your email</h1>
       {state === "working" && (
         <p className="ob-ok" role="status">

@@ -4,7 +4,6 @@ import { CalendarDays, ChevronDown, Eye, EyeOff } from "lucide-react";
 import { create } from "zustand";
 import { api, HttpError } from "../../lib/api";
 import { AUTH_MESSAGES, authError } from "../../lib/authErrors";
-import { Mascot } from "../../ui/Mascot";
 import "./auth.css";
 import { useSession } from "../../stores/session";
 import { useSettings } from "../../stores/settings";
@@ -63,6 +62,8 @@ function NameStep() {
     <form onSubmit={next} className="contents">
       <ObScreen
         label="What's your name?"
+        mascot={name.trim() ? "happy" : "wave"}
+        step={{ i: 1, n: 4 }}
         onBack={() => nav("/welcome")}
         foot={
           <button type="submit" className="ob-pill">
@@ -96,6 +97,8 @@ function BirthdayStep() {
   return (
     <ObScreen
       label="When's your birthday?"
+      mascot={err ? "think" : birthday ? "happy" : "idle"}
+      step={{ i: 2, n: 4 }}
       onBack={() => nav("/signup")}
       foot={
         <button type="button" className="ob-pill" onClick={next}>
@@ -202,6 +205,8 @@ function UsernameStep() {
     <form onSubmit={submit} className="contents">
       <ObScreen
         label="Pick a username"
+        mascot={error || avail === "taken" || avail === "invalid" ? "think" : avail === "available" ? "happy" : "idle"}
+        step={{ i: 3, n: 4 }}
         onBack={() => nav("/signup/birthday")}
         foot={
           <button type="submit" className="ob-pill">
@@ -295,6 +300,8 @@ function AccountStep() {
     <form onSubmit={submit} className="contents" noValidate>
       <ObScreen
         label="Secure your account"
+        mascot={error ? "think" : focus === "password" ? "sleep" : "wave"}
+        step={{ i: 4, n: 4 }}
         onBack={() => nav("/signup/username")}
         foot={
           <button type="submit" className={`ob-pill ${busy ? "busy" : ""}`} disabled={busy}>
@@ -302,7 +309,6 @@ function AccountStep() {
           </button>
         }
       >
-        <Mascot className="ob-guide" size={88} state={error ? "think" : focus === "password" ? "sleep" : "wave"} />
         <h1 className="ob-title">Secure your account</h1>
         <p className="ob-sub">Your email is for sign-in and recovery. It isn&apos;t shown on your profile.</p>
         <label className="ob-box">

@@ -4,7 +4,6 @@ import { Check, CircleAlert, Eye, EyeOff } from "lucide-react";
 import { apiRaw } from "../../lib/api";
 import { AUTH_MESSAGES, authError } from "../../lib/authErrors";
 import { isMissingRoute } from "../../lib/missing";
-import { Mascot } from "../../ui/Mascot";
 import { ObScreen } from "./ob";
 import { MIN_PASSWORD } from "./Signup";
 import "./auth.css";
@@ -51,6 +50,7 @@ export function ForgotPassword() {
     <form onSubmit={submit} className="contents" noValidate>
       <ObScreen
         label="Reset your password"
+        mascot={sent ? "happy" : missing ? "sleep" : "think"}
         onBack={() => nav("/login")}
         foot={
           done ? (
@@ -64,7 +64,6 @@ export function ForgotPassword() {
           )
         }
       >
-        <Mascot className="ob-guide" size={88} state={sent ? "happy" : missing ? "sleep" : "think"} />
         <h1 className="ob-title">Reset your password</h1>
         <p className="ob-sub">Enter the email on your account. If it matches, we&apos;ll send a single-use link that expires in 30 minutes.</p>
         {missing ? (
@@ -131,6 +130,7 @@ export function ResetPassword() {
     <form onSubmit={submit} className="contents" noValidate>
       <ObScreen
         label="Choose a new password"
+        mascot={done ? "celebrate" : error ? "think" : "idle"}
         onBack={() => nav("/login")}
         foot={
           done || missing || !token ? (
@@ -144,7 +144,6 @@ export function ResetPassword() {
           )
         }
       >
-        <Mascot className="ob-guide" size={88} state={done ? "celebrate" : error ? "think" : "idle"} />
         <h1 className="ob-title">Choose a new password</h1>
         <p className="ob-sub">Other devices will be signed out for your safety.</p>
         {missing ? (

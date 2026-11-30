@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useMascotMotion } from "../lib/motion";
+import { caretPoint, lookOffset } from "./mascotLook";
 
 export type MascotState = "idle" | "happy" | "wave" | "think" | "sleep" | "celebrate";
 const src = (n: string) => `/mascot/${n}.webp`;
@@ -75,8 +76,35 @@ export function Mascot({
       mx.set((e.clientX / innerWidth - 0.5) * 8);
       my.set((e.clientY / innerHeight - 0.5) * 6);
     };
+    // ...and the focused field: eyes glance at it and follow the caret as you type.
+    const look = (e: Event) => {
+      const el = e.target as HTMLElement | null;
+      const me = ref.current;
+      if (!el || !me || !(el instanceof HTMLElement) || !el.matches("input, textarea, select, button, [contenteditable]")) return;
+      const r = el.getBoundingClientRect();
+      const m = me.getBoundingClientRect();
+      const caret = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? (el.selectionEnd ?? el.value.length) : r.width / 18;
+      const font = parseFloat(getComputedStyle(el).fontSize) || 16;
+      const o = lookOffset({ x: m.left + m.width / 2, y: m.top + m.height / 2 }, caretPoint(r, caret, font));
+      mx.set(o.x);
+      my.set(o.y);
+    };
+    const blur = () => {
+      mx.set(0);
+      my.set(0);
+    };
     addEventListener("pointermove", move);
-    return () => removeEventListener("pointermove", move);
+    addEventListener("focusin", look);
+    addEventListener("input", look);
+    addEventListener("keyup", look);
+    addEventListener("focusout", blur);
+    return () => {
+      removeEventListener("pointermove", move);
+      removeEventListener("focusin", look);
+      removeEventListener("input", look);
+      removeEventListener("keyup", look);
+      removeEventListener("focusout", blur);
+    };
   }, [track, ok, mx, my]);
 
   const eyes = state === "happy" || state === "celebrate" || state === "wave" ? "eyes-happy" : blink || state === "sleep" ? "eyes-blink" : "eyes-open";

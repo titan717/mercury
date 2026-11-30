@@ -108,3 +108,11 @@
 @keyframes ob-fade { from { opacity: 0; } }
 @keyframes ob-pop { from { opacity: 0; transform: scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .ob-scrim, .ob-gsheet, .ob-dp { animation: none; } }
+
+/* Guide mascot + progress ring set piece (P8). The wrapper carries .ob-guide so auth.css spacing applies. */
+.ob-guide-set { position: relative; display: grid; place-items: center; flex: none; }
+.ob-guide-set .mascot { position: relative; }
+.ob-ring { position: absolute; inset: 0; transform: rotate(-90deg); pointer-events: none; }
+.ob-ring circle { fill: none; stroke-width: 3; }
+.ob-ring-track { stroke: color-mix(in oklab, var(--bp-text, #fff) 14%, transparent); }
+.ob-ring-fill { stroke: var(--accent, #ff7a1a); stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent, #ff7a1a) 55%, transparent)); }

@@ -1,11 +1,36 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, UserPlus } from "lucide-react";
-import { Avatar } from "../../ui";
+import { motion } from "framer-motion";
+import { Avatar, Mascot, type MascotState } from "../../ui";
+import { dur, ease, useMotionOK } from "../../lib/motion";
+import { stepFill } from "./obLogic";
 import "./onboarding.css";
 
-/** Full-screen onboarding page (blueprint p38–47): back arrow, content column, bottom action. */
-export function ObScreen({ onBack, children, foot, label, className = "" }: { onBack?: () => void; children: ReactNode; foot?: ReactNode; label: string; className?: string }) {
+/**
+ * Full-screen onboarding page (blueprint p38–47): back arrow, content column, bottom action.
+ * Opt-in set piece: pass `mascot` to put the guide mascot at the top of the body (eyes follow the
+ * focused field), and `step` to wrap it in a ring that fills with signup progress.
+ */
+export function ObScreen({
+  onBack,
+  children,
+  foot,
+  label,
+  className = "",
+  mascot,
+  step,
+  mascotSize = 88,
+}: {
+  onBack?: () => void;
+  children: ReactNode;
+  foot?: ReactNode;
+  label: string;
+  className?: string;
+  mascot?: MascotState;
+  step?: { i: number; n: number };
+  mascotSize?: number;
+}) {
   return (
     <main className={`ob ${className}`} aria-label={label}>
       <div className="ob-col">
@@ -14,10 +39,42 @@ export function ObScreen({ onBack, children, foot, label, className = "" }: { on
             <ArrowLeft />
           </button>
         )}
-        <div className="ob-body">{children}</div>
+        <div className="ob-body">
+          {mascot && <ObGuide state={mascot} step={step} size={mascotSize} />}
+          {children}
+        </div>
         {foot && <div className="ob-foot">{foot}</div>}
       </div>
     </main>
+  );
+}
+
+/** Guide mascot with an optional progress ring. The ring fills from the previous step to this one. */
+export function ObGuide({ state, step, size = 88 }: { state: MascotState; step?: { i: number; n: number }; size?: number }) {
+  const ok = useMotionOK();
+  const box = size + 20;
+  const r = box / 2 - 3;
+  const c = 2 * Math.PI * r;
+  const { from, to } = step ? stepFill(step.i, step.n) : { from: 0, to: 0 };
+  return (
+    <div className={`ob-guide ob-guide-set ${step ? "has-ring" : ""}`} style={{ width: box, height: box }}>
+      {step && (
+        <svg className="ob-ring" width={box} height={box} viewBox={`0 0 ${box} ${box}`} role="progressbar" aria-label="Sign-up progress" aria-valuemin={0} aria-valuemax={step.n} aria-valuenow={step.i}>
+          <circle className="ob-ring-track" cx={box / 2} cy={box / 2} r={r} />
+          <motion.circle
+            className="ob-ring-fill"
+            cx={box / 2}
+            cy={box / 2}
+            r={r}
+            strokeDasharray={c}
+            initial={{ strokeDashoffset: c * (1 - (ok ? from : to)) }}
+            animate={{ strokeDashoffset: c * (1 - to) }}
+            transition={{ duration: ok ? dur.slow : 0, ease: ease.out, delay: ok ? 0.12 : 0 }}
+          />
+        </svg>
+      )}
+      <Mascot size={size} state={state} track />
+    </div>
   );
 }
 

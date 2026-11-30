@@ -61,7 +61,7 @@ export function Login() {
         <div className="ob-brand">
           <img src="/logo-mark.png" alt="" /> Secrets
         </div>
-        <Mascot className="ob-guide" size={72} state={error ? "think" : pwFocus ? "sleep" : step === "password" ? "happy" : "wave"} />
+        <Mascot className="ob-guide" size={72} track state={error ? "think" : pwFocus ? "sleep" : step === "password" ? "happy" : "wave"} />
         <h1 className="ob-title">{step === "id" ? "Join or sign in" : "Enter your password"}</h1>
         <p className="ob-dim">{step === "id" ? "One account for chats, docks, Grace and more." : `Signing in as ${id.trim()}.`}</p>
         {step === "id" && (
