@@ -35,8 +35,26 @@ export interface StartCallOpts {
   title: string;
 }
 
+/** A call ringing in (from a `notification` frame or a dev trigger); not yet joined. */
+export interface IncomingCall {
+  id: string;
+  conversation_id: string;
+  kind: CallKind;
+  title: string;
+  from_id?: string;
+  avatar_url?: string | null;
+  at: string;
+}
+
 interface CallState {
   active: ActiveCall | null;
+  incoming: IncomingCall | null;
+  /** Show the incoming-call screen. */
+  ring: (c: Omit<IncomingCall, "id" | "at"> & { id?: string }) => void;
+  /** Join the ringing call (starts the room like an outgoing call). */
+  accept: () => Promise<void>;
+  /** Dismiss the ringing call; recorded as missed. */
+  decline: () => void;
   starting: boolean;
   minimized: boolean;
   history: CallRecord[];
@@ -75,6 +93,23 @@ export const useCalls = create<CallState>()(
       const record = (r: CallRecord) => set({ history: [r, ...get().history.filter((h) => h.id !== r.id)].slice(0, MAX_HISTORY) });
       return {
         active: null,
+        incoming: null,
+        ring: (c) => {
+          if (get().active) return;
+          set({ incoming: { ...c, id: c.id ?? uuid(), at: new Date().toISOString() } });
+        },
+        accept: async () => {
+          const i = get().incoming;
+          if (!i) return;
+          set({ incoming: null });
+          await get().start({ conversation_id: i.conversation_id, kind: i.kind, title: i.title });
+        },
+        decline: () => {
+          const i = get().incoming;
+          if (!i) return;
+          set({ incoming: null });
+          record({ id: i.id, conversation_id: i.conversation_id, title: i.title, kind: i.kind, started_at: i.at, ended_at: new Date().toISOString(), outcome: "missed", avatar_seed: i.from_id });
+        },
         starting: false,
         minimized: false,
         history: [],

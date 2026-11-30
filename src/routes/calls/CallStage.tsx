@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Track } from "livekit-client";
 import { AlertTriangle, Maximize2, Mic, MicOff, Minimize2, MonitorUp, MonitorX, PhoneOff, Video, VideoOff, Volume2, X } from "lucide-react";
-import { Avatar, Button, Spinner } from "../../ui";
+import { Avatar, Button, Mascot } from "../../ui";
+import { CallConnecting } from "./CallRings";
 import { useCalls } from "../../stores/calls";
 import { useChat } from "../../stores/chat";
 import { useSession } from "../../stores/session";
@@ -142,7 +143,7 @@ export function CallStage() {
 
       {c.phase === "failed" ? (
         <div className="call-center">
-          <AlertTriangle size={36} className="call-warn" />
+          <Mascot size={96} state="sleep" />
           <p className="call-fail">{c.error}</p>
           <Button variant="secondary" onClick={leave}>
             Close
@@ -150,7 +151,8 @@ export function CallStage() {
         </div>
       ) : n === 0 ? (
         <div className="call-center">
-          <Spinner size={26} />
+          <CallConnecting label={status} />
+          <p className="call-connecting-text">{status}</p>
         </div>
       ) : (
         <div className={`call-grid n-${Math.min(n, 9)} ${hasScreen ? "has-screen" : ""}`}>
