@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Changed (Ember redesign)
+- P6 Customization studio: Settings > Appearance rebuilt around a sticky live preview (real chat bubbles, density, radius, text size, avatar shape) with Theme (radial wipe from the tap point), Accent (presets, gradients, My Colors), Bubbles, Density, Shape, Text size, Navigation, Mascot (live preview) and shortcuts. Shareable theme codes (`S1.` + base64url) with copy/import and validation. Per-chat and per-Dock theme overrides (accent + wallpaper) from the conversation info panel and the Dock members panel, scoped via CSS vars. App icon screen restyled. P3 micro-interactions: Button press scale, Toggle thumb squash-and-stretch, ListItem press, Input focus bloom on `.input-wrap`, Avatar `--r-avatar` squircle with `orbit` ring and breathing presence dot.
 - **P1 tokens + palette:** new warm black / pearl palette for dark, black and light themes; Ember
   is the default accent (`g-ember`), solids trimmed to Mono, Solar, Coral, Orange, Signal, Mint;
   every purple preset, glow, banner, share colour and moment background removed. Radius, font

@@ -77,3 +77,11 @@ under the active tab, floating buttons and modals.
   mascot; loading uses `Skeleton` rows.
 - Badge hook: `useNotificationUnread()` / `useUnreadNotifications()` in
   `src/stores/notifications.ts`: dot when anything is unread, number only for mentions.
+
+## Customization studio (P6)
+
+- `src/routes/settings/Studio.tsx` is Settings > Appearance. The preview card is sticky at the top and renders real `.msg-row` / `.bubble` markup, so it follows `data-bubble`, `--r-scale`, `--font-scale`, `--density` and `--r-avatar` with no separate styles. Extra preview rows hide under 600px.
+- Sections are separated by hairlines; there are no nested cards. Segmented controls use a motion `layoutId` pill. Theme changes go through `applyWithWipe` from the tap point; reduced motion swaps instantly.
+- Theme codes: `S1.<base64url JSON array>` with 11 fields (theme, accent id or custom hex, bubble, density, radius, font scale, avatar, nav, mascot, font, wallpaper). `decodePreset` in `src/lib/themeCode.ts` validates ranges and enums.
+- Scoped overrides: `useThemeOverride(chatId, dockId)` returns a style object (`scopedAccentStyle`: --accent, --accent-tint, --like and others) plus a wallpaper. ChatView applies it on `.chat-wrap`, and DocksPage applies it on the split container. The picker lives in `src/routes/chats/ThemeOverridePicker.tsx` (`.tov` classes in `src/styles/studio.css`).
+- UI kit: Button `whileTap` 0.97 (spring.press), ListItem 0.985, Toggle thumb travels on spring.pop with a scaleX/scaleY squash. Avatar `shape` is optional: when omitted, `avatar-auto` follows `--r-avatar`. `orbit="new" | "online"` draws a ring; online presence dots breathe.

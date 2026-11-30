@@ -65,3 +65,11 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
 - Mock seed spreads notifications over today, yesterday and last week; existing persisted mock
   DBs keep their old seed (no DB version bump, to avoid wiping other demo data). The mock socket
   pushes a `notification` frame for each simulated reply and one mention 45s after connect.
+
+## Customization studio (P6)
+
+- Avatar fallback hues moved to a warm-leaning palette (no purple range).
+- Theme codes leave out photo/custom-upload wallpapers (they live on-device only). Codes that use a retired accent are rejected with a clear message instead of silently remapped. Unknown wallpaper ids fall back to the default.
+- When a chat inside a Dock has its own override, it beats the Dock override field by field (accent and wallpaper resolve separately).
+- Bubble shape CSS (`data-bubble`, `--r-bubble`) belongs to setpieces_builder in `chat.css`. Studio styles live in a separate `studio.css` to avoid conflicts.
+- The Input focus bloom sits on `.input-wrap`, not on `.field`, so labels and hints do not glow.
