@@ -161,6 +161,7 @@ export function CallsPage() {
         )}
         {rows.length === 0 ? (
           <EmptyState
+            mood={history.length ? "happy" : "sleep"}
             title={history.length ? "Nothing here" : "No calls yet"}
             body={history.length ? "No missed or failed calls." : "Start a voice or video call from any chat, or pick someone here."}
             action={

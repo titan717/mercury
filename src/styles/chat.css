@@ -32,6 +32,7 @@
 .list-see-all { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 500; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .chats-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 24px 24px; }
 .chats-empty-ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); margin-bottom: 18px; }
+.chats-empty > .mascot { margin-bottom: 10px; }
 .chats-empty h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
 .chats-empty p { margin: 0 0 22px; font-size: 14px; color: var(--text-3); }
 .chats-empty-add { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 38px; border-radius: 999px; border: 0; background: var(--surface-4, #8a8a8f); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -274,3 +275,19 @@
 .lightbox-nav:hover { background: rgba(255,255,255,.18); }
 .lightbox-nav.is-prev { left: 16px; }
 .lightbox-nav.is-next { right: 16px; }
+
+/* Pull-to-refresh (touch): mascot rings stretch with the pull, spin while refreshing. */
+.ptr { position: sticky; top: 0; height: 0; z-index: 5; display: flex; justify-content: center; pointer-events: none; overflow: visible; }
+.ptr-mark { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.ptr-ring { position: absolute; inset: 4px; display: block; }
+.ptr-ring-a, .ptr-ring-b { position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; }
+.ptr-ring-a { border-top-color: var(--accent); border-right-color: color-mix(in oklab, var(--accent) 45%, transparent); }
+.ptr-ring-b { inset: 5px; border-bottom-color: color-mix(in oklab, var(--accent) 70%, var(--text)); transform: rotate(40deg); }
+.ptr-mark.is-ready .ptr-ring-a { border-right-color: var(--accent); border-bottom-color: var(--accent); }
+.ptr-face { position: relative; }
+.ptr-mark.is-spinning .ptr-ring { animation: ptr-spin 0.9s linear infinite; }
+.ptr-mark.is-spinning .ptr-ring-b { animation: ptr-spin 1.3s linear infinite reverse; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+.list-scroll, .page { overscroll-behavior-y: contain; }
+@media (prefers-reduced-motion: reduce) { .ptr-mark.is-spinning .ptr-ring, .ptr-mark.is-spinning .ptr-ring-b { animation: none; } }
+:root[data-reduce-motion="true"] .ptr-mark.is-spinning .ptr-ring, :root[data-reduce-motion="true"] .ptr-mark.is-spinning .ptr-ring-b { animation: none; }

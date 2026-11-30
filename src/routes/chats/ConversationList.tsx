@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, SquarePen, Clock, X, ChevronRight, MessagesSquare, UserPlus, QrCode, Phone } from "lucide-react";
+import { Search, SquarePen, Clock, X, ChevronRight, UserPlus, QrCode, Phone } from "lucide-react";
 import { useFlags } from "../../lib/flags";
 import type { Conversation, User } from "@shared";
 import { conversationPeer, conversationTitle, previewText, useChat } from "../../stores/chat";
@@ -11,7 +11,8 @@ import { api, errorMessage } from "../../lib/api";
 import { useUserSearch } from "../../lib/useUserSearch";
 import { toast } from "../../stores/toast";
 import { MomentsRow } from "../moments/MomentsRow";
-import { Avatar, CountBadge, GroupAvatar, IconButton, MascotFace, EmptyState, Button } from "../../ui";
+import { Avatar, CountBadge, GroupAvatar, IconButton, MascotFace, EmptyState, Button, Mascot, PullIndicator, usePullToRefresh } from "../../ui";
+import { useMoments } from "../../lib/features/moments";
 
 function ConvRow({ c, active }: { c: Conversation; active: boolean }) {
   const me = useSession((s) => s.user?.id ?? "");
@@ -66,6 +67,8 @@ export function ConversationList({ activeId }: { activeId?: string }) {
   const users = useChat((s) => s.users);
   const pending = useChat((s) => s.pending);
   const reload = useChat((s) => s.loadConversations);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pull = usePullToRefresh(scrollRef, () => Promise.all([reload(), useMoments.getState().load()]));
   const upsert = useChat((s) => s.upsertConversation);
   const me = useSession((s) => s.user?.id ?? "");
   const setNewChat = useUi((s) => s.setNewChat);
@@ -138,7 +141,8 @@ export function ConversationList({ activeId }: { activeId?: string }) {
           )}
         </label>
       </div>
-      <div className="list-scroll">
+      <div className="list-scroll" ref={scrollRef}>
+        <PullIndicator dist={pull.dist} state={pull.state} />
         {!q && (
           <div className="list-stories" data-coach="stories">
             <MomentsRow heading />
@@ -166,13 +170,11 @@ export function ConversationList({ activeId }: { activeId?: string }) {
           </div>
         )}
         {loaded && convError && !list.length && (
-          <EmptyState compact title="Couldn’t load chats" body={convError} action={<Button variant="secondary" size="sm" onClick={() => reload()}>Try again</Button>} />
+          <EmptyState compact mood="think" title="Couldn’t load chats" body={convError} action={<Button variant="secondary" size="sm" onClick={() => reload()}>Try again</Button>} />
         )}
         {loaded && !convError && !list.length && !q && (
           <div className="chats-empty">
-            <span className="chats-empty-ico" aria-hidden>
-              <MessagesSquare size={22} />
-            </span>
+            <Mascot size={96} state="wave" />
             <h2>Your chats start here</h2>
             <p>New messages will appear here.</p>
             <button className="chats-empty-add" onClick={() => setNewChat("dm")}>

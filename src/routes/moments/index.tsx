@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye, Plus, Settings2, Shield } from "lucide-react";
 import type { Moment, MomentGroup } from "@shared";
-import { AuthImage, Avatar, Button, EmptyState, IconButton, RingLoader } from "../../ui";
+import { AuthImage, Avatar, Button, EmptyState, IconButton, RingLoader, PullIndicator, usePullToRefresh } from "../../ui";
 import { PageHeader } from "../PageHeader";
 import { bgFor, timeAgo, useMoments } from "../../lib/features/moments";
 import { useSession } from "../../stores/session";
@@ -28,6 +28,8 @@ export default function MomentsPage() {
   const [composing, setComposing] = useState(false);
   const [settings, setSettings] = useState(false);
   const ok = useMotionOK();
+  const pageRef = useRef<HTMLDivElement>(null);
+  const pull = usePullToRefresh(pageRef, () => load());
 
   useEffect(() => {
     void load();
@@ -40,7 +42,8 @@ export default function MomentsPage() {
   const totalViews = mine?.moments.reduce((n, m) => n + (m.view_count ?? 0), 0) ?? 0;
 
   return (
-    <div className="page moments-page">
+    <div className="page moments-page" ref={pageRef}>
+      <PullIndicator dist={pull.dist} state={pull.state} />
       <PageHeader
         title="Moments"
         subtitle="Share what's happening. Gone in 24 hours."
