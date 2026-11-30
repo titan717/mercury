@@ -225,3 +225,10 @@
 .aa-btn svg { width: 20px; height: 20px; }
 .aa-btn .gg { width: 22px; height: 22px; }
 .aa-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Quiet hours time pickers (Settings > Notifications). */
+.qh-row { cursor: default; }
+.qh-row.is-disabled { opacity: 0.5; }
+.qh-row.is-disabled:hover { background: transparent; }
+.qh-time { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 6px 12px; color-scheme: light dark; font-variant-numeric: tabular-nums; }
+.qh-time:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

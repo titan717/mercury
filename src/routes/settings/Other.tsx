@@ -8,6 +8,7 @@ import { toast } from "../../stores/toast";
 import { errorMessage } from "../../lib/api";
 import { momentsApi } from "../../lib/features/api";
 import { FONTS } from "../../lib/theme";
+import { isQuiet } from "../../lib/notifications";
 import { Avatar, Group, PillButton, Radio, Row, Screen, ScreenBody, ScreenHeader, SectionLabel, Sheet, Switch, SwitchRow, TipBubble } from "../../ui";
 import { PeoplePicker } from "../moments/MomentSettings";
 import { APP_VERSION, LANGUAGES } from "./shared";
@@ -359,9 +360,42 @@ export function NotificationsScreen() {
           <SwitchRow title="Message previews" sub="Show the text in alerts" checked={n.previews} onChange={(v) => set({ previews: v })} />
           <SwitchRow title="Sounds" sub="A soft chime for new messages" checked={n.sounds} onChange={(v) => set({ sounds: v })} />
         </Group>
+        <SectionLabel>Quiet hours</SectionLabel>
+        <QuietHoursGroup />
         <p className="bp-foot">These preferences are saved on this device.</p>
       </ScreenBody>
     </Screen>
+  );
+}
+
+/** Quiet hours: everything muted except calls between `from` and `to` (may cross midnight). */
+export function QuietHoursGroup() {
+  const qh = useSettings((s) => s.quietHours);
+  const setAll = useSettings((s) => s.set);
+  const patch = (p: Partial<typeof qh>) => setAll({ quietHours: { ...qh, ...p } });
+  const now = isQuiet(new Date(), qh);
+  return (
+    <Group label="Quiet hours">
+      <SwitchRow
+        title="Quiet hours"
+        sub={qh.enabled ? (now ? "On now. Only calls come through." : `Mutes everything but calls, ${qh.from} to ${qh.to}`) : "Mute everything but calls overnight"}
+        checked={qh.enabled}
+        onChange={(v) => patch({ enabled: v })}
+      />
+      <TimeRow title="From" label="Quiet hours start" value={qh.from} disabled={!qh.enabled} onChange={(v) => patch({ from: v })} />
+      <TimeRow title="Until" label="Quiet hours end" value={qh.to} disabled={!qh.enabled} onChange={(v) => patch({ to: v })} />
+    </Group>
+  );
+}
+
+function TimeRow({ title, label, value, disabled, onChange }: { title: string; label: string; value: string; disabled: boolean; onChange: (v: string) => void }) {
+  return (
+    <label className={`bp-row qh-row ${disabled ? "is-disabled" : ""}`}>
+      <span className="bp-main">
+        <span className="bp-title" style={{ display: "block" }}>{title}</span>
+      </span>
+      <input type="time" className="qh-time" aria-label={label} value={value} disabled={disabled} onChange={(e) => e.target.value && onChange(e.target.value)} />
+    </label>
   );
 }
 

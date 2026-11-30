@@ -281,12 +281,18 @@ function seed(): MockDB {
     channel("ch_design_lobby", "d_design", "lobby", "Critique night starts here.", 0),
   ];
 
+  const H = 60;
+  const D = 60 * 24;
   const notifications: MockNotification[] = [
-    { id: "n_1", kind: "mention", title: "Maya mentioned you", body: "“Agreed. Let’s lock soft glow + sharp type.”", actor_id: maya, conversation_id: "ch_night_design", dock_id: "d_night", read_at: null, created_at: ago(240) },
+    { id: "n_1", kind: "mention", title: "Maya mentioned you", body: "“Agreed. Let’s lock soft glow + sharp type.”", actor_id: maya, conversation_id: "ch_night_design", dock_id: "d_night", read_at: null, created_at: ago(24) },
     { id: "n_2", kind: "message", title: "Noah in Weekend crew", body: "Deal. Bringing snacks.", actor_id: noah, conversation_id: "g_crew", dock_id: null, read_at: null, created_at: ago(40) },
-    { id: "n_3", kind: "reaction", title: "Maya reacted 🔥", body: "to your message in your chat", actor_id: maya, conversation_id: "c_maya", dock_id: null, read_at: null, created_at: ago(150) },
-    { id: "n_4", kind: "invite", title: "You joined Indie Makers", body: "Say hello in #general.", actor_id: sofia, conversation_id: "ch_indie_general", dock_id: "d_indie", read_at: ago(700), created_at: ago(720) },
-    { id: "n_5", kind: "call", title: "Missed call from Noah", body: "Voice call · yesterday", actor_id: noah, conversation_id: "c_noah", dock_id: null, read_at: ago(200), created_at: ago(210) },
+    { id: "n_3", kind: "reaction", title: "Maya reacted", body: "to your message about the ember palette", actor_id: maya, conversation_id: "c_maya", dock_id: null, read_at: null, created_at: ago(2 * H) },
+    { id: "n_6", kind: "message", title: "Iris", body: "Sending the deck tonight, promise.", actor_id: iris, conversation_id: "c_iris", dock_id: null, read_at: ago(3 * H), created_at: ago(3 * H + 10) },
+    { id: "n_5", kind: "call", title: "Missed call from Noah", body: "Voice call", actor_id: noah, conversation_id: "c_noah", dock_id: null, read_at: null, created_at: ago(D + 2 * H) },
+    { id: "n_7", kind: "mention", title: "Leo mentioned you in #showcase", body: "“@ava this is the transition I meant.”", actor_id: leo, conversation_id: "ch_indie_showcase", dock_id: "d_indie", read_at: ago(D), created_at: ago(D + 5 * H) },
+    { id: "n_4", kind: "invite", title: "You joined Indie Makers", body: "Say hello in #general.", actor_id: sofia, conversation_id: "ch_indie_general", dock_id: "d_indie", read_at: ago(3 * D), created_at: ago(3 * D + H) },
+    { id: "n_8", kind: "call", title: "Video call with Maya", body: "24 min", actor_id: maya, conversation_id: "c_maya", dock_id: null, read_at: ago(4 * D), created_at: ago(4 * D) },
+    { id: "n_9", kind: "system", title: "Quiet hours are available", body: "Mute everything but calls overnight in Settings.", actor_id: null, conversation_id: null, dock_id: null, read_at: ago(6 * D), created_at: ago(6 * D) },
   ];
 
   return {

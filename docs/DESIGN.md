@@ -60,3 +60,20 @@ pop. Animate transform and opacity only. `useMotionOK()` honours both `settings.
 Rings are the signature motif (story rings, online orbit, focus rings, loaders, unread pings).
 Amber diamonds are the particle shape. Square eyes become the typing indicator. Floor glow sits
 under the active tab, floating buttons and modals.
+
+## Notifications
+- **Toast** (`src/ui/Toaster.tsx`): one line, top-center pill on `--surface-3` with a hairline
+  border, a 7px status dot (accent / success / warning / danger), no icon, no close button.
+  Enters with `spring.pop` (fade only under reduced motion), leaves after 3s or on an 80px
+  sideways drag. Long lines ellipsize.
+- **Glow band** (`.notif-glow`): radial ember wash 72px tall across the top edge for 2.6s, only
+  for calls and mentions, never during quiet hours (calls excepted).
+- **Center** (`/notifications`): pill tabs All / Mentions / Calls / Docks (count on Mentions
+  only), group labels Today / Yesterday / Earlier, hairline rows: 40px avatar (mascot face for
+  system rows), one ellipsized line (title in ink, body in `--text-3`), mono time, 7px
+  `.unread-dot`. Desktop: Reply / Mark read / Delete fade in on hover or focus. Touch: swipe right
+  = read, swipe left = delete (labels fade in behind the row), Reply stays visible. Inline reply
+  is a pill input under the row; Enter sends, Escape closes. Empty state uses the sleeping
+  mascot; loading uses `Skeleton` rows.
+- Badge hook: `useNotificationUnread()` / `useUnreadNotifications()` in
+  `src/stores/notifications.ts`: dot when anything is unread, number only for mentions.

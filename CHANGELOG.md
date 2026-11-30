@@ -22,6 +22,11 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
   `LikeBurst` (amber diamonds), `RingLoader`, `Skeleton`, `Typing` (square eyes), call ripple,
   focus bloom, presence breathe, unread ping, button sheen and theme-wipe helper. Spinner is now
   the ember ring loader; empty states use the mascot.
+- **P5 notifications:** toasts are one quiet top-center pill with a status dot, 3s, swipe to
+  dismiss. New notification center at `/notifications` (tabs, Today / Yesterday / Earlier, unread
+  dots, swipe and hover actions, inline reply, mascot empty state, skeleton). Live
+  `{ t: "notification" }` WS frame, mock endpoints and seed, 404-tolerant client, ember glow band
+  for calls and mentions only, Quiet hours controls in Settings > Notifications (`isQuiet`).
 
 ### Added (AI blueprint, `docs/BLUEPRINT-CHECKLIST.md` → AI blueprint)
 - **Models sheet (p6–7):** Best plus the 11 blueprint models (GPT-6.2 Sol/Astra, Gemini 4 Carbon/Neon,

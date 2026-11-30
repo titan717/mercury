@@ -6,7 +6,7 @@
 import type { ClientFrame, ServerFrame } from "@shared";
 import { openBody } from "@shared";
 import { uuid } from "../../lib/id";
-import { addMessage, findConversation, getDB, messagesFor, onlineUserIds, saveDB, toConversation } from "./db";
+import { addMessage, findConversation, findUser, getDB, messagesFor, notify, onlineUserIds, saveDB, toConversation } from "./db";
 
 export interface MockSocket {
   readyState: number;
@@ -77,6 +77,9 @@ export function createMockSocket(): MockSocket {
       emit({ t: "msg.new", message: m });
       const c = findConversation(conversationId);
       if (c) emit({ t: "conversation.upsert", conversation: toConversation(c) });
+      const who = findUser(peer)?.display_name ?? "Someone";
+      const title = c?.kind === "group" && c.title ? `${who} in ${c.title}` : who;
+      emit({ t: "notification", notification: notify({ kind: "message", title, body: reply, actor_id: peer, conversation_id: conversationId, dock_id: null }) });
       // The peer has seen your message once they reply.
       later(700, () => emit({ t: "read", conversation_id: conversationId, user_id: peer, message_id: m.id }));
     });
@@ -188,6 +191,14 @@ export function createMockSocket(): MockSocket {
     }
     emit({ t: "ready", user_id: me });
     ping = window.setInterval(() => emit({ t: "ping" }), 20_000);
+    // One live mention per session so the notification center and the ember glow have something to show.
+    later(45_000, () => {
+      if (!findConversation("ch_night_design")) return;
+      emit({
+        t: "notification",
+        notification: notify({ kind: "mention", title: "Maya mentioned you in #design", body: "“@ava can you look at the new toast?”", actor_id: "u_maya", conversation_id: "ch_night_design", dock_id: "d_night" }),
+      });
+    });
   }, 40);
 
   return sock;

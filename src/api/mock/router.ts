@@ -614,7 +614,8 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
   if (seg[1] === "notifications") {
     const { db } = requireSession();
     if (m === "GET" && seg[2] === "unread-count") {
-      return { count: db.notifications.filter((n) => !n.read_at).length };
+      const unread = db.notifications.filter((n) => !n.read_at);
+      return { count: unread.length, mentions: unread.filter((n) => n.kind === "mention").length };
     }
     if (m === "GET") {
       const limit = Math.min(Math.max(Number(q("limit")) || 40, 1), 100);

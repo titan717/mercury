@@ -47,3 +47,21 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
 - Old purple assets (`ghost.webp`, `ghost-128.png`, `mascot*.png/jpg`, `favicon.png`, overview mockup)
   were removed; `/logo-mark.png` and `/brand/logo-mark.png` now hold the keyed knot.
 - The splash is skipped under `navigator.webdriver` so automated tests and Lighthouse see the app.
+
+## Notifications (P5)
+- Toasts: every kind auto-dismisses at 3s (errors used to stay 5.2s); a repeated identical line
+  restarts its timer instead of stacking; at most 3 at once. `toast.warn()` added for the
+  warning dot; `info/success/error` unchanged, so no callers needed edits.
+- Toasts moved from bottom-center to top-center (safe-area top) per the brief, so they never
+  collide with the mobile bottom bar or the composer.
+- The ember glow band lives in `Toaster` (mounted once in `App`), so no shell change was needed.
+- "Loud" = calls and mentions: glow band + a slightly longer haptic. Everything else only updates
+  the feed and badge (no toast); chat already has its own unread state. Quiet hours mute all but
+  calls; `isQuiet` treats `from` as inclusive, `to` exclusive, `from === to` as no window.
+- A live `message` notification for the chat that is open right now is filed as read silently.
+- `unread-count` may return `mentions` (mock does); the badge shows a number only for mentions.
+- Real mode: a 404 from any notifications endpoint sets `unavailable` (empty feed, one muted
+  line) instead of an error. Other failures show a retry link.
+- Mock seed spreads notifications over today, yesterday and last week; existing persisted mock
+  DBs keep their old seed (no DB version bump, to avoid wiping other demo data). The mock socket
+  pushes a `notification` frame for each simulated reply and one mention 45s after connect.

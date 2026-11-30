@@ -92,10 +92,18 @@ idempotent on `client_msg_id`.
 
 | Method | Path | Body / query | Response |
 | --- | --- | --- | --- |
-| GET | `/v1/notifications` | `?before=&limit=` | `Notification[]` |
-| GET | `/v1/notifications/unread-count` | — | `{ count }` |
-| POST | `/v1/notifications/read` | `{ ids? }` | `{ ok, updated }` |
+| GET | `/v1/notifications` | `?before=<notification id>&limit=1..100` (default 40) | `NotificationItem[]`, newest first |
+| GET | `/v1/notifications/unread-count` | — | `{ count, mentions? }` |
+| POST | `/v1/notifications/read` | `{ ids? }` (omit = all) | `{ ok, updated }` |
 | DELETE | `/v1/notifications/:id` | — | `{ ok }` |
+
+`NotificationItem` (`src/shared/types.ts`): `{ id, kind, title, body, actor: User | null,
+conversation_id, dock_id, read_at, created_at }` with `kind` one of `message | mention |
+reaction | invite | call | system`. `before` is a cursor: return items strictly older than
+that item. `mentions` in the count is the number of unread `mention` items; the client counts
+loaded rows when it is missing. Push each new row live as `{ t: "notification", notification }`;
+the client dedupes on `id`. Until these endpoints exist, a 404 makes the client show an empty
+feed with a quiet note (no error toast, no crash).
 
 ## WebSocket frames
 
@@ -131,7 +139,7 @@ Server → client:
 | `dock.upsert` | `dock` |
 | `user.update` | `user` |
 | `moment.new` / `moment.remove` / `moment.view` | see `src/shared/features.ts` |
-| `notification` | `notification` (in-app notification feed; see `src/shared/ws.ts`) |
+| `notification` | `notification: NotificationItem` (one new feed row; client dedupes on `id`) |
 | `error` | `message, client_msg_id?` |
 
 The mock bus (`src/api/mock/socket.ts`) implements the same frames locally,

@@ -19,7 +19,6 @@ import { ForgotPassword, ResetPassword } from "./routes/auth/PasswordReset";
 import { VerifyEmail } from "./routes/auth/VerifyEmail";
 import { ChatsPage } from "./routes/chats/ChatsPage";
 import { HomePage } from "./routes/HomePage";
-import { ComingSoon } from "./routes/ComingSoon";
 import { UserPage } from "./routes/profile/UserPage";
 
 const MomentsPage = lazy(() => import("./routes/moments"));
@@ -30,6 +29,7 @@ const DocksPage = lazy(() => import("./routes/docks/DocksPage").then((m) => ({ d
 const AiPage = lazy(() => import("./routes/ai/AiPage").then((m) => ({ default: m.AiPage })));
 const CallsPage = lazy(() => import("./routes/calls/CallsPage").then((m) => ({ default: m.CallsPage })));
 const ShareProfilePage = lazy(() => import("./routes/profile/ShareProfile").then((m) => ({ default: m.ShareProfilePage })));
+const NotificationsPage = lazy(() => import("./routes/notifications/NotificationsPage").then((m) => ({ default: m.NotificationsPage })));
 const WhatsNewPage = lazy(() => import("./routes/WhatsNew").then((m) => ({ default: m.WhatsNewPage })));
 const SettingsPage = lazy(() => import("./routes/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const CallOverlay = lazy(() => import("./routes/calls/CallOverlay").then((m) => ({ default: m.CallOverlay })));
@@ -151,7 +151,7 @@ export function App() {
             <Route path="/notes/:id" element={flags.experimental ? <NotesPage /> : <Navigate to="/home" replace />} />
             <Route path="/tasks" element={flags.experimental ? <TasksPage /> : <Navigate to="/home" replace />} />
             <Route path="/vault" element={flags.experimental ? <VaultPage /> : <Navigate to="/home" replace />} />
-            <Route path="/notifications" element={<ComingSoon kind="notifications" />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
           <Route path="/u/:username" element={<UserPage />} />
           <Route path="*" element={<Navigate to={token ? "/chats" : "/welcome"} replace />} />
