@@ -6,7 +6,9 @@ import { useChat } from "../../stores/chat";
 import { useSession } from "../../stores/session";
 import { toast } from "../../stores/toast";
 import { dayLabel, isSameDay } from "../../lib/time";
-import { Avatar, Spinner, EmptyState } from "../../ui";
+import { Avatar, EmptyState, RingLoader, Typing } from "../../ui";
+import { useTasks } from "../../lib/features/tasks";
+import { messageToTask } from "./msgActions";
 import { Bubble, type DisplayMsg } from "./Bubble";
 import { Lightbox } from "./Lightbox";
 
@@ -162,6 +164,16 @@ export function MessageList({ conversationId, isGroup, canModerate, onReply, onE
     if (m.id && window.confirm("Delete this message for everyone?")) void remove(m.id);
   }, [remove]);
   const onPin = useCallback((m: DisplayMsg) => m.id && void pin(m.id, !m.pinned), [pin]);
+  const onMakeTask = useCallback(
+    async (m: DisplayMsg) => {
+      const from = m.mine ? undefined : lookupUser(m.sender_id)?.display_name;
+      const draft = messageToTask(m.body, from);
+      if (!draft) return;
+      const t = await useTasks.getState().add(draft);
+      if (t) toast.success(`Task added: ${t.title}`);
+    },
+    [lookupUser],
+  );
   const onOpenImage = useCallback((items: Attachment[], index: number) => setLightbox({ items, index }), []);
 
   return (
@@ -169,7 +181,7 @@ export function MessageList({ conversationId, isGroup, canModerate, onReply, onE
       <div ref={topSentinel} className="msg-sentinel" />
       {loadingOlder && (
         <div className="msg-older">
-          <Spinner size={16} />
+          <RingLoader size={18} label="Loading older messages" />
         </div>
       )}
       {hasMore === false && items.length > 0 && <div className="msg-begin faint">This is the beginning of the conversation.</div>}
@@ -180,7 +192,7 @@ export function MessageList({ conversationId, isGroup, canModerate, onReply, onE
           ))}
         </div>
       )}
-      {messages && items.length === 0 && <div className="msg-empty">{emptyHint ?? <EmptyState compact title="No messages yet" body="Say hi — your first message starts the story." />}</div>}
+      {messages && items.length === 0 && <div className="msg-empty">{emptyHint ?? <EmptyState compact mood="wave" title="No messages yet" body="Say hi. Your first message starts the thread." />}</div>}
       <div className="msg-list">
         {items.map((m, i) => {
           const prev = items[i - 1];
@@ -223,6 +235,7 @@ export function MessageList({ conversationId, isGroup, canModerate, onReply, onE
                   onRetry={onRetry}
                   onDiscard={onDiscard}
                   onJump={jumpTo}
+                  onMakeTask={onMakeTask}
                   canModerate={canModerate}
                 />
               )}
@@ -236,17 +249,15 @@ export function MessageList({ conversationId, isGroup, canModerate, onReply, onE
                 <Avatar name={lookupUser(typers[0])?.display_name ?? "?"} seed={typers[0]} size={30} />
               </div>
             )}
-            <div className="bubble bubble-in typing-bubble" aria-label={`${typers.map((t) => lookupUser(t)?.display_name ?? "Someone").join(", ")} typing`}>
-              <span />
-              <span />
-              <span />
+            <div className="bubble bubble-in typing-bubble">
+              <Typing label={`${typers.map((t) => lookupUser(t)?.display_name ?? "Someone").join(", ")} typing`} />
             </div>
           </div>
         )}
       </div>
       {showJump && (
         <button className="jump-bottom" aria-label="Jump to latest" onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}>
-          <ArrowDown size={18} />
+          <ArrowDown size={18} strokeWidth={1.75} />
         </button>
       )}
       {lightbox && <Lightbox items={lightbox.items} index={lightbox.index} onIndex={(index) => setLightbox({ ...lightbox, index })} onClose={() => setLightbox(null)} />}

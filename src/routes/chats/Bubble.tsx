@@ -1,10 +1,19 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Check, CheckCheck, Clock, AlertCircle, Reply, SmilePlus, Copy, Pencil, Trash2, Pin, RotateCw, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Reply, SmilePlus, Copy, Pencil, Trash2, Pin, RotateCw, X, ListTodo } from "lucide-react";
 import type { Attachment, MessageBody, Reaction, User } from "@shared";
 import { clock } from "../../lib/time";
-import { AuthImage, Avatar } from "../../ui";
+import { AuthImage, Avatar, LikeBurst } from "../../ui";
+import { dur, ease, spring, useMotionOK } from "../../lib/motion";
+import { haptic } from "../../lib/haptics";
 import { isEmojiOnly, RichText } from "./linkify";
-import { QUICK_REACTIONS } from "./emoji";
+import { ReactionPicker } from "./ReactionPicker";
+import { TickRing } from "./TickRing";
+import { createDoubleTap, swipeOffset } from "./msgActions";
+
+/** Emoji used by double-tap like. */
+export const LIKE_EMOJI = "❤️";
+const LONG_PRESS_MS = 420;
 
 export type MsgStatus = "queued" | "sending" | "failed" | "sent" | "read";
 
@@ -42,21 +51,8 @@ export interface BubbleProps {
   onRetry: (m: DisplayMsg) => void;
   onDiscard: (m: DisplayMsg) => void;
   onJump: (id: string) => void;
+  onMakeTask?: (m: DisplayMsg) => void;
   canModerate: boolean;
-}
-
-function Ticks({ status }: { status: MsgStatus }) {
-  switch (status) {
-    case "queued":
-    case "sending":
-      return <Clock size={12} className="tick tick-pending" aria-label={status === "queued" ? "Waiting to send" : "Sending"} />;
-    case "failed":
-      return <AlertCircle size={13} className="tick tick-failed" aria-label="Failed to send" />;
-    case "read":
-      return <CheckCheck size={14} className="tick tick-read" aria-label="Read" />;
-    default:
-      return <Check size={14} className="tick" aria-label="Sent" />;
-  }
 }
 
 function Gallery({ items, onOpen }: { items: Attachment[]; onOpen: (i: number) => void }) {
@@ -86,10 +82,16 @@ function Gallery({ items, onOpen }: { items: Attachment[]; onOpen: (i: number) =
 
 export const Bubble = memo(function Bubble(p: BubbleProps) {
   const { m } = p;
+  const ok = useMotionOK();
   const [picker, setPicker] = useState(false);
   const [dx, setDx] = useState(0);
   const [selected, setSelected] = useState(false);
+  const [burst, setBurst] = useState(0);
+  // Only bubbles that mount while still pending (just sent from the composer) play the lift.
+  const [fresh] = useState(() => m.mine && !m.id);
   const rowRef = useRef<HTMLDivElement>(null);
+  const dbl = useRef(createDoubleTap());
+  const press = useRef<number | null>(null);
   useEffect(() => {
     if (!selected) return;
     const off = (e: Event) => {
@@ -101,35 +103,73 @@ export const Bubble = memo(function Bubble(p: BubbleProps) {
     document.addEventListener("pointerdown", off);
     return () => document.removeEventListener("pointerdown", off);
   }, [selected]);
+  useEffect(() => () => void (press.current && clearTimeout(press.current)), []);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const text = m.body.text ?? "";
   const atts = m.body.attachments ?? [];
   const bigEmoji = !atts.length && !p.quoted && isEmojiOnly(text);
   const confirmed = !!m.id;
+  const mineReacts = m.reactions.filter((r) => r.user_ids.includes(p.myId)).map((r) => r.emoji);
 
-  // Swipe-to-reply (touch only)
+  const react = (emoji: string) => {
+    if (!mineReacts.includes(emoji)) setBurst((b) => b + 1);
+    p.onReact(m, emoji);
+  };
+  const openMenu = () => {
+    haptic(12);
+    setSelected(true);
+    setPicker(true);
+  };
+  const cancelPress = () => {
+    if (press.current) clearTimeout(press.current);
+    press.current = null;
+  };
+
+  // Touch: swipe-to-reply + long-press menu.
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType !== "touch" || !confirmed || m.deleted) return;
     start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    cancelPress();
+    press.current = window.setTimeout(() => {
+      press.current = null;
+      start.current = null;
+      setDx(0);
+      openMenu();
+    }, LONG_PRESS_MS);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const s = start.current;
     if (!s || s.id !== e.pointerId) return;
     const ddx = e.clientX - s.x;
-    if (Math.abs(e.clientY - s.y) > 30 && Math.abs(ddx) < 20) {
+    const ddy = e.clientY - s.y;
+    if (Math.hypot(ddx, ddy) > 10) cancelPress();
+    if (Math.abs(ddy) > 30 && Math.abs(ddx) < 20) {
       start.current = null;
       setDx(0);
       return;
     }
-    setDx(Math.max(0, Math.min(80, ddx)));
+    const next = swipeOffset(ddx);
+    if (next > 56 && dx <= 56) haptic();
+    setDx(next);
   };
   const onPointerUp = () => {
+    cancelPress();
     if (dx > 56) p.onReply(m);
     start.current = null;
     setDx(0);
   };
+  // Double-tap (or double-click) the bubble to like.
+  const onBubbleClick = (e: React.MouseEvent) => {
+    if (!confirmed || m.deleted) return;
+    if ((e.target as HTMLElement).closest("a,button")) return;
+    if (dbl.current(e.timeStamp, e.clientX, e.clientY) && !mineReacts.includes(LIKE_EMOJI)) {
+      haptic(10);
+      react(LIKE_EMOJI);
+    }
+  };
 
   const copy = () => navigator.clipboard?.writeText(text).catch(() => {});
+  const ic = { size: 16, strokeWidth: 1.75 } as const;
 
   return (
     <div
@@ -141,8 +181,7 @@ export const Bubble = memo(function Bubble(p: BubbleProps) {
         if (!confirmed || m.deleted) return;
         if ((e.target as HTMLElement).closest("a")) return;
         e.preventDefault();
-        setSelected(true);
-        setPicker(true);
+        if (!selected) openMenu();
       }}
     >
       {!m.mine && <div className="msg-avatar">{p.showAvatar && <Avatar name={p.sender?.display_name ?? "?"} src={p.sender?.avatar_url} seed={m.sender_id} size={30} />}</div>}
@@ -155,15 +194,25 @@ export const Bubble = memo(function Bubble(p: BubbleProps) {
         style={dx ? { transform: `translateX(${dx}px)`, transition: "none" } : undefined}
       >
         {dx > 0 && (
-          <span className="swipe-reply" style={{ opacity: Math.min(1, dx / 56) }}>
-            <Reply size={16} />
+          <span className={`swipe-reply ${dx > 56 ? "is-armed" : ""}`} style={{ opacity: Math.min(1, dx / 56), transform: `translateY(-50%) scale(${0.6 + Math.min(1, dx / 56) * 0.4})` }}>
+            <Reply size={16} strokeWidth={1.75} />
           </span>
         )}
-        {p.showName && !m.mine && <div className="msg-name" style={{ ["--hue" as string]: 0 }}>{p.sender?.display_name ?? "Someone"}</div>}
-        <div className={`bubble ${m.mine ? "bubble-out" : "bubble-in"} ${bigEmoji ? "bubble-emoji" : ""} ${atts.length && !text ? "bubble-media" : ""} ${m.deleted ? "bubble-deleted" : ""} ${m.status === "failed" ? "is-failed" : ""}`}>
+        {p.showName && !m.mine && <div className="msg-name">{p.sender?.display_name ?? "Someone"}</div>}
+        <motion.div
+          className={`bubble ${m.mine ? "bubble-out" : "bubble-in"} ${bigEmoji ? "bubble-emoji" : ""} ${atts.length && !text ? "bubble-media" : ""} ${m.deleted ? "bubble-deleted" : ""} ${m.status === "failed" ? "is-failed" : ""} ${fresh ? "is-fresh" : ""}`}
+          onClick={onBubbleClick}
+          initial={fresh ? (ok ? { opacity: 0, y: 28, scaleX: 0.92, scaleY: 0.92 } : { opacity: 0 }) : false}
+          animate={{ opacity: 1, y: 0, scaleX: fresh && ok ? [0.92, 1.05, 0.99, 1] : 1, scaleY: fresh && ok ? [0.92, 0.94, 1.01, 1] : 1 }}
+          transition={
+            ok
+              ? { y: spring.pop, opacity: { duration: dur.fast, ease: ease.out }, scaleX: { duration: 0.42, times: [0, 0.45, 0.75, 1], ease: ease.out }, scaleY: { duration: 0.42, times: [0, 0.45, 0.75, 1], ease: ease.out } }
+              : { duration: dur.fast }
+          }
+        >
           {m.pinned && (
             <span className="msg-pinned">
-              <Pin size={11} /> Pinned
+              <Pin size={11} strokeWidth={1.75} /> Pinned
             </span>
           )}
           {p.quoted && (
@@ -188,27 +237,37 @@ export const Bubble = memo(function Bubble(p: BubbleProps) {
           <span className={`meta ${atts.length && !text ? "meta-overlay" : ""}`}>
             {m.edited && !m.deleted && <span>edited</span>}
             <time dateTime={m.created_at}>{clock(m.created_at)}</time>
-            {m.mine && !m.deleted && <Ticks status={m.status} />}
+            {m.mine && !m.deleted && <TickRing status={m.status} />}
           </span>
-        </div>
+          <LikeBurst fire={burst} count={8} radius={34} />
+        </motion.div>
         {m.status === "failed" && (
           <div className="msg-failed">
             <span>{m.error ?? "Not sent"}</span>
             <button onClick={() => p.onRetry(m)}>
-              <RotateCw size={12} /> Retry
+              <RotateCw size={12} strokeWidth={1.75} /> Retry
             </button>
             <button onClick={() => p.onDiscard(m)}>
-              <X size={12} /> Discard
+              <X size={12} strokeWidth={1.75} /> Discard
             </button>
           </div>
         )}
         {m.reactions.length > 0 && (
           <div className="reactions">
             {m.reactions.map((r) => (
-              <button key={r.emoji} className={`reaction ${r.user_ids.includes(p.myId) ? "is-mine" : ""}`} onClick={() => p.onReact(m, r.emoji)} aria-label={`${r.emoji} ${r.user_ids.length}`}>
+              <motion.button
+                key={r.emoji}
+                layout={ok ? "position" : false}
+                initial={ok ? { scale: 0.4, opacity: 0 } : { opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={ok ? spring.pop : { duration: dur.fast }}
+                className={`reaction ${r.user_ids.includes(p.myId) ? "is-mine" : ""}`}
+                onClick={() => react(r.emoji)}
+                aria-label={`${r.emoji} ${r.user_ids.length}`}
+              >
                 <span>{r.emoji}</span>
                 {r.user_ids.length > 1 && <span className="reaction-n">{r.user_ids.length}</span>}
-              </button>
+              </motion.button>
             ))}
           </div>
         )}
@@ -216,45 +275,51 @@ export const Bubble = memo(function Bubble(p: BubbleProps) {
       {confirmed && !m.deleted && (
         <div className="msg-actions" role="toolbar" aria-label="Message actions">
           <button aria-label="React" title="React" onClick={() => setPicker(!picker)}>
-            <SmilePlus size={16} />
+            <SmilePlus {...ic} />
           </button>
           <button aria-label="Reply" title="Reply" onClick={() => p.onReply(m)}>
-            <Reply size={16} />
+            <Reply {...ic} />
           </button>
+          {p.onMakeTask && (
+            <button
+              aria-label="Make task"
+              title="Make task"
+              onClick={() => {
+                p.onMakeTask?.(m);
+                setSelected(false);
+                setPicker(false);
+              }}
+            >
+              <ListTodo {...ic} />
+            </button>
+          )}
           {text && (
             <button aria-label="Copy" title="Copy text" onClick={copy}>
-              <Copy size={15} />
+              <Copy {...ic} size={15} />
             </button>
           )}
           <button aria-label={m.pinned ? "Unpin" : "Pin"} title={m.pinned ? "Unpin" : "Pin"} onClick={() => p.onPin(m)}>
-            <Pin size={15} />
+            <Pin {...ic} size={15} />
           </button>
           {m.mine && text && (
             <button aria-label="Edit" title="Edit" onClick={() => p.onEdit(m)}>
-              <Pencil size={15} />
+              <Pencil {...ic} size={15} />
             </button>
           )}
           {(m.mine || p.canModerate) && (
             <button aria-label="Delete" title="Delete" className="is-danger" onClick={() => p.onDelete(m)}>
-              <Trash2 size={15} />
+              <Trash2 {...ic} size={15} />
             </button>
           )}
           {picker && (
-            <div className="quick-react" role="menu">
-              {QUICK_REACTIONS.map((e) => (
-                <button
-                  key={e}
-                  role="menuitem"
-                  onClick={() => {
-                    p.onReact(m, e);
-                    setPicker(false);
-                    setSelected(false);
-                  }}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
+            <ReactionPicker
+              mine={mineReacts}
+              onPick={(e) => {
+                react(e);
+                setPicker(false);
+                setSelected(false);
+              }}
+            />
           )}
         </div>
       )}
