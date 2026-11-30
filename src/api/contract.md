@@ -4,14 +4,14 @@ The frontend is built against this contract. In mock mode (`VITE_USE_MOCKS=true`
 every endpoint is served in-memory by `src/api/mock/` and the WebSocket is a
 local event bus, so the UI runs with no backend.
 
-Base URL: `VITE_API_URL` (default `http://localhost:3000`). JSON unless noted.
+Base URL: `VITE_API_URL` (default `http://localhost:8080`). JSON unless noted.
 Auth: `Authorization: Bearer <token>`. Errors: `{ "error": string, "message": string }`.
 
 ## Auth
 
 | Method | Path | Body / query | Response |
 | --- | --- | --- | --- |
-| POST | `/v1/auth/signup` | `{ username, email, password, display_name? }` | `Session` |
+| POST | `/v1/auth/signup` | `{ username, email, password, display_name, birthday }` | `Session` |
 | POST | `/v1/auth/login` | `{ username, password }` | `Session` |
 | POST | `/v1/auth/logout` | `{}` | `{ ok: true }` |
 | GET | `/v1/auth/session` | — | `{ user, device_id, token }` |
@@ -21,6 +21,7 @@ Auth: `Authorization: Bearer <token>`. Errors: `{ "error": string, "message": st
 | POST | `/v1/auth/forgot-password` | `{ email }` | `{ ok, dev_token? }` |
 | POST | `/v1/auth/reset-password` | `{ token, password }` | `{ ok, revoked_all }` |
 | POST | `/v1/auth/change-password` | `{ current_password, new_password }` | `{ ok }` |
+| POST | `/v1/auth/service-token` | — | `{ token, expires_in }` (short-lived token for ai.secrets, sent as `x-secrets-token`) |
 
 ## Profile
 
@@ -96,12 +97,42 @@ idempotent on `client_msg_id`.
 | POST | `/v1/notifications/read` | `{ ids? }` | `{ ok, updated }` |
 | DELETE | `/v1/notifications/:id` | — | `{ ok }` |
 
-## WebSocket frames (`VITE_WS_URL`)
+## WebSocket frames
 
-Client → server: `message.new`, `typing`, `read`, `reaction.add`, `sync`, `pong`.
+Connect to `${VITE_API_URL}/v1/ws?token=<session token>` (http → ws; `VITE_WS_URL` overrides).
+Every frame is JSON `{ "t": <type>, ... }`. Types live in `src/shared/ws.ts` and
+`src/shared/features.ts`; this list must match them.
 
-Server → client: `ready`, `message.new`, `message.ack`, `message.update`,
-`typing`, `read`, `presence`, `conversation.upsert`, `notification`, `ping`, `error`.
+Client → server:
+
+| Frame | Fields | Notes |
+| --- | --- | --- |
+| `pong` | — | Reply to every `ping`. |
+| `sync` | `since: string \| null` | Sent on every (re)connect with the newest message time seen. |
+| `msg.send` | `conversation_id, client_msg_id, device_id, ciphertext, nonce` | Queued offline, flushed on reconnect; server dedupes on `(sender_id, client_msg_id)`. |
+| `typing` | `conversation_id` | |
+| `read` | `conversation_id, message_id` | |
+| `react` | `message_id, emoji, on` | |
+
+Server → client:
+
+| Frame | Fields |
+| --- | --- |
+| `ready` | `user_id` |
+| `ping` | — (every 25s) |
+| `sync.batch` | `messages: MessageView[]` |
+| `msg.ack` | `client_msg_id, message` |
+| `msg.new` / `msg.update` | `message` |
+| `typing` | `conversation_id, user_id` |
+| `read` | `conversation_id, user_id, message_id` |
+| `presence` | `user_id, online, last_seen?` |
+| `conversation.upsert` | `conversation` |
+| `conversation.remove` | `conversation_id` |
+| `dock.upsert` | `dock` |
+| `user.update` | `user` |
+| `moment.new` / `moment.remove` / `moment.view` | see `src/shared/features.ts` |
+| `notification` | `notification` (in-app notification feed; see `src/shared/ws.ts`) |
+| `error` | `message, client_msg_id?` |
 
 The mock bus (`src/api/mock/socket.ts`) implements the same frames locally,
 including idempotent acknowledgements and simulated replies.

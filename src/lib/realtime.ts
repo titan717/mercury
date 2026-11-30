@@ -1,13 +1,13 @@
 /**
  * WebSocket protocol (mock mode).
  *
- * The real client talks to api.secrets at `${VITE_WS_URL}?token=…`. In mock mode
+ * The real client talks to api.secrets at `${API_URL}/v1/ws?token=…` (see config.wsUrl). In mock mode
  * the same `Realtime` surface is backed by this in-memory bus: identical client
  * frames in, identical server frames out, so the rest of the app needs no
  * conditionals.
  */
 import type { ClientFrame, ServerFrame } from "@shared";
-import { USE_MOCKS } from "../config";
+import { USE_MOCKS, wsUrl } from "../config";
 import { createMockSocket, type MockSocket } from "../api/mock/socket";
 
 export type WsStatus = "idle" | "connecting" | "online" | "offline";
@@ -191,17 +191,6 @@ export class Realtime {
       return false;
     }
   }
-}
-
-function wsUrl(token: string): string {
-  const raw = (import.meta.env.VITE_WS_URL as string | undefined) || "";
-  if (raw) {
-    const withToken = new URL(raw);
-    withToken.searchParams.set("token", token);
-    return withToken.toString();
-  }
-  const base = import.meta.env.VITE_API_URL || window.location.origin;
-  return `${base.replace(/^http/, "ws")}/v1/ws?token=${encodeURIComponent(token)}`;
 }
 
 export const realtime = new Realtime();
