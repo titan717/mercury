@@ -36,7 +36,9 @@ export function ReconnectChip({ delay = 900 }: { delay?: number }) {
           exit={{ opacity: 0 }}
           transition={{ duration: dur.fast, ease: ease.out }}
         >
-          <RingLoader size={12} label="Reconnecting" />
+          <span aria-hidden style={{ display: "inline-flex" }}>
+            <RingLoader size={12} label="" />
+          </span>
           Reconnecting...{pending ? ` ${pending} to send` : ""}
         </motion.div>
       )}
