@@ -2,7 +2,6 @@ import { create } from "zustand";
 import type { AiChatRequest, AiMessage, AiStreamEvent } from "@shared";
 import { apiBase } from "../../config";
 import { uuid } from "../id";
-import { getToken } from "../../stores/session";
 import { useAiChats, getChat, assistantText, type AssistantItem, type AssistantPart } from "./chats";
 import { useAiSettings, currentKey, currentModel, effortOf } from "./settings";
 import { useAiUsage, estimateCost, estimateTokens } from "./usage";
@@ -10,6 +9,7 @@ import { useAiMemory, memoryPrompt, proposeFact } from "./memory";
 import { getProject } from "./projects";
 import { toolLabel } from "./tools";
 import { confirmCall, stopRun, streamChat } from "./client";
+import { getServiceToken } from "./serviceToken";
 
 interface Live {
   itemId: string;
@@ -166,7 +166,8 @@ export async function sendMessage(chatId: string, text: string) {
   };
 
   try {
-    for await (const ev of streamChat(body, { providerKey: currentKey(s), githubToken: s.tools.github ? s.githubToken : "", secretsToken: getToken() }, ctrl.signal)) {
+    const secretsToken = s.provider === "mock" || !s.tools.secrets ? null : await getServiceToken();
+    for await (const ev of streamChat(body, { providerKey: currentKey(s), githubToken: s.tools.github ? s.githubToken : "", secretsToken }, ctrl.signal)) {
       if (ev.type === "run") {
         const l = useAiRuns.getState().live[chatId];
         if (l) setLive(chatId, { ...l, runId: ev.run_id });

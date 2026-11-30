@@ -76,7 +76,10 @@ export function VerifyEmail() {
       <h1 className="ob-title">Verify your email</h1>
       {state === "working" && (
         <p className="ob-ok" role="status">
-          <RingLoader size={16} label="Confirming" /> Confirming your email...
+          <span aria-hidden style={{ display: "inline-flex" }}>
+            <RingLoader size={16} label="" />
+          </span>
+          Confirming your email...
         </p>
       )}
       {state === "idle" && <p className="ob-sub">{signedIn ? "We'll send a link to the email on your account. Open it on any device." : "Open the link from your email to verify your address."}</p>}

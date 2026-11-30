@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { VoiceRoom } from "@shared";
-import { VOICE_URL } from "../config";
+import { USE_MOCKS, VOICE_URL } from "../config";
 import { uuid } from "../lib/id";
 import { getToken } from "./session";
 import { toast } from "./toast";
@@ -49,15 +49,18 @@ interface CallState {
   clearHistory: () => void;
 }
 
-/** Turn voice-service failures into messages a person can act on. */
-async function failureMessage(res: Response): Promise<string> {
+export const CALLS_NOT_SET_UP = "Calls aren't set up on this server";
+export const CALLS_DEMO = "Calls need the voice service. They aren't available in demo mode.";
+
+/** Turn voice-service failures into messages a person can act on. Exported for tests. */
+export async function failureMessage(res: Response): Promise<string> {
   let body: { error?: string; message?: string } = {};
   try {
     body = await res.json();
   } catch {
     /* non-JSON */
   }
-  if (res.status === 503 || body.error === "livekit_not_configured") return "Calls aren’t set up on this server yet. An admin needs to connect LiveKit to the voice service.";
+  if (res.status === 503 || body.error === "livekit_not_configured") return CALLS_NOT_SET_UP;
   if (res.status === 401) return "Your session expired — sign in again to make calls.";
   if (res.status === 403) return "You’re not a member of this conversation.";
   if (res.status === 502) return "The call server didn’t respond. Try again in a moment.";
@@ -82,6 +85,10 @@ export const useCalls = create<CallState>()(
             return;
           }
           if (get().starting) return;
+          if (USE_MOCKS) {
+            toast.info(CALLS_DEMO);
+            return;
+          }
           set({ starting: true });
           const id = uuid();
           const started_at = new Date().toISOString();
