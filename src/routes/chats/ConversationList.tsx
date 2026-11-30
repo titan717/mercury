@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, SquarePen, Clock, X, ChevronRight, MessagesSquare, UserPlus, QrCode } from "lucide-react";
+import { Search, SquarePen, Clock, X, ChevronRight, MessagesSquare, UserPlus, QrCode, Phone } from "lucide-react";
+import { useFlags } from "../../lib/flags";
 import type { Conversation, User } from "@shared";
 import { conversationPeer, conversationTitle, previewText, useChat } from "../../stores/chat";
 import { useSession } from "../../stores/session";
@@ -10,7 +11,7 @@ import { api, errorMessage } from "../../lib/api";
 import { useUserSearch } from "../../lib/useUserSearch";
 import { toast } from "../../stores/toast";
 import { MomentsRow } from "../moments/MomentsRow";
-import { Avatar, CountBadge, GroupAvatar, IconButton, Wordmark, EmptyState, Button } from "../../ui";
+import { Avatar, CountBadge, GroupAvatar, IconButton, MascotFace, EmptyState, Button } from "../../ui";
 
 function ConvRow({ c, active }: { c: Conversation; active: boolean }) {
   const me = useSession((s) => s.user?.id ?? "");
@@ -68,6 +69,8 @@ export function ConversationList({ activeId }: { activeId?: string }) {
   const upsert = useChat((s) => s.upsertConversation);
   const me = useSession((s) => s.user?.id ?? "");
   const setNewChat = useUi((s) => s.setNewChat);
+  const setAiOpen = useUi((s) => s.setAiOpen);
+  const flags = useFlags((s) => s.flags);
   const nav = useNavigate();
   const [q, setQ] = useState("");
   // Mobile hides the search field until the header search icon (or "See all") opens it.
@@ -103,14 +106,24 @@ export function ConversationList({ activeId }: { activeId?: string }) {
 
   return (
     <aside className={`split-list ${searchOpen || q ? "search-open" : ""}`}>
-      <div className="list-head mobile-only">
-        <Wordmark size={26} />
+      <div className="list-head">
+        <h1 className="list-title">Messages</h1>
         <span className="list-head-actions">
-          <IconButton label="Search" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen}>
-            <Search size={20} />
+          <IconButton label="Search" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen} className="mobile-only">
+            <Search size={20} strokeWidth={1.75} />
           </IconButton>
-          <IconButton label="New chat" onClick={() => setNewChat("dm")} data-coach="new-chat">
-            <SquarePen size={20} />
+          {flags.calls && (
+            <IconButton label="Calls" onClick={() => nav("/calls")}>
+              <Phone size={20} strokeWidth={1.75} />
+            </IconButton>
+          )}
+          {flags.ai && (
+            <IconButton label="Ask Grace" onClick={() => setAiOpen(true)} data-coach="grace" className="mobile-only">
+              <MascotFace size={22} />
+            </IconButton>
+          )}
+          <IconButton label="New chat" onClick={() => setNewChat("dm")} data-coach="new-chat" className="desktop-only">
+            <SquarePen size={20} strokeWidth={1.75} />
           </IconButton>
         </span>
       </div>
@@ -124,13 +137,10 @@ export function ConversationList({ activeId }: { activeId?: string }) {
             </button>
           )}
         </label>
-        <IconButton label="New chat" onClick={() => setNewChat("dm")} className="desktop-only" data-coach="new-chat">
-          <SquarePen size={19} />
-        </IconButton>
       </div>
       <div className="list-scroll">
         {!q && (
-          <div className="list-stories mobile-only" data-coach="stories">
+          <div className="list-stories" data-coach="stories">
             <MomentsRow heading />
           </div>
         )}

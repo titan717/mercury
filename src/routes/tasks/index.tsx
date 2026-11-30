@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2, CalendarClock, Inbox } from "lucide-react";
 import type { Task } from "@shared";
 import { Button, EmptyState, Spinner, Tabs } from "../../ui";
 import { PageHeader } from "../PageHeader";
@@ -97,13 +97,13 @@ export default function TasksPage() {
           upcomingByDay.length ? (
             upcomingByDay.map(([d, ts]) => <Section key={d} title={dueLabel(d)} tasks={ts} onOpen={setDetail} showDate={false} />)
           ) : (
-            <EmptyState compact art={<Sparkles size={40} className="tk-art" />} title="Nothing upcoming" body={'Try "Dentist friday 10am" or "Pay rent in 3 days".'} />
+            <EmptyState compact art={<CalendarClock size={40} strokeWidth={1.75} className="tk-art" />} title="Nothing upcoming" body={'Try "Dentist friday 10am" or "Pay rent in 3 days".'} />
           )
         ) : tab === "someday" ? (
           b.someday.length ? (
             <Section title="Someday" tasks={b.someday} onOpen={setDetail} />
           ) : (
-            <EmptyState compact art={<Sparkles size={40} className="tk-art" />} title="No someday tasks" body="Tasks without a date land here." />
+            <EmptyState compact art={<Inbox size={40} strokeWidth={1.75} className="tk-art" />} title="No someday tasks" body="Tasks without a date land here." />
           )
         ) : !doneLoaded ? (
           <div className="page-loading">

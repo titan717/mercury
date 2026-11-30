@@ -1,6 +1,6 @@
 /** Display-name styles (blueprint p55) and name banners (p56). Stored per device in the settings store. */
 import { useEffect, useState, type CSSProperties } from "react";
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, Shuffle, X } from "lucide-react";
 import { DEFAULT_NAME_STYLE, useSettings, type NameStyle } from "../../stores/settings";
 import { useSession } from "../../stores/session";
 import { Avatar } from "../../ui";
@@ -156,7 +156,7 @@ export function NameStyleSheet({ open, onClose }: { open: boolean; onClose: () =
         </div>
         <div className="ns-foot">
           <button className="ns-ghost" onClick={surprise}>
-            <Sparkles aria-hidden /> Surprise me
+            <Shuffle aria-hidden strokeWidth={1.75} /> Surprise me
           </button>
           <button className="ns-ghost" onClick={() => setDraft(DEFAULT_NAME_STYLE)}>
             Reset

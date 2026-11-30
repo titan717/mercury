@@ -14,8 +14,10 @@
   .split-list { border-right: 0; }
 }
 
-.list-head { align-items: center; justify-content: space-between; padding: max(env(safe-area-inset-top), 12px) var(--s-4) 4px; }
-.list-search { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-4) var(--s-4) var(--s-2); }
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 56px; padding: calc(var(--safe-top) + 10px) var(--s-3) 2px var(--s-4); }
+.list-title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.02em; }
+@media (max-width: 899px) { .list-title { font-size: 26px; } }
+.list-search { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4) var(--s-2); }
 .search { flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-3); transition: border-color var(--t-fast), box-shadow var(--t-fast); }
 .search:focus-within { border-color: color-mix(in oklab, var(--accent) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 12%, transparent); }
 .search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: var(--text-sm); color: var(--text); }

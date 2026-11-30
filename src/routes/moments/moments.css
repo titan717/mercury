@@ -5,12 +5,12 @@
 .mrow-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 66px; }
 .mrow-name { font-size: 11px; color: var(--text-3); max-width: 70px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mrow-name.is-new { color: var(--text); font-weight: 500; }
-.mrow-add { position: absolute; left: 41px; top: 39px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill); color: #fff; box-shadow: 0 0 0 2.5px var(--surface-0); transition: transform var(--t-fast) var(--ease-spring); }
+.mrow-add { position: absolute; left: 41px; top: 39px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); box-shadow: 0 0 0 2.5px var(--surface-0); transition: transform var(--t-fast) var(--ease-spring); }
 .mrow-add:hover { transform: scale(1.1); }
 
 .mring { position: relative; display: inline-grid; padding: 2.5px; border-radius: 50%; transition: transform var(--t-fast) var(--ease-out); }
 .mring > .avatar { box-shadow: 0 0 0 2.5px var(--surface-0); }
-.mring.is-new { background: var(--accent-fill); }
+.mring.is-new { background: var(--ring-gradient); }
 .mring.is-more { width: 59px; height: 59px; place-items: center; background: var(--surface-3); color: var(--text); }
 .mrow-heading { margin: 0; padding: 10px var(--s-4) 0; font-size: 14px; font-weight: 600; }
 .mring.is-seen { background: var(--border-strong); }

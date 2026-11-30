@@ -6,6 +6,9 @@ interface UiState {
   aiOpen: boolean;
   setAiOpen: (v: boolean) => void;
   infoOpen: boolean;
+  /** Cmd/Ctrl+K quick switcher. */
+  switcherOpen: boolean;
+  setSwitcherOpen: (v: boolean) => void;
   setInfoOpen: (v: boolean) => void;
 }
 export const useUi = create<UiState>((set) => ({
@@ -15,4 +18,6 @@ export const useUi = create<UiState>((set) => ({
   setAiOpen: (aiOpen) => set({ aiOpen }),
   infoOpen: typeof window !== "undefined" && window.innerWidth > 1400,
   setInfoOpen: (infoOpen) => set({ infoOpen }),
+  switcherOpen: false,
+  setSwitcherOpen: (switcherOpen) => set({ switcherOpen }),
 }));

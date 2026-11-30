@@ -6,10 +6,18 @@ import { EmptyState, Button } from "../../ui";
 import { useUi } from "../../stores/ui";
 import { MessageCirclePlus } from "lucide-react";
 
+// Ref-counted so an exiting route (route transitions keep it mounted briefly) can't clear the class
+// that the entering thread just set.
+let inChat = 0;
 export function useInChatClass(active: boolean) {
   useEffect(() => {
-    document.body.classList.toggle("in-chat", active);
-    return () => document.body.classList.remove("in-chat");
+    if (!active) return;
+    inChat += 1;
+    document.body.classList.add("in-chat");
+    return () => {
+      inChat = Math.max(0, inChat - 1);
+      if (!inChat) document.body.classList.remove("in-chat");
+    };
   }, [active]);
 }
 

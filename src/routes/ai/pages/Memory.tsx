@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Bookmark, Plus, Sparkles, Trash2 } from "lucide-react";
-import { Button, EmptyState, Input, ListGroup, ListItem, Toggle } from "../../../ui";
+import { Bookmark, Plus, Trash2 } from "lucide-react";
+import { Button, EmptyState, Input, ListGroup, ListItem, MascotFace, Toggle } from "../../../ui";
 import { useAiMemory } from "../../../lib/ai/memory";
 import { useAiSettings, ASSISTANT_NAME } from "../../../lib/ai/settings";
 import { PageShell, relTime } from "./Shell";
@@ -32,7 +32,7 @@ export default function MemoryPage() {
         <ul className="g-rows">
           {approved.map((f) => (
             <li key={f.id} className="g-row">
-              {f.source === "assistant" ? <Sparkles size={16} className="g-accent" aria-label="Suggested by assistant" /> : <Bookmark size={16} className="faint" />}
+              {f.source === "assistant" ? <span role="img" aria-label="Suggested by Grace" style={{ display: "inline-flex" }}><MascotFace size={16} /></span> : <Bookmark size={16} className="faint" />}
               <span className="grow">{f.text}</span>
               <span className="g-meta">{relTime(f.createdAt)}</span>
               <button type="button" className="g-icon" aria-label={`Forget “${f.text}”`} onClick={() => remove(f.id)}>

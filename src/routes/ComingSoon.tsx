@@ -1,9 +1,9 @@
-import { NotebookPen, ListChecks, Vault, Sparkle, Bell } from "lucide-react";
+import { NotebookPen, ListChecks, Vault, Orbit, Bell } from "lucide-react";
 import { Badge, Ghost } from "../ui";
 import { PageHeader } from "./PageHeader";
 
 const COPY = {
-  moments: { icon: Sparkle, title: "Moments", line: "Little stories from your people that fade after a day.", points: ["Share a photo or a thought with close friends", "See who viewed, privately", "Disappears after 24 hours"] },
+  moments: { icon: Orbit, title: "Moments", line: "Little stories from your people that fade after a day.", points: ["Share a photo or a thought with close friends", "See who viewed, privately", "Disappears after 24 hours"] },
   notes: { icon: NotebookPen, title: "Notes", line: "Private notes with folders, tags and checklists — synced across your devices.", points: ["Rich text with checklists and images", "Link notes to chats and docks", "Encrypted like your messages"] },
   tasks: { icon: ListChecks, title: "Tasks", line: "Lightweight to-dos you can assign right from a conversation.", points: ["Turn any message into a task", "Due dates and reminders", "Shared lists for groups and docks"] },
   vault: { icon: Vault, title: "Vault", line: "A locked drawer for the files and photos that matter most.", points: ["Biometric unlock", "Files you can share in one tap", "Never leaves your control"] },

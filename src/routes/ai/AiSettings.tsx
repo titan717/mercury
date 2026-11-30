@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Bot, Cloud, Eye, EyeOff, Github, KeyRound, RefreshCw, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
+import { Bookmark, Bot, Cloud, Eye, EyeOff, Github, KeyRound, RefreshCw, ShieldCheck, Workflow, Wrench, Zap } from "lucide-react";
 import type { AiProvider, EffortLevel } from "@shared";
 import { EFFORT_LEVELS, EFFORT_META, effortSummary } from "../../lib/ai/effort";
 import { Input, ListGroup, ListItem, Modal, Spinner, Tabs, Toggle } from "../../ui";
@@ -161,7 +161,7 @@ export function AiSettingsBody({ onProviders }: { onProviders?: () => void }) {
       </section>
 
       <ListGroup title="Agent" footer="Write actions (posting, creating issues, notes) always ask first unless auto-approve is on.">
-        <ListItem icon={<Sparkles size={18} />} title="Agent mode" subtitle="Let the assistant call tools in a loop" trailing={<Toggle label="Agent mode" checked={s.agentMode} onChange={(agentMode) => s.set({ agentMode })} />} />
+        <ListItem icon={<Workflow size={18} strokeWidth={1.75} />} title="Agent mode" subtitle="Let the assistant call tools in a loop" trailing={<Toggle label="Agent mode" checked={s.agentMode} onChange={(agentMode) => s.set({ agentMode })} />} />
         <ListItem icon={<Wrench size={18} />} title="Secrets tools" subtitle="Read conversations, summarize channels, draft messages" trailing={<Toggle label="Secrets tools" checked={s.tools.secrets} onChange={(v) => s.set({ tools: { ...s.tools, secrets: v } })} />} />
         <ListItem icon={<Github size={18} />} title="GitHub tools" subtitle={s.githubToken ? "Repos, issues, PRs, files" : "Add a token below to enable"} trailing={<Toggle label="GitHub tools" checked={s.tools.github} onChange={(v) => s.set({ tools: { ...s.tools, github: v } })} />} />
         <ListItem icon={<Zap size={18} />} title="Auto-approve this session" subtitle="Skip confirmations until you reload" trailing={<Toggle label="Auto-approve" checked={s.autoApprove} onChange={(autoApprove) => s.set({ autoApprove })} />} />
