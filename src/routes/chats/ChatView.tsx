@@ -7,7 +7,7 @@ import { useSession } from "../../stores/session";
 import { useSettings } from "../../stores/settings";
 import { useUi } from "../../stores/ui";
 import { useCalls } from "../../stores/calls";
-import { WALLPAPERS } from "../../lib/theme";
+import { wallpaperStyle } from "../../lib/theme";
 import { useThemeOverride } from "../../lib/themeOverride";
 import { lastSeenLabel } from "../../lib/time";
 import { Avatar, GroupAvatar, IconButton } from "../../ui";
@@ -16,11 +16,7 @@ import { Composer } from "./Composer";
 import { InfoPanel } from "./InfoPanel";
 import type { DisplayMsg } from "./Bubble";
 
-export function wallpaperStyle(id: string, photo: string | null): React.CSSProperties {
-  if (id === "photo" && photo) return { backgroundImage: `linear-gradient(var(--wall-dim), var(--wall-dim)), url(${photo})`, backgroundSize: "cover", backgroundPosition: "center" };
-  const w = WALLPAPERS.find((x) => x.id === id) ?? WALLPAPERS[0];
-  return { background: w.css };
-}
+export { wallpaperStyle } from "../../lib/theme";
 
 export interface ChatViewProps {
   conversationId: string;

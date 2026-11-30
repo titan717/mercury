@@ -110,6 +110,13 @@ export const WALLPAPERS: Wallpaper[] = [
   { id: "moon", name: "Moon", css: "radial-gradient(26px 26px at 50% 45%, #e9ecf2 60%, #9aa2b4 75%, transparent 78%), linear-gradient(180deg, #0b1220, #111a2c)" },
 ];
 
+/** Inline background for a chat body (wallpaper id, or the device photo). */
+export function wallpaperStyle(id: string, photo: string | null): Record<string, string> {
+  if (id === "photo" && photo) return { backgroundImage: `linear-gradient(var(--wall-dim), var(--wall-dim)), url(${photo})`, backgroundSize: "cover", backgroundPosition: "center" };
+  const w = WALLPAPERS.find((x) => x.id === id) ?? WALLPAPERS[0];
+  return { background: w.css };
+}
+
 export type FontChoice = "general" | "system" | "satoshi";
 /** Blueprint p11: Phone's font, then the Secrets font. */
 export const FONTS: { id: FontChoice; name: string; stack: string; note: string }[] = [

@@ -92,7 +92,7 @@ export function InfoPanel({ conversation: c, onClose }: { conversation: Conversa
       <div className="info-hero">
         <div className="info-banner" />
         {c.kind === "dm" ? (
-          <Avatar name={title} src={peer?.avatar_url} seed={peer?.id ?? c.id} size={76} online={peer ? !!presence[peer.id] : undefined} ring />
+          <Avatar name={title} src={peer?.avatar_url} seed={peer?.id ?? c.id} size={76} online={peer ? !!presence[peer.id] : undefined} orbit={peer && presence[peer.id] ? "online" : undefined} />
         ) : (
           <GroupAvatar names={c.members.map((m) => m.display_name)} src={c.avatar_url} seed={c.id} size={76} />
         )}

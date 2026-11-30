@@ -1,10 +1,11 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Activity, Check, Clock, Contrast, FlaskConical, Grip, ImagePlus, Laptop, NotebookPen, Palette, Plus, RotateCw, Cloud, X } from "lucide-react";
+import { Check, ImagePlus, Laptop, NotebookPen, Plus, RotateCw, Cloud, X } from "lucide-react";
 import { useSettings } from "../../stores/settings";
 import { toast } from "../../stores/toast";
 import { GRADIENT_ACCENTS, SOLID_ACCENTS, WALLPAPERS, accentCss, customAccent, findAccent, type ThemeMode } from "../../lib/theme";
-import { Group, Radio, Row, Screen, ScreenBody, ScreenHeader, Switch } from "../../ui";
+import { Pressable, Radio, Row, Screen, ScreenBody, ScreenHeader } from "../../ui";
+import "../../styles/studio.css";
 import { GraceIcon } from "./shared";
 import { haptic } from "../../lib/haptics";
 
@@ -12,41 +13,7 @@ export const THEME_LABEL: Record<ThemeMode, string> = { system: "System default"
 
 export { haptic } from "../../lib/haptics";
 
-/** Appearance (blueprint p10). */
-export function AppearanceScreen() {
-  const s = useSettings();
-  const a = findAccent(s.accent);
-  return (
-    <Screen label="Appearance">
-      <ScreenHeader title="Appearance" back="/settings" />
-      <ScreenBody>
-        <Group label="Appearance">
-          <Row icon={<Contrast />} title="Theme" value={THEME_LABEL[s.theme]} to="/settings/appearance/theme" chevron />
-          <Row icon={<Palette />} title="Colors" value={<span className="ap-dot" style={{ background: accentCss(a) }} aria-label={a.name} />} to="/settings/appearance/colors" chevron />
-          <Row icon={<Clock />} title="Clock format" value={s.clock24 ? "24-hour" : "12-hour"} to="/settings/appearance/clock" chevron />
-          <Row icon={<Activity />} title="Haptics" value={s.haptics ? "On" : "Off"} to="/settings/appearance/haptics" chevron />
-          <Row icon={<Grip />} title="App icon" value={s.appIcon === "mascot" ? "Mascot" : "Knot"} to="/settings/appearance/app-icon" chevron />
-        </Group>
-        <Group label="Experiments">
-          <div className="bp-row two iconed ap-exp" onClick={() => s.set({ newChatScreen: !s.newChatScreen })}>
-            <span className="bp-ic" aria-hidden>
-              <FlaskConical />
-            </span>
-            <span className="bp-main">
-              <span className="bp-title" style={{ display: "block" }}>
-                New chat screen
-              </span>
-              <span className="bp-sub" style={{ display: "block" }}>
-                Being built: chats and docks open at your first unread message, and jumps to a message land in one step.
-              </span>
-            </span>
-            <Switch checked={s.newChatScreen} onChange={(v) => s.set({ newChatScreen: v })} label="New chat screen" />
-          </div>
-        </Group>
-      </ScreenBody>
-    </Screen>
-  );
-}
+export { AppearanceScreen } from "./Studio";
 
 function RadioScreen<T extends string | boolean>({ title, options, value, onPick }: { title: string; options: { id: T; label: string; sub?: string }[]; value: T; onPick: (v: T) => void }) {
   return (
@@ -166,7 +133,7 @@ export function ColorsScreen() {
           <span className="ac-pav" style={{ background: accentCss(current) }} />
           <div className="ac-pcol">
             <span className="ac-plabel">Preview</span>
-            <span className="ac-bubble">Hello there! 👋</span>
+            <span className="ac-bubble">Hello there!</span>
           </div>
           <button className="ac-reset" onClick={() => pick(GRADIENT_ACCENTS[0].id)}>
             <RotateCw aria-hidden /> Reset
@@ -187,31 +154,34 @@ export function AppIconScreen() {
     { id: "mascot" as const, title: "Mascot", sub: "The pearl ghost on black", img: "/icons/mascot-192.png" },
   ];
   return (
-    <Screen label="App icon" className="ai-screen">
+    <Screen label="App icon" className="ai-screen studio">
       <ScreenHeader title="App icon" back="/settings/appearance" />
-      <ScreenBody>
-        <div className="bp-group" role="radiogroup" aria-label="App icon">
-          {opts.map((o) => (
-            <Row
-              key={o.id}
-              role="radio"
-              checked={s.appIcon === o.id}
-              className="ai-row"
-              icon={
+      <ScreenBody className="st-body">
+        <p className="st-hint ai-intro">Shown on your home screen and in the browser tab.</p>
+        <div className="ai-grid" role="radiogroup" aria-label="App icon">
+          {opts.map((o) => {
+            const on = s.appIcon === o.id;
+            return (
+              <Pressable
+                key={o.id}
+                role="radio"
+                aria-checked={on}
+                aria-label={`${o.title}. ${o.sub}`}
+                className={`ai-opt ${on ? "is-on" : ""}`}
+                onClick={() => {
+                  s.set({ appIcon: o.id });
+                  setAppIcon(o.id);
+                }}
+              >
                 <span className={`ai-tile ${o.id}`}>
                   <img src={o.img} alt="" />
                 </span>
-              }
-              title={o.title}
-              sub={o.sub}
-              trailing={<Radio checked={s.appIcon === o.id} />}
-              onClick={() => {
-                haptic();
-                s.set({ appIcon: o.id });
-                setAppIcon(o.id);
-              }}
-            />
-          ))}
+                <span className="ai-name">{o.title}</span>
+                <span className="ai-sub">{o.sub}</span>
+                <Radio checked={on} />
+              </Pressable>
+            );
+          })}
         </div>
       </ScreenBody>
       {tray && (

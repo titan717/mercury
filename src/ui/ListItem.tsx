@@ -1,5 +1,8 @@
 import type { ReactNode, MouseEventHandler } from "react";
 import { ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { spring, useMotionOK } from "../lib/motion";
+import { haptic } from "../lib/haptics";
 
 export interface ListItemProps {
   icon?: ReactNode;
@@ -17,9 +20,18 @@ export interface ListItemProps {
 }
 
 export function ListItem({ icon, leading, title, subtitle, value, trailing, chevron, onClick, danger, active, className = "", as }: ListItemProps) {
-  const Tag = (as ?? (onClick ? "button" : "div")) as "button";
+  const ok = useMotionOK();
+  const tag = as ?? (onClick ? "button" : "div");
+  const Tag = (tag === "button" ? motion.button : motion.div) as typeof motion.button;
   return (
-    <Tag className={`list-item ${onClick ? "is-clickable" : ""} ${danger ? "is-danger" : ""} ${active ? "is-active" : ""} ${className}`} onClick={onClick} type={Tag === "button" ? "button" : undefined}>
+    <Tag
+      className={`list-item ${onClick ? "is-clickable" : ""} ${danger ? "is-danger" : ""} ${active ? "is-active" : ""} ${className}`}
+      onClick={onClick}
+      onPointerDown={onClick ? () => haptic() : undefined}
+      whileTap={onClick && ok ? { scale: 0.985 } : undefined}
+      transition={spring.press}
+      type={tag === "button" ? "button" : undefined}
+    >
       {icon && <span className="li-icon">{icon}</span>}
       {leading}
       <span className="li-body">

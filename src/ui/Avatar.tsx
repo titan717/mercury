@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { resolveApiUrl } from "../config";
 
-const HUES = [268, 290, 248, 320, 200, 170, 340, 25];
+/** Warm and neutral hues only (no purple band 250-335). */
+const HUES = [14, 26, 4, 350, 196, 168, 186, 38];
 function hueFor(seed: string) {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
@@ -19,25 +20,29 @@ export interface AvatarProps {
   size?: number;
   online?: boolean;
   seed?: string;
+  /** Omit to follow the Appearance setting (--r-avatar: squircle or circle). */
   shape?: "circle" | "squircle";
+  /** Separator ring in the surface colour (stacks). */
   ring?: boolean;
+  /** Signature orbit ring: "new" = ember ring (unseen story / new), "online" = presence ring. */
+  orbit?: "new" | "online";
   className?: string;
 }
 
-export function Avatar({ name, src, size = 40, online, seed, shape = "circle", ring, className = "" }: AvatarProps) {
+export function Avatar({ name, src, size = 40, online, seed, shape, ring, orbit, className = "" }: AvatarProps) {
   const [broken, setBroken] = useState(false);
   const url = resolveApiUrl(src);
   const hue = hueFor(seed ?? name);
   return (
     <span
-      className={`avatar avatar-${shape} ${ring ? "avatar-ring" : ""} ${className}`}
+      className={`avatar avatar-${shape ?? "auto"} ${ring ? "avatar-ring" : ""} ${orbit ? `avatar-orbit is-${orbit}` : ""} ${className}`}
       style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), ["--hue" as string]: hue }}
       aria-hidden={false}
       role="img"
       aria-label={name}
     >
       {url && !broken ? <img src={url} alt="" onError={() => setBroken(true)} draggable={false} /> : <span>{initials(name)}</span>}
-      {online !== undefined && <span className={`presence ${online ? "is-online" : ""}`} style={{ width: Math.max(9, size * 0.26), height: Math.max(9, size * 0.26) }} />}
+      {online !== undefined && <span className={`presence ${online ? "is-online presence-dot" : ""}`} style={{ width: Math.max(9, size * 0.26), height: Math.max(9, size * 0.26) }} />}
     </span>
   );
 }
@@ -51,7 +56,7 @@ export function AvatarStack({ people, size = 28, max = 4 }: { people: { id: stri
         <Avatar key={p.id} name={p.name} src={p.src} seed={p.id} size={size} ring />
       ))}
       {extra > 0 && (
-        <span className="avatar avatar-circle avatar-ring avatar-more" style={{ width: size, height: size, fontSize: size * 0.36 }}>
+        <span className="avatar avatar-auto avatar-ring avatar-more" style={{ width: size, height: size, fontSize: size * 0.36 }}>
           +{extra}
         </span>
       )}

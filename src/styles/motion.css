@@ -32,10 +32,12 @@
 @keyframes ripple { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
 
 /* Input focus bloom. */
-.field:focus-within, .input:focus, .input-wrap:focus-within {
+/* The bloom sits on the input box, not the label/hint: .field blooms itself only when it has no .input-wrap. */
+.field:not(:has(.input-wrap)):focus-within, .input-wrap:focus-within, .input:not(.input-wrap .input):focus {
   box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
   transition: box-shadow var(--t-med) var(--ease-out);
 }
+.input-wrap.input-line:focus-within { box-shadow: 0 1px 0 0 var(--accent), 0 4px 0 -1px color-mix(in oklab, var(--accent) 22%, transparent); }
 
 /* Diamond burst. */
 .burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
