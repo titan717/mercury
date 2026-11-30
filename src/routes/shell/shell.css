@@ -139,3 +139,10 @@ body.in-chat .compose-fab { display: none; }
   .qs-root { padding-top: calc(var(--safe-top) + 12px); }
   .qs { max-height: calc(100dvh - var(--safe-top) - 24px); }
 }
+
+/* Sidebar density: 40px rows; the Docks list scrolls with a soft fade instead of clipping. */
+.sidenav.is-sidebar { gap: var(--s-2); }
+.sidenav.is-sidebar .sn-item { height: 40px; }
+.sidenav.is-sidebar .sidenav-group + .sidenav-group { padding-top: var(--s-2); }
+.sidenav.is-sidebar .sn-docks { -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom: 12px; }
+@media (max-height: 760px) { .sidenav.is-sidebar .sn-section { padding-bottom: 2px; } }
