@@ -32,7 +32,7 @@ export function AppearanceScreen() {
           <Row icon={<Palette />} title="Colors" value={<span className="ap-dot" style={{ background: accentCss(a) }} aria-label={a.name} />} to="/settings/appearance/colors" chevron />
           <Row icon={<Clock />} title="Clock format" value={s.clock24 ? "24-hour" : "12-hour"} to="/settings/appearance/clock" chevron />
           <Row icon={<Activity />} title="Haptics" value={s.haptics ? "On" : "Off"} to="/settings/appearance/haptics" chevron />
-          <Row icon={<Grip />} title="App icon" value={s.appIcon === "ghost" ? "Secrets Ghost" : "Secrets"} to="/settings/appearance/app-icon" chevron />
+          <Row icon={<Grip />} title="App icon" value={s.appIcon === "mascot" ? "Mascot" : "Knot"} to="/settings/appearance/app-icon" chevron />
         </Group>
         <Group label="Experiments">
           <div className="bp-row two iconed ap-exp" onClick={() => s.set({ newChatScreen: !s.newChatScreen })}>
@@ -166,7 +166,7 @@ export function ColorsScreen() {
           <button className="ac-add" aria-label="Add a color" onClick={() => picker.current?.click()}>
             <Plus />
           </button>
-          <input ref={picker} type="color" className="sr-only" tabIndex={-1} aria-hidden defaultValue="#9673ff" onChange={(e) => addCustom(e.target.value)} />
+          <input ref={picker} type="color" className="sr-only" tabIndex={-1} aria-hidden defaultValue="#ff8a3d" onChange={(e) => addCustom(e.target.value)} />
         </div>
         <hr className="ac-hr" />
         <div className="ac-preview" aria-label="Preview">
@@ -190,8 +190,8 @@ export function AppIconScreen() {
   const nav = useNavigate();
   const [tray, setTray] = useState(true);
   const opts = [
-    { id: "default" as const, title: "Secrets", sub: "Default", img: "/logo-mark.png" },
-    { id: "ghost" as const, title: "Secrets Ghost", sub: "The ghost glowing on black", img: "/ghost.webp" },
+    { id: "knot" as const, title: "Knot", sub: "Default. The ember ribbon knot", img: "/icons/icon-192.png" },
+    { id: "mascot" as const, title: "Mascot", sub: "The pearl ghost on black", img: "/icons/mascot-192.png" },
   ];
   return (
     <Screen label="App icon" className="ai-screen">
@@ -256,8 +256,8 @@ export function AppIconScreen() {
 }
 
 /** Swap the favicon / touch icon so the browser tab follows the chosen app icon. */
-export function setAppIcon(id: "default" | "ghost") {
-  const href = id === "ghost" ? "/ghost-128.png" : "/brand/logo-mark.png";
+export function setAppIcon(id: "knot" | "mascot") {
+  const href = id === "mascot" ? "/icons/mascot-192.png" : "/icons/icon-192.png";
   document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => (l.href = href));
 }
 

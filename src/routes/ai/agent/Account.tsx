@@ -18,8 +18,8 @@ function TeammateArt() {
           <stop offset="1" stopColor="#f59e0b" />
         </radialGradient>
         <linearGradient id="tmB" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e9a8ff" />
-          <stop offset="1" stopColor="#9b5cf6" />
+          <stop offset="0" stopColor="#ffe080" />
+          <stop offset="1" stopColor="#fe5a1b" />
         </linearGradient>
         <linearGradient id="tmC" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#67e8f9" />

@@ -28,12 +28,13 @@ export default {
         success: "var(--success)",
       },
       borderRadius: {
-        xl2: "16px",
-        xl3: "20px",
+        xl2: "var(--r-3)",
+        xl3: "calc(20px * var(--r-scale))",
       },
       fontFamily: {
-        sans: ["Inter", "var(--font-body)"],
-        display: ["Inter", "var(--font-display)"],
+        sans: ["var(--font-body)"],
+        display: ["var(--font-display)"],
+        mono: ["var(--font-mono)"],
       },
       boxShadow: {
         glow: "var(--glow)",

@@ -103,7 +103,7 @@ export function featureRoute(
       d.seededStories = true;
       const friends = users.filter((u) => u.id !== me.id).slice(0, 3);
       const texts = ["Sunday market haul", "Ship it.", "New glaze test"];
-      const bgs = ["aurora", "ocean", "ember"];
+      const bgs = ["ember", "ocean", "dusk"];
       friends.forEach((u, i) => {
         const at = Date.now() - (i + 1) * 3_600_000;
         d.moments.push({ id: uuid(), user_id: u.id, kind: "text", text: texts[i], background: bgs[i], attachment: null, visibility: "all_friends", created_at: iso(at), expires_at: iso(at + DAY), viewed: false, view_count: 0 });

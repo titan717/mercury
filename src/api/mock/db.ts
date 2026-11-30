@@ -89,7 +89,7 @@ function svgCover(a: string, b: string, label: string): string {
 }
 
 const COVER_ONE = svgCover("#2c3fb0", "#0b0f2e", "studio / 04");
-const COVER_TWO = svgCover("#a855f7", "#1e1b4b", "soft glow");
+const COVER_TWO = svgCover("#ffa040", "#3a1a0c", "soft glow");
 
 let seq = 0;
 const msg = (
@@ -208,7 +208,7 @@ function seed(): MockDB {
     msg("g_crew", noah, "Deal. Bringing snacks.", 40),
 
     msg("ch_night_general", maya, "Morning, owls. New palette is in #design.", 240),
-    msg("ch_night_general", iris, "The violet is perfect. Very us.", 220),
+    msg("ch_night_general", iris, "The amber is perfect. Very us.", 220),
     msg("ch_night_general", me, "Pinned the rollout plan. Shout if anything’s missing.", 200, { pinned: true }),
 
     msg("ch_night_design", maya, "Two directions — soft glow or sharp edges?", 300, { attachments: [photo2] }),

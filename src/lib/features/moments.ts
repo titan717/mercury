@@ -6,15 +6,15 @@ import { myId, useSession } from "../../stores/session";
 
 /** Background presets for text moments (id stored server-side, ≤64 chars). */
 export const BACKGROUNDS: Record<string, string> = {
-  aurora: "linear-gradient(135deg, #3b4fd0 0%, #1f2a82 55%, #0b0f2e 100%)",
-  dusk: "linear-gradient(160deg, #f472b6 0%, #a855f7 50%, #4c1d95 100%)",
-  ocean: "linear-gradient(150deg, #22d3ee 0%, #3b82f6 50%, #312e81 100%)",
-  ember: "linear-gradient(150deg, #fb923c 0%, #e11d48 60%, #4c0519 100%)",
+  ember: "radial-gradient(120% 70% at 50% 110%, #fe711d 0%, #7a2a0a 45%, #0b0a09 100%)",
+  dusk: "linear-gradient(160deg, #ffe080 0%, #ffa040 45%, #ff4020 100%)",
+  ocean: "linear-gradient(150deg, #22d3ee 0%, #1d9bf0 55%, #06263a 100%)",
+  coral: "linear-gradient(150deg, #ff8a5c 0%, #f43f5e 60%, #3a0a12 100%)",
   forest: "linear-gradient(150deg, #4ade80 0%, #0d9488 55%, #042f2e 100%)",
-  ink: "linear-gradient(160deg, #3f3a52 0%, #16141d 100%)",
+  ink: "linear-gradient(160deg, #3a332e 0%, #141211 100%)",
 };
 export const bgFor = (id: string | null | undefined) =>
-  BACKGROUNDS[id ?? ""] ?? (id && /^(#|rgb|hsl|linear-gradient|radial-gradient)/.test(id) ? id : BACKGROUNDS.aurora);
+  BACKGROUNDS[id ?? ""] ?? (id && /^(#|rgb|hsl|linear-gradient|radial-gradient)/.test(id) ? id : BACKGROUNDS.ember);
 
 interface MomentsState {
   groups: MomentGroup[];

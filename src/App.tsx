@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { configureApi, api } from "./lib/api";
@@ -32,19 +33,30 @@ const SettingsPage = lazy(() => import("./routes/settings/SettingsPage").then((m
 const CallOverlay = lazy(() => import("./routes/calls/CallOverlay").then((m) => ({ default: m.CallOverlay })));
 
 function useAppearance() {
-  const theme = useSettings((s) => s.theme);
-  const accent = useSettings((s) => s.accent);
-  const font = useSettings((s) => s.font);
-  const reduceMotion = useSettings((s) => s.reduceMotion);
+  const v = useSettings(
+    useShallow((s) => ({
+      theme: s.theme,
+      accent: s.accent,
+      font: s.font,
+      reduceMotion: s.reduceMotion,
+      bubbleStyle: s.bubbleStyle,
+      density: s.density,
+      radiusScale: s.radiusScale,
+      fontScale: s.fontScale,
+      navLayout: s.navLayout,
+      avatarShape: s.avatarShape,
+      mascotMotion: s.mascotMotion,
+    })),
+  );
   useEffect(() => {
-    applyAppearance({ theme, accent, font });
-    document.documentElement.dataset.reduceMotion = String(reduceMotion);
-    if (theme !== "system") return;
+    applyAppearance(v);
+    document.documentElement.dataset.reduceMotion = String(v.reduceMotion);
+    if (v.theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const on = () => applyAppearance({ theme, accent, font });
+    const on = () => applyAppearance(v);
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
-  }, [theme, accent, font, reduceMotion]);
+  }, [v]);
 }
 
 function RequireAuth({ children }: { children: JSX.Element }) {

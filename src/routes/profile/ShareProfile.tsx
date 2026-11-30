@@ -13,11 +13,11 @@ import "./share.css";
 
 /** Card colours (blueprint p1): card gradient top-left → bottom-right and the darker QR module gradient. */
 export const SHARE_COLORS = [
-  { id: "blue", name: "Blue", dot: "#0a17fc", c1: "#3d6bff", c2: "#0a17fc", q1: "#0a1580", q2: "#0010d8" },
+  { id: "ember", name: "Ember", dot: "linear-gradient(135deg,#ff8a2a,#fe5a1b)", c1: "#ff8a2a", c2: "#c2410c", q1: "#4a1804", q2: "#7a2a0a" },
+  { id: "blue", name: "Blue", dot: "#1d9bf0", c1: "#4cb4ff", c2: "#1d6fd0", q1: "#06305a", q2: "#0a4a8a" },
   { id: "red", name: "Red", dot: "#ff0b0a", c1: "#ff5a3c", c2: "#e00a0a", q1: "#7a0a05", q2: "#c00806" },
-  { id: "pink", name: "Pink", dot: "linear-gradient(135deg,#d801a7,#8f04d3)", c1: "#ff0a8c", c2: "#5b02e6", q1: "#6e0219", q2: "#0d00d4" },
+  { id: "pink", name: "Pink", dot: "linear-gradient(135deg,#ff5a8c,#f43f5e)", c1: "#ff7aa0", c2: "#e11d48", q1: "#5a0a1c", q2: "#8a0f2c" },
   { id: "green", name: "Green", dot: "linear-gradient(135deg,#009c3b,#00d732)", c1: "#00d732", c2: "#007a2e", q1: "#004d1c", q2: "#006b26" },
-  { id: "orange", name: "Orange", dot: "linear-gradient(135deg,#fe7f00,#ffaf00)", c1: "#ffaf00", c2: "#fe6a00", q1: "#7a3300", q2: "#b84a00" },
   { id: "black", name: "Black", dot: "#151518", c1: "#2b2b31", c2: "#050506", q1: "#000000", q2: "#1c1c22" },
 ] as const;
 export type ShareColor = (typeof SHARE_COLORS)[number];

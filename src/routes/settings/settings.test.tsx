@@ -95,7 +95,7 @@ describe("Settings screens (blueprint p4–p20)", () => {
 
   it("app icon screen switches icon", async () => {
     open("/settings/appearance/app-icon");
-    await userEvent.click(screen.getByRole("radio", { name: /Secrets Ghost/ }));
-    expect(useSettings.getState().appIcon).not.toBe("default");
+    await userEvent.click(screen.getByRole("radio", { name: /Mascot/ }));
+    expect(useSettings.getState().appIcon).toBe("mascot");
   });
 });

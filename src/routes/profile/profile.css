@@ -62,5 +62,5 @@
 .up-row span { flex: 1; }
 .up-row svg { width: 22px; height: 22px; }
 .up-row svg:last-child { width: 18px; height: 18px; }
-.up :focus-visible { outline: 2px solid #8f7bff; outline-offset: 3px; }
+.up :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (min-width: 861px) { .up-card { padding-top: 24px; } .up-cover { border-radius: 24px 24px 0 0; overflow: hidden; } }

@@ -5,7 +5,7 @@
 .ob-back svg { width: 22px; height: 22px; }
 .ob-body { flex: 1; display: flex; flex-direction: column; }
 .ob-foot { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
-.ob :focus-visible { outline: 2px solid #8f7bff; outline-offset: 3px; }
+.ob :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .ob-title { font-size: 29px; font-weight: 700; line-height: 1.26; margin: 18px 0 0; letter-spacing: -0.005em; }
 .ob-sub { font-size: 16px; line-height: 1.44; color: var(--bp-text-2, #c8c8c8); margin: 8px 0 0; }

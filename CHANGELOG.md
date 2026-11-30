@@ -4,6 +4,16 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 
 ## [Unreleased]
 
+### Changed (Ember redesign)
+- **P1 tokens + palette:** new warm black / pearl palette for dark, black and light themes; Ember
+  is the default accent (`g-ember`), solids trimmed to Mono, Solar, Coral, Orange, Signal, Mint;
+  every purple preset, glow, banner, share colour and moment background removed. Radius, font
+  size, density, bubble, avatar and nav variables added for the customization studio.
+- **Settings v4:** retired accents (Midnight, Secrets, purples) migrate to Ember; app icon is now
+  Knot or Mascot; new appearance, quiet hours, per-chat/per-Dock theme and developer fields.
+- Display font Bricolage Grotesque and mono JetBrains Mono (self-hosted); General Sans for UI.
+- Tests: AA contrast for every accent x theme, v4 migration, no purple in stylesheets.
+
 ### Added (AI blueprint, `docs/BLUEPRINT-CHECKLIST.md` → AI blueprint)
 - **Models sheet (p6–7):** Best plus the 11 blueprint models (GPT-6.2 Sol/Astra, Gemini 4 Carbon/Neon,
   Claude Sonnet/Opus 5.5, Claude Fable 5.2, Kimi K3, GLM 5.3, Grok 4.7, Nemotron 3.5 Super VL) with

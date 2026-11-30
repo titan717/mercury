@@ -1,100 +1,144 @@
-/* Secrets design tokens — one system, three themes. */
+/* Secrets design tokens: black stage, pearl surfaces, one ember accent. See docs/DESIGN.md. */
 :root {
   --font-body: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --font-display: "Bricolage Grotesque Variable", "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-md: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.625rem;
-  --text-2xl: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
-  --text-hero: clamp(2.4rem, 1.6rem + 3.6vw, 4.25rem);
+  /* Customization studio inputs (written by applyAppearance). */
+  --r-scale: 1;
+  --font-scale: 1;
+  --density: 1;
 
+  /* Type scale 12/14/16/20/28/40, scaled by --font-scale. */
+  --text-xs: calc(0.75rem * var(--font-scale));
+  --text-sm: calc(0.875rem * var(--font-scale));
+  --text-base: calc(0.9375rem * var(--font-scale));
+  --text-md: calc(1rem * var(--font-scale));
+  --text-lg: calc(1.25rem * var(--font-scale));
+  --text-xl: calc(1.75rem * var(--font-scale));
+  --text-2xl: calc(2.5rem * var(--font-scale));
+  --text-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --lh-body: 1.45;
+
+  /* 4px grid; density multiplies row padding. */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+  --row-py: calc(10px * var(--density));
+  --row-px: 16px;
 
-  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 24px; --r-pill: 999px;
+  /* Squircle radii 8/12/16/24/pill, driven by --r-scale. */
+  --r-1: calc(8px * var(--r-scale));
+  --r-2: calc(12px * var(--r-scale));
+  --r-3: calc(16px * var(--r-scale));
+  --r-4: calc(24px * var(--r-scale));
+  --r-xs: calc(6px * var(--r-scale));
+  --r-sm: var(--r-1);
+  --r-md: var(--r-2);
+  --r-lg: var(--r-3);
+  --r-xl: var(--r-4);
+  --r-pill: 999px;
+  --r-bubble: calc(20px * var(--r-scale));
+  --r-avatar: 32%;
 
+  /* Motion: micro 90-140ms, standard 200-320ms, hero 400-700ms. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --t-fast: 120ms; --t-med: 220ms; --t-slow: 380ms;
+  --t-micro: 120ms; --t-fast: 180ms; --t-med: 260ms; --t-slow: 400ms; --t-hero: 700ms;
 
-  /* Midnight blue (default accent). --accent is the readable ink; --accent-fill paints surfaces. */
-  --accent: #8c9cff;
-  --accent-solid: #203086;
-  --accent-2: #141b5c;
-  --accent-fill: linear-gradient(135deg, #2c3fb0, #141b5c);
-  --on-accent: #fff;
+  /* Ember (default accent). --accent is the readable ink; --accent-fill paints surfaces. */
+  --accent: #ff8a3d;
+  --accent-solid: #fe711d;
+  --accent-2: #ff4020;
+  --accent-fill: linear-gradient(135deg, #ff8a2a, #fe5a1b);
+  --on-accent: #120a05;
+  --ring-gradient: linear-gradient(135deg, #ff4020, #ffa040, #ffe080);
+  --ring-conic: conic-gradient(from 210deg, #ff4020, #ffa040, #ffe080, #ffa040, #ff4020);
+  --glow-color: rgba(254, 113, 29, 0.45);
+  --accent-tint: color-mix(in oklab, var(--accent) 14%, transparent);
 
+  /* Status */
+  --online: #57f287;
+  --idle: #fee75c;
+  --success: #00ba7c;
+  --warning: #ffc040;
   --danger: #f43f5e;
-  --success: #22c55e;
-  --warning: #f59e0b;
+  --like: var(--accent);
 
   --sidebar-w: 232px;
+  --rail-w: 72px;
   --list-w: 340px;
   --info-w: 320px;
   --header-h: 64px;
   --bottom-nav-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+:root[data-density="compact"] { --density: 0.7; }
+:root[data-density="cozy"] { --density: 1.3; }
+:root[data-avatar="circle"] { --r-avatar: 50%; }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e0e13;
-  --surface-0: #0e0e13;
-  --surface-1: #121318;
-  --surface-2: #17181e;
-  --surface-3: #1f2028;
-  --surface-4: #2a2b33;
-  --border: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.13);
-  --text: #f5f6fa;
-  --text-2: #a0a1aa;
-  --text-3: #7e7f88;
-  --bubble-in: #1c1d24;
-  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
-  --shadow-md: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), 0 8px 28px -6px color-mix(in oklab, var(--accent) 55%, transparent);
-  --scrim: rgba(6, 7, 12, 0.62);
+  --bg: #0b0a09;
+  --surface-0: #0b0a09;
+  --surface-1: #141211;
+  --surface-2: #1d1a18;
+  --surface-3: #26221f;
+  --surface-4: #322d29;
+  --border: rgba(255, 240, 230, 0.08);
+  --border-strong: rgba(255, 240, 230, 0.15);
+  --text: #f4ede8;
+  --text-2: #a39b94;
+  --text-3: #8c847d;
+  --bubble-in: #1d1a18;
+  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border);
+  --shadow-md: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent), 0 10px 32px -8px var(--glow-color);
+  --floor-glow: radial-gradient(50% 50% at 50% 50%, var(--glow-color), transparent 70%);
+  --scrim: rgba(8, 6, 5, 0.66);
 }
 
 :root[data-theme="black"] {
   color-scheme: dark;
   --bg: #000;
   --surface-0: #000;
-  --surface-1: #060609;
-  --surface-2: #0f1014;
-  --surface-3: #15161b;
-  --surface-4: #1e1f26;
-  --border: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --text: #ffffff;
-  --text-2: #9b9ca3;
-  --text-3: #76777e;
-  --bubble-in: #15161b;
+  --surface-1: #0a0908;
+  --surface-2: #141211;
+  --surface-3: #1d1a18;
+  --surface-4: #26221f;
+  --border: rgba(255, 240, 230, 0.08);
+  --border-strong: rgba(255, 240, 230, 0.15);
+  --text: #f4ede8;
+  --text-2: #a39b94;
+  --text-3: #8c847d;
+  --bubble-in: #141211;
   --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px var(--border);
   --shadow-md: 0 10px 30px -10px rgba(0, 0, 0, 0.9);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), 0 8px 28px -6px color-mix(in oklab, var(--accent) 55%, transparent);
-  --scrim: rgba(0, 0, 0, 0.72);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent), 0 10px 32px -8px var(--glow-color);
+  --floor-glow: radial-gradient(50% 50% at 50% 50%, var(--glow-color), transparent 70%);
+  --scrim: rgba(0, 0, 0, 0.74);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f2f2f7;
-  --surface-0: #f6f6f9;
+  --bg: #fbf8f5;
+  --surface-0: #fbf8f5;
   --surface-1: #ffffff;
-  --surface-2: #f4f4f7;
-  --surface-3: #e9e9ef;
-  --surface-4: #dcdce2;
-  --border: rgba(14, 16, 34, 0.08);
-  --border-strong: rgba(14, 16, 34, 0.15);
-  --text: #0b0b0f;
-  --text-2: #55565e;
-  --text-3: #6a6b73;
+  --surface-2: #f5f0eb;
+  --surface-3: #ebe4dd;
+  --surface-4: #ddd4cb;
+  --border: rgba(26, 21, 17, 0.09);
+  --border-strong: rgba(26, 21, 17, 0.16);
+  --text: #1a1511;
+  --text-2: #6b625a;
+  --text-3: #756b62;
   --bubble-in: #ffffff;
-  --shadow-lg: 0 24px 60px -16px rgba(16, 22, 60, 0.2), 0 0 0 1px var(--border);
-  --shadow-md: 0 10px 30px -12px rgba(16, 22, 60, 0.18);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent), 0 8px 24px -8px color-mix(in oklab, var(--accent) 45%, transparent);
-  --scrim: rgba(11, 11, 15, 0.36);
+  --shadow-lg: 0 24px 60px -16px rgba(40, 28, 18, 0.18), 0 0 0 1px var(--border);
+  --shadow-md: 0 10px 30px -12px rgba(40, 28, 18, 0.16);
+  /* Light theme: soft gray shadow instead of the orange glow. */
+  --glow-color: rgba(40, 28, 18, 0.16);
+  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent), 0 8px 24px -8px rgba(40, 28, 18, 0.22);
+  --floor-glow: radial-gradient(50% 50% at 50% 50%, rgba(40, 28, 18, 0.14), transparent 70%);
+  --scrim: rgba(26, 21, 17, 0.34);
 }

@@ -3,7 +3,7 @@
 .wn-scroll { position: relative; flex: 1; overflow-y: auto; padding-bottom: 24px; }
 .wn-x { position: absolute; top: 14px; left: 10px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; color: #fff; border-radius: 999px; }
 .wn-x svg { width: 20px; height: 20px; }
-.wn-x:focus-visible, .wn-continue:focus-visible { outline: 2px solid #8f7bff; outline-offset: 3px; }
+.wn-x:focus-visible, .wn-continue:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .wn-hero { position: relative; height: 220px; overflow: hidden; background: #000; }
 .wn-hero img { position: absolute; right: -6px; top: 34px; width: 190px; height: 190px; object-fit: contain; mix-blend-mode: screen; }
 .wn-hero span { position: absolute; left: 22px; top: 84px; font-size: 34px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
