@@ -118,3 +118,27 @@ under the active tab, floating buttons and modals.
   The account step adds a 3-segment strength meter and a show/hide eye; errors are one line in
   `.ob-bad`. Reset / verify use the same layout with a single footer pill.
 
+
+## Set pieces (P8)
+- **Bubbles** (`chat.css`): radius = `--rb` from `--r-bubble × --r-scale`, tail corner `--rt`;
+  `html[data-bubble]` round / soft / sharp / outline. Grouping gaps scale with `--density`. Colours
+  come only from `--accent-fill`, `--on-accent`, `--bubble-in` so per-chat themes apply.
+- **Send:** a pending bubble mounted with `is-fresh` rises 14px from the composer, then lands on
+  `spring.pop` with a 0.96/1.03 squash. **TickRing** (`chats/TickRing.tsx`): sent tick, then a ring
+  that fills on read (`tickProgress`).
+- **Message actions** (`chats/msgActions.ts`): `messageToTask` (title capped at 120), `createDoubleTap`
+  (280ms), `swipeOffset` (reply at 56px, rubber-band past it). **ReactionPicker** staggers its
+  items with `stagger(i, 0.03)` on `spring.pop`. Reactions fire `LikeBurst`.
+- **Moments viewer** (`moments/viewerLogic.ts`): `ringLayoutId(userId)` is shared by the ring and
+  the viewer card. Drag down past 120px (or a fast flick) dismisses. While dragging, the card scales
+  down and the backdrop fades.
+- **Calls** (`calls/CallRings.tsx`): `IncomingCallScreen` (call-ripple + glow, haptic every 2.2s,
+  Esc declines), `CallConnecting` (two orbit rings and an ember diamond around Mascot think).
+- **Docks rail:** 48px squircles, a 4px ember pill on the `dock-rail-pill` layoutId, hover stub.
+  `.hover-tools` are hover/focus-within toolbars (hidden on `hover: none`). Role tones come from
+  `--role-owner` / `--role-admin`.
+- **Onboarding:** `<ObScreen mascot step>` renders `ObGuide` (Mascot `track` + SVG ring). Mascot
+  `track` also follows `focusin` / `input` targets via `ui/mascotLook.ts`.
+- **Pull-to-refresh** (`ui/PullToRefresh.tsx`, `lib/pull.ts`): touch-only and only at scrollTop 0.
+  The damped distance tops out at 120px and triggers at 68px with a haptic tick. The rings stretch
+  (`ringStretch`) while you pull and spin while it refreshes.

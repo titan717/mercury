@@ -109,3 +109,19 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
 - Real-backend contract tests live in `src/api/contract.real.test.ts`, gated by `API_REAL=1` so
   `pnpm check` never needs a server.
 
+
+## Set pieces (P8)
+- The read ring animates `strokeDashoffset` on a 14px SVG, and the onboarding ring does the same.
+  That breaks the transform/opacity-only rule, but the paint area is tiny, so it stays cheap.
+- Incoming calls have no backend event yet. `useCalls.ring()` is the entry point, and DEV builds
+  expose `window.__secretsRing` / `window.__secretsCalls` for QA. Declining logs a missed call.
+- The shared `layoutId` is set only on the group the viewer opened on. Otherwise, swiping to the
+  next user would make other rings jump.
+- Double-tap only adds a heart and never removes it, so a stray double-tap cannot undo a reaction.
+  Reaction emoji are message content, not UI chrome.
+- The Docks rail shows at 900px+ and hides when the members panel is open below 1440px, so the
+  thread keeps a readable width. Shell's Your Docks list stays the global way in.
+- Pull-to-refresh is touch-only and draws its indicator over the list, so the list itself never
+  moves. Desktop users refresh through the existing Try again buttons.
+- Mascot eye tracking follows the focused field with a rough caret estimate (0.55em per
+  character), with no text measuring.

@@ -5,6 +5,23 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Changed (Ember redesign)
+- **P8 set pieces + micro animations:** chat bubbles take their squircle radius from
+  `--r-bubble`/`--r-scale` with `html[data-bubble]` round / soft / sharp / outline variants and
+  density-driven grouping; outgoing uses `--accent-fill` + `--on-accent`. A sent bubble lifts from
+  the composer and settles with a small squash, and its tick becomes a ring that fills on read.
+  Typing uses the square-eyed `Typing`. Messages get a desktop hover toolbar, long-press menu and
+  swipe-to-reply on touch, a Make task action (creates a task and shows a toast), a diamond
+  `LikeBurst` on react, double-tap to like, and a reaction picker that pops in 30ms apart.
+  Moments: the story ring expands into the fullscreen viewer through a shared `layoutId`. Swipe
+  down dismisses it with scale and rubber-band, and progress shows as segmented bars. Calls:
+  the incoming call screen has ripple rings, glow, staggered Accept / Decline and haptics, and
+  connecting shows rings orbiting the thinking Mascot. A failed call shows a sleeping Mascot.
+  Docks: a 72px server rail with a sliding active pill, channel hover toolbars (copy link, edit),
+  member names coloured by role (owner ember, admin gold) and breathing presence dots.
+  Onboarding: `ObScreen` takes opt-in `mascot` and `step` props, which add a guide Mascot whose
+  eyes follow the focused field and caret, plus a ring that fills step by step through signup.
+  Every screen's empty and error states have a Mascot mood, and Chats and Moments have touch
+  pull-to-refresh with mascot rings that stretch and spin.
 - **P4 shell + navigation:** breakpoint moved to 900px. Phones get a 5-tab bottom bar (Home,
   Messages, Docks, Moments, Profile) with a sliding `layoutId` pill, ember floor glow and a tinted
   36px squircle behind the active icon; 900-1279px a 72px icon rail with Docks as squircle icons;
