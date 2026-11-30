@@ -85,3 +85,27 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
   drop `body.in-chat` early.
 - `src/styles/bp.css` keeps its `--bp-*` names but maps them onto Ember tokens in one `:root`
   block, so untouched blueprint screens inherit the new palette without a rewrite.
+
+## Backend integration (P7)
+
+- Real mode keeps the bearer token in `localStorage` (`secrets.token`) because api.secrets has no
+  cookie session yet. Boot tries `GET /v1/auth/session` first, then the token with `GET /v1/me`;
+  only 401/403 clears it. A network error keeps it so Retry on the banner can resume.
+- Dev overrides (`settings.demoMode`, `settings.devUrls`) are read once at startup in
+  `src/config.ts`, so changing them reloads the app instead of re-wiring live clients.
+  `demoMode: null` follows `VITE_USE_MOCKS`.
+- A 404 `Route not found` marks that route missing for the session (`src/lib/missing.ts`); UI
+  hides the entry or says it "isn't available on this server yet". Missing `/v1/config` means all
+  modules on, since the backend ships moments, notes, tasks and vault.
+- Grace never receives the session token. `x-secrets-token` comes only from
+  `POST /v1/auth/service-token` (cached until 30s before expiry); if that route is missing the
+  header is omitted.
+- Mock signup password minimum aligned to the backend (8, `weak_password`).
+- `LoginClassic` and `AuthLayout` removed (they used Sparkles and gradient text); `/login/classic`
+  redirects to `/login`.
+- Login is username-only against a real server (label "Username"); the demo Google chooser is
+  hidden there because the backend has no OAuth.
+- Calls in demo mode show a one-line notice instead of a fake room; LiveKit needs a real token.
+- Real-backend contract tests live in `src/api/contract.real.test.ts`, gated by `API_REAL=1` so
+  `pnpm check` never needs a server.
+

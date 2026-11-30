@@ -137,7 +137,7 @@ export const useCalls = create<CallState>()(
             const room = (await res.json()) as VoiceRoom;
             set({ active: { ...room, kind: room.kind ?? kind, id, conversation_id, title, started_at }, minimized: false });
           } catch (e) {
-            const msg = e instanceof TypeError ? "Calls aren’t reachable right now. The voice service may be offline — try again in a bit." : (e as Error).message;
+            const msg = e instanceof TypeError ? "Can't reach the voice service. Try again in a bit." : (e as Error).message;
             toast.error(msg);
             record({ id, conversation_id, title, kind, started_at, ended_at: started_at, outcome: "failed", reason: msg });
           } finally {

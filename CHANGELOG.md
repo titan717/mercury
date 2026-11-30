@@ -38,6 +38,18 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
   dots, swipe and hover actions, inline reply, mascot empty state, skeleton). Live
   `{ t: "notification" }` WS frame, mock endpoints and seed, 404-tolerant client, ember glow band
   for calls and mentions only, Quiet hours controls in Settings > Notifications (`isQuiet`).
+- **P7 backend integration:** real-service defaults (`API :8080`, `AI :8790`, `VOICE :8791`),
+  `.env.example`, `pnpm dev:real`, `pnpm test:real`. Settings > Developer: demo-mode switch and
+  API / AI / Voice URL overrides with live health dots (saved settings win over env; saving
+  reloads). Startup `/health` check with a one-line "Can't reach the server" banner (Retry, Use
+  demo mode); subtle "Reconnecting..." chip replaces the old connection banner. Signup gains an
+  email + password step with a strength meter; login, reset, verify and change-password map
+  backend codes to one-line messages and hide or mark "coming soon" when a route 404s. Session
+  restore falls back to the stored bearer token. Grace gets `x-secrets-token` from
+  `/v1/auth/service-token` (omitted when absent). Calls: 503 -> "Calls aren't set up on this
+  server". Demo Google sign-in hidden against a real server. Contract doc WS frame tables match
+  `src/shared/ws.ts` (incl. `notification`). `docs/INTEGRATION-STATUS.md` records what works
+  against api.secrets and what's missing.
 
 ### Added (AI blueprint, `docs/BLUEPRINT-CHECKLIST.md` → AI blueprint)
 - **Models sheet (p6–7):** Best plus the 11 blueprint models (GPT-6.2 Sol/Astra, Gemini 4 Carbon/Neon,

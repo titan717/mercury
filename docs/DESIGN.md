@@ -103,3 +103,18 @@ under the active tab, floating buttons and modals.
 - Compose FAB: phones only, on the Messages list, with an ember floor glow. Hidden in a thread.
 - Shell surfaces use hairline dividers, not cards. Big headings use `--font-display`, and
   usernames/metadata use `--font-mono`.
+
+## Integration UI (P7)
+
+- `ServerBanner`: fixed, top-center pill on `--surface-2` with a hairline border. Icon (CloudOff,
+  1.75) + "Can't reach the server" + ember "Retry" + quiet outlined "Use demo mode". Under 420px
+  the icon drops and the second button reads "Demo mode" so the line never ellipsizes at 375px.
+  Fades/rises in through `dur.fast` / `ease.out`; stays up while a retry is in flight.
+- `ReconnectChip`: small muted pill, shown only after the socket was online and dropped, with a
+  900ms delay so brief blips never flash it.
+- Settings > Developer: grouped rows (no nested cards). Demo-mode switch, three mono URL fields
+  with the build default as placeholder, a status dot + one line per service, "Save and reload".
+- Auth screens share `ObScreen` on the black stage with the mascot (`.ob-guide`) above the title.
+  The account step adds a 3-segment strength meter and a show/hide eye; errors are one line in
+  `.ob-bad`. Reset / verify use the same layout with a single footer pill.
+
