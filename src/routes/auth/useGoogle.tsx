@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { USE_MOCKS } from "../../config";
 import { api, errorMessage } from "../../lib/api";
+import { useIsMissing } from "../../lib/missing";
 import { useSession } from "../../stores/session";
 import { toast } from "../../stores/toast";
 import { GoogleChooser } from "./ob";
 
-/** "Continue with Google" — opens the demo account chooser (p45) and signs in. */
+/**
+ * "Continue with Google" — opens the demo account chooser (p45) and signs in.
+ * The chooser is a demo stand-in, so `available` is false against a real server
+ * (api.secrets has no Google OAuth yet); callers hide the button then.
+ */
 export function useGoogleSignIn() {
   const [open, setOpen] = useState(false);
+  const missing = useIsMissing("POST /v1/auth/google");
+  const available = USE_MOCKS && !missing;
   const nav = useNavigate();
   const loc = useLocation();
   const setSession = useSession((s) => s.setSession);
@@ -23,5 +31,5 @@ export function useGoogleSignIn() {
     }
   };
   const chooser = <GoogleChooser open={open} onClose={() => setOpen(false)} onPick={(e) => void pick(e)} onAdd={() => (setOpen(false), nav("/signup"))} />;
-  return { start: () => setOpen(true), chooser };
+  return { available, start: () => setOpen(true), chooser };
 }

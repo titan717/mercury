@@ -7,11 +7,15 @@ import { useIsMissing } from "../../lib/missing";
 import { Mascot } from "../../ui/Mascot";
 import "./auth.css";
 import { useSession } from "../../stores/session";
+import { USE_MOCKS } from "../../config";
 import { GoogleG } from "./ob";
 import { useGoogleSignIn } from "./useGoogle";
 import "./onboarding.css";
 
 /** Join or sign in (blueprint p47): Google, or email/username then password. */
+/** api.secrets logs in by username only; the mock also accepts email. */
+const IDENT_LABEL = USE_MOCKS ? "Email or username" : "Username";
+
 export function Login() {
   const nav = useNavigate();
   const loc = useLocation();
@@ -30,7 +34,8 @@ export function Login() {
     setError(null);
     const ident = id.trim().toLowerCase().replace(/^@/, "");
     if (step === "id") {
-      if (!ident) return setError("Enter your email or username.");
+      if (!ident) return setError(`Enter your ${IDENT_LABEL.toLowerCase()}.`);
+      if (!USE_MOCKS && ident.includes("@")) return setError("Sign in with your username. Email sign-in isn't available on this server yet.");
       return setStep("password");
     }
     if (!password) return setError("Enter your password.");
@@ -61,12 +66,18 @@ export function Login() {
         <p className="ob-dim">{step === "id" ? "One account for chats, docks, Grace and more." : `Signing in as ${id.trim()}.`}</p>
         {step === "id" && (
           <>
-            <button type="button" className="ob-google" style={{ marginTop: 30 }} onClick={g.start}>
-              <GoogleG /> Continue with Google
-            </button>
-            <p className="ob-or">or</p>
+            {g.available ? (
+              <>
+                <button type="button" className="ob-google" style={{ marginTop: 30 }} onClick={g.start}>
+                  <GoogleG /> Continue with Google
+                </button>
+                <p className="ob-or">or</p>
+              </>
+            ) : (
+              <div style={{ height: 30 }} aria-hidden />
+            )}
             <label className="ob-box">
-              <span>Email or username</span>
+              <span>{IDENT_LABEL}</span>
               <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={id} onChange={(e) => setId(e.target.value)} aria-invalid={!!error} autoFocus />
             </label>
           </>

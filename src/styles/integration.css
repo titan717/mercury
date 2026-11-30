@@ -15,7 +15,13 @@
 }
 .server-banner-btn.is-quiet { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
 .server-banner-btn:disabled { opacity: 0.6; }
-@media (max-width: 420px) { .server-banner { gap: 6px; padding-left: 10px; } .server-banner-btn { padding: 0 9px; } }
+.server-banner .sb-narrow { display: none; }
+@media (max-width: 420px) {
+  .server-banner { gap: 6px; padding-left: 12px; }
+  .server-banner svg, .server-banner .sb-wide { display: none; }
+  .server-banner .sb-narrow { display: inline; }
+  .server-banner-btn { padding: 0 10px; }
+}
 
 .reconnect-chip {
   position: fixed; z-index: 85; top: calc(var(--safe-top, 0px) + 10px); left: 50%; translate: -50% 0;

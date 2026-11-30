@@ -21,7 +21,7 @@ interface SessionState {
   setSession: (s: Session) => void;
   setUser: (u: User) => void;
   clear: () => void;
-  restore: () => Promise<void>;
+  restore: (force?: boolean) => Promise<void>;
 }
 
 // Drop the legacy persisted token from older builds.
@@ -50,6 +50,9 @@ const loadToken = () => {
 };
 
 /** Real-mode restore: cookie session first, then the stored bearer token. Exported for tests. */
+/** True when a real-mode bearer token is saved (used to resume after the server comes back). */
+export const hasStoredToken = () => !USE_MOCKS && !!loadToken();
+
 export async function restoreReal(f: typeof fetch = fetch): Promise<{ user: User; token: string | null } | null> {
   try {
     const res = await f(`${API_URL}/v1/auth/session`, { credentials: "include" });
@@ -94,8 +97,8 @@ export const useSession = create<SessionState>((set, get) => ({
     saveToken(null);
     set({ token: null, user: null });
   },
-  restore: async () => {
-    if (get().ready) return;
+  restore: async (force = false) => {
+    if (get().ready && !force) return;
     if (USE_MOCKS) {
       // In demo mode, requery the in-memory DB to see if the session flag is set.
       const db = getDB();

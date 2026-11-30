@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CloudOff } from "lucide-react";
 import { USE_MOCKS, applyDevSettings } from "../config";
 import { useServer } from "../stores/server";
+import { useSession, hasStoredToken } from "../stores/session";
 import { dur, ease, useMotionOK } from "../lib/motion";
 
 /**
@@ -14,6 +15,13 @@ export function ServerBanner() {
   const wasDown = useServer((s) => s.detail !== null);
   const check = useServer((s) => s.check);
   const ok = useMotionOK();
+
+  // Coming back from "down": if a saved sign-in couldn't be restored at boot, restore it now.
+  const retry = async () => {
+    await check();
+    const s = useSession.getState();
+    if (useServer.getState().status === "ok" && !s.token && hasStoredToken()) await s.restore(true);
+  };
 
   useEffect(() => {
     if (!USE_MOCKS) void check();
@@ -35,11 +43,12 @@ export function ServerBanner() {
         >
           <CloudOff size={15} strokeWidth={1.75} aria-hidden />
           <span className="server-banner-text">Can&apos;t reach the server</span>
-          <button type="button" className="server-banner-btn" disabled={busy} onClick={() => void check()}>
+          <button type="button" className="server-banner-btn" disabled={busy} onClick={() => void retry()}>
             {busy ? "Checking..." : "Retry"}
           </button>
-          <button type="button" className="server-banner-btn is-quiet" onClick={() => applyDevSettings({ demoMode: true })}>
-            Use demo mode
+          <button type="button" className="server-banner-btn is-quiet" aria-label="Use demo mode" onClick={() => applyDevSettings({ demoMode: true })}>
+            <span className="sb-wide">Use d</span>
+            <span className="sb-narrow">D</span>emo mode
           </button>
         </motion.div>
       )}

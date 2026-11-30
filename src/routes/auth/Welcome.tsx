@@ -12,9 +12,11 @@ export function Welcome() {
       className="ob-welcome"
       foot={
         <>
-          <button type="button" className="ob-google" onClick={g.start}>
-            <GoogleG /> Continue with Google
-          </button>
+          {g.available && (
+            <button type="button" className="ob-google" onClick={g.start}>
+              <GoogleG /> Continue with Google
+            </button>
+          )}
           <button type="button" className="ob-pill" onClick={() => nav("/signup")}>
             Create account
           </button>
