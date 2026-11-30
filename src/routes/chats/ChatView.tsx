@@ -8,6 +8,7 @@ import { useSettings } from "../../stores/settings";
 import { useUi } from "../../stores/ui";
 import { useCalls } from "../../stores/calls";
 import { WALLPAPERS } from "../../lib/theme";
+import { useThemeOverride } from "../../lib/themeOverride";
 import { lastSeenLabel } from "../../lib/time";
 import { Avatar, GroupAvatar, IconButton } from "../../ui";
 import { MessageList } from "./MessageList";
@@ -30,9 +31,11 @@ export interface ChatViewProps {
   backTo?: string;
   sidePanel?: ReactNode;
   headerExtra?: ReactNode;
+  /** Dock this channel belongs to, so its Dock theme applies. */
+  dockId?: string;
 }
 
-export function ChatView({ conversationId, channel, lookupExtra, canModerate = false, backTo = "/chats", sidePanel, headerExtra }: ChatViewProps) {
+export function ChatView({ conversationId, channel, lookupExtra, canModerate = false, backTo = "/chats", sidePanel, headerExtra, dockId }: ChatViewProps) {
   const nav = useNavigate();
   const conv = useChat((s) => s.conversations[conversationId]);
   const users = useChat((s) => s.users);
@@ -43,6 +46,7 @@ export function ChatView({ conversationId, channel, lookupExtra, canModerate = f
   const me = useSession((s) => s.user);
   const wallpaper = useSettings((s) => s.wallpaper);
   const wallPhoto = useSettings((s) => s.wallpaperPhoto);
+  const themed = useThemeOverride(conversationId, dockId);
   const infoOpen = useUi((s) => s.infoOpen);
   const setInfoOpen = useUi((s) => s.setInfoOpen);
   const startCall = useCalls((s) => s.start);
@@ -94,7 +98,7 @@ export function ChatView({ conversationId, channel, lookupExtra, canModerate = f
   const replyName = replyTo ? (replyTo.mine ? "yourself" : lookupUser(replyTo.sender_id)?.display_name ?? "message") : undefined;
 
   return (
-    <div className={`chat-wrap ${infoOpen ? "info-open" : ""}`}>
+    <div className={`chat-wrap ${infoOpen ? "info-open" : ""} ${themed.active ? "is-themed" : ""}`} style={themed.style}>
       <div className="chat">
         <header className="chat-head">
           <IconButton label="Back" className="mobile-back" onClick={() => nav(backTo)}>
@@ -130,7 +134,7 @@ export function ChatView({ conversationId, channel, lookupExtra, canModerate = f
             </IconButton>
           </div>
         </header>
-        <div className="chat-body" style={wallpaperStyle(wallpaper, wallPhoto)}>
+        <div className="chat-body" style={wallpaperStyle(themed.wallpaper ?? wallpaper, wallPhoto)}>
           <MessageList
             conversationId={conversationId}
             isGroup={isGroup}

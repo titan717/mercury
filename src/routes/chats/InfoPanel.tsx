@@ -12,6 +12,7 @@ import { listTime } from "../../lib/time";
 import { AuthImage, Avatar, AvatarStack, Button, GroupAvatar, IconButton, Input, ListItem, Modal, Tabs, Toggle } from "../../ui";
 import { extractLinks } from "./linkify";
 import { Lightbox } from "./Lightbox";
+import { ThemeOverridePicker } from "./ThemeOverridePicker";
 
 const EMPTY: MessageView[] = [];
 
@@ -126,8 +127,10 @@ export function InfoPanel({ conversation: c, onClose }: { conversation: Conversa
         <ListItem icon={<ShieldCheck size={17} />} title="Encryption" value={<span className="faint">E2EE rolling out</span>} />
         <ListItem icon={<Lock size={17} />} title={c.kind === "dm" ? "Direct message" : "Group type"} value="Private" />
         <ListItem icon={<Pin size={17} />} title="Pinned messages" chevron onClick={loadPins} />
-        <ListItem icon={<ImageIcon size={17} />} title="Wallpaper" chevron onClick={() => nav("/settings/appearance/wallpaper")} />
+        <ListItem icon={<ImageIcon size={17} />} title="Wallpaper for all chats" chevron onClick={() => nav("/settings/appearance/wallpaper")} />
       </div>
+
+      <ThemeOverridePicker scope="chat" id={c.id} name={title || "This chat"} />
 
       <Tabs
         value={tab}

@@ -159,20 +159,41 @@ export function applyWithWipe(x: number, y: number, apply: () => void, ok: boole
     .catch(() => undefined);
 }
 
-export function applyAppearance(opts: { theme: ThemeMode; accent: string; font: FontChoice } & AppearanceVars) {
-  const root = document.documentElement;
-  const t = resolveTheme(opts.theme);
-  root.dataset.theme = t;
-  const a = findAccent(opts.accent);
+/** Accent CSS variables for one accent in one resolved theme (used on <html> and on scoped containers). */
+export function accentVars(id: string | null | undefined, t: "light" | "dark" | "black"): Record<string, string> {
+  const a = findAccent(id);
   let c1 = a.c1;
   let c2 = a.c2;
   if (a.mono) c1 = c2 = t === "light" ? "#111111" : "#ffffff";
   const bg = THEME_BG[t];
-  root.style.setProperty("--accent", a.mono ? c1 : accentInk(a, bg, t === "light"));
-  root.style.setProperty("--accent-solid", a.gradient ? mixHex(c1, c2, 0.5) : c1);
-  root.style.setProperty("--accent-2", c2);
-  root.style.setProperty("--accent-fill", a.gradient ? `linear-gradient(135deg, ${c1}, ${c2})` : c1);
-  root.style.setProperty("--on-accent", onColor(a.gradient ? mixHex(c1, c2, 0.5) : c1));
+  return {
+    "--accent": a.mono ? c1 : accentInk(a, bg, t === "light"),
+    "--accent-solid": a.gradient ? mixHex(c1, c2, 0.5) : c1,
+    "--accent-2": c2,
+    "--accent-fill": a.gradient ? `linear-gradient(135deg, ${c1}, ${c2})` : c1,
+    "--on-accent": onColor(a.gradient ? mixHex(c1, c2, 0.5) : c1),
+  };
+}
+
+/**
+ * Inline style for a chat / Dock container with its own theme. Derived tokens (tint, like) are
+ * re-declared because custom properties computed on <html> don't re-resolve in a subtree.
+ */
+export function scopedAccentStyle(id: string | undefined, t: "light" | "dark" | "black"): Record<string, string> | undefined {
+  if (!id) return undefined;
+  return {
+    ...accentVars(id, t),
+    "--accent-tint": "color-mix(in oklab, var(--accent) 14%, transparent)",
+    "--like": "var(--accent)",
+  };
+}
+
+export function applyAppearance(opts: { theme: ThemeMode; accent: string; font: FontChoice } & AppearanceVars) {
+  const root = document.documentElement;
+  const t = resolveTheme(opts.theme);
+  root.dataset.theme = t;
+  const bg = THEME_BG[t];
+  for (const [k, v] of Object.entries(accentVars(opts.accent, t))) root.style.setProperty(k, v);
   root.style.setProperty("--r-scale", String(clamp(opts.radiusScale ?? 1, 0.5, 1.5)));
   root.style.setProperty("--font-scale", String(clamp(opts.fontScale ?? 1, 0.9, 1.2)));
   root.dataset.density = opts.density ?? "default";

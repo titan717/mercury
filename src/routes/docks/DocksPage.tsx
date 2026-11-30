@@ -10,6 +10,8 @@ import { useUi } from "../../stores/ui";
 import { toast } from "../../stores/toast";
 import { Avatar, Button, EmptyState, IconButton, AuthImage, Spinner, Modal, CoachTour } from "../../ui";
 import { ChatView } from "../chats/ChatView";
+import { ThemeOverridePicker } from "../chats/ThemeOverridePicker";
+import { useThemeOverride } from "../../lib/themeOverride";
 import { useInChatClass } from "../chats/ChatsPage";
 import { CreateDockModal, JoinCodeModal, ManageDockModal, RoleBadge, InviteBox } from "./DockModals";
 import "./docks.css";
@@ -293,6 +295,7 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
   const [state, setState] = useState<"loading" | "ok" | "missing">(dock ? "ok" : "loading");
   const [manage, setManage] = useState<null | "overview" | "channels" | "members" | "invite">(null);
   const isDesktop = useIsDesktop();
+  const dockTheme = useThemeOverride(undefined, id);
 
   useEffect(() => {
     let alive = true;
@@ -330,7 +333,7 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
   const staff = isStaff(dock.my_role);
 
   return (
-    <div className={`split dock-split ${channelId ? "has-detail" : ""}`}>
+    <div className={`split dock-split ${channelId ? "has-detail" : ""}`} style={dockTheme.style}>
       <DockSidebar dock={dock} activeChannel={channelId} onManage={(t) => setManage(t)} />
       <section className="split-detail">
         {!dock.my_role ? (
@@ -343,6 +346,7 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
             lookupExtra={lookupExtra}
             canModerate={staff}
             backTo={`/docks/${dock.id}`}
+            dockId={dock.id}
             sidePanel={<DockMembersPanel dock={dock} onManage={(t) => setManage(t)} />}
           />
         ) : (
@@ -541,6 +545,7 @@ function DockMembersPanel({ dock, onManage }: { dock: Dock; onManage: (t: "overv
         {section("Team", groups.staff)}
         {section("Online", groups.online)}
         {section("Offline", groups.offline)}
+        {dock.my_role && <ThemeOverridePicker scope="dock" id={dock.id} name={dock.name} />}
         {isStaff(dock.my_role) && (
           <Button variant="secondary" icon={<Anchor size={16} />} onClick={() => onManage("members")}>
             Manage roles
