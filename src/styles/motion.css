@@ -1,0 +1,85 @@
+/* Motion primitives. Rules in docs/DESIGN.md: transform + opacity only, reduced motion honoured. */
+
+/* Typing indicator: the mascot's square eyes. */
+.typing { display: inline-flex; gap: 3px; align-items: center; }
+.typing i { width: 6px; height: 6px; border-radius: 2px; background: var(--text-3); animation: tsq 1s var(--ease-out) infinite; }
+.typing i:nth-child(2) { animation-delay: 0.12s; }
+.typing i:nth-child(3) { animation-delay: 0.24s; }
+@keyframes tsq { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* Ring loader. */
+.ring-loader {
+  display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 15%, #ff4020, #ffa040, #ffe080);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Skeleton: warm shimmer. */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: var(--r-2);
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Call ripple: rings ripple outward. */
+.call-ripple { position: relative; display: inline-grid; place-items: center; }
+.call-ripple > span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: ripple 2.2s var(--ease-out) infinite; pointer-events: none; }
+.call-ripple > span:nth-child(2) { animation-delay: 0.7s; }
+.call-ripple > span:nth-child(3) { animation-delay: 1.4s; }
+@keyframes ripple { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
+
+/* Input focus bloom. */
+.field:focus-within, .input:focus, .input-wrap:focus-within {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+  transition: box-shadow var(--t-med) var(--ease-out);
+}
+
+/* Diamond burst. */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst-dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+
+/* Mascot floor glow (rebuilt in CSS; never baked into the image). */
+.mascot { flex: none; }
+.mascot-glow { position: absolute; left: 14%; right: 14%; bottom: -2%; height: 16%; background: var(--floor-glow); filter: blur(6px); pointer-events: none; }
+.mascot-face { border-radius: var(--r-avatar); }
+
+/* Presence dot breathes; unread dot pings once. */
+.presence-dot { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.86); opacity: 0.8; } }
+.unread-dot { position: relative; animation: pop-in var(--t-fast) var(--ease-spring) both; }
+.unread-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid var(--accent); animation: ping 0.9s var(--ease-out) 1 both; }
+@keyframes pop-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ping { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.4); opacity: 0; } }
+
+/* Primary button sheen (desktop hover, single sweep). */
+@media (hover: hover) {
+  .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+  .btn-primary:hover:not(:disabled)::after { transform: translateX(120%); transition: transform 0.7s var(--ease-out); }
+}
+
+/* Splash. */
+.splash { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; align-content: center; gap: 18px; background: var(--bg); cursor: pointer; }
+.splash-glow { position: absolute; width: 280px; height: 90px; top: calc(50% + 40px); left: calc(50% - 140px); background: var(--floor-glow); filter: blur(10px); }
+.splash-word { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); position: relative; }
+
+/* Accent / theme wipe. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Ember floor glow under active tabs, FABs and modals. */
+.floor-glow { position: relative; }
+.floor-glow::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -10px; height: 18px; background: var(--floor-glow); filter: blur(6px); z-index: -1; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .typing i, .ring-loader, .skeleton, .call-ripple > span, .presence-dot, .unread-dot, .unread-dot::after { animation-duration: 0.01ms; animation-iteration-count: 1; }
+}
+:root[data-reduce-motion="true"] .typing i, :root[data-reduce-motion="true"] .ring-loader, :root[data-reduce-motion="true"] .skeleton,
+:root[data-reduce-motion="true"] .call-ripple > span, :root[data-reduce-motion="true"] .presence-dot, :root[data-reduce-motion="true"] .unread-dot,
+:root[data-reduce-motion="true"] .unread-dot::after { animation-duration: 0.01ms; animation-iteration-count: 1; }

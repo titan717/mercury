@@ -6,18 +6,11 @@ import { toast } from "../../stores/toast";
 import { GRADIENT_ACCENTS, SOLID_ACCENTS, WALLPAPERS, accentCss, customAccent, findAccent, type ThemeMode } from "../../lib/theme";
 import { Group, Radio, Row, Screen, ScreenBody, ScreenHeader, Switch } from "../../ui";
 import { GraceIcon } from "./shared";
+import { haptic } from "../../lib/haptics";
 
 export const THEME_LABEL: Record<ThemeMode, string> = { system: "System default", light: "Light", dark: "Dark", black: "Black" };
 
-export function haptic(ms = 8) {
-  if (useSettings.getState().haptics && typeof navigator !== "undefined" && "vibrate" in navigator) {
-    try {
-      navigator.vibrate(ms);
-    } catch {
-      /* unsupported */
-    }
-  }
-}
+export { haptic } from "../../lib/haptics";
 
 /** Appearance (blueprint p10). */
 export function AppearanceScreen() {

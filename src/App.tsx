@@ -7,7 +7,7 @@ import { useSession } from "./stores/session";
 import { useSettings } from "./stores/settings";
 import { useFlags } from "./lib/flags";
 import { startChat, stopChat } from "./stores/chat";
-import { Toaster, Spinner } from "./ui";
+import { Toaster, Spinner, Splash } from "./ui";
 import { Shell } from "./routes/Shell";
 import { Welcome } from "./routes/auth/Welcome";
 import { Login } from "./routes/auth/Login";
@@ -157,6 +157,7 @@ export function App() {
         {token && <CallOverlay />}
       </Suspense>
       <Toaster />
+      <Splash />
     </>
   );
 }

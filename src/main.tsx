@@ -13,6 +13,7 @@ import "./styles/ui.css";
 import "./styles/app.css";
 import "./styles/chat.css";
 import "./styles/bp.css";
+import "./styles/motion.css";
 
 // Remove the boot splash once React has mounted.
 requestAnimationFrame(() => {

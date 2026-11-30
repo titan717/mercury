@@ -13,6 +13,15 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
   Knot or Mascot; new appearance, quiet hours, per-chat/per-Dock theme and developer fields.
 - Display font Bricolage Grotesque and mono JetBrains Mono (self-hosted); General Sans for UI.
 - Tests: AA contrast for every accent x theme, v4 migration, no purple in stylesheets.
+- **P2 brand:** new knot logo (from Drive) keyed to transparent; favicon SVG/ICO/16/32/48, apple
+  touch icon, PWA icons (any + maskable) and `manifest.webmanifest`; theme-color `#0B0A09`. Pearl
+  ghost mascot as layered transparent WebP (`public/mascot/`) with a `Mascot` component (idle,
+  happy, wave, think, sleep, celebrate; blinks, pointer-tracking eyes, CSS floor glow, offscreen
+  pause, hero fallback) and a once-per-session splash.
+- **P3 motion core:** `src/lib/motion.ts` (ease, durations, springs, `useMotionOK`), `Pressable`,
+  `LikeBurst` (amber diamonds), `RingLoader`, `Skeleton`, `Typing` (square eyes), call ripple,
+  focus bloom, presence breathe, unread ping, button sheen and theme-wipe helper. Spinner is now
+  the ember ring loader; empty states use the mascot.
 
 ### Added (AI blueprint, `docs/BLUEPRINT-CHECKLIST.md` → AI blueprint)
 - **Models sheet (p6–7):** Best plus the 11 blueprint models (GPT-6.2 Sol/Astra, Gemini 4 Carbon/Neon,
