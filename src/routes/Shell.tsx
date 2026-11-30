@@ -152,7 +152,7 @@ function Sidebar() {
       </div>
       <div className="nav-group">
         <button className="nav-item nav-ai" onClick={() => openAi(true)} data-coach="nav-ai">
-          <img src="/ghost-128.png" alt="" width={20} height={21} />
+          <img src="/mascot/face.svg" alt="" width={20} height={20} />
           <span className="grow">Ask</span>
           <span className="kbd">AI</span>
         </button>
@@ -286,7 +286,7 @@ export function Shell() {
       <AiDrawer open={aiOpen} onClose={() => setAiOpen(false)} />
       {atChats && (
         <button className="grace-fab" onClick={() => setAiOpen(true)} aria-label="Ask Grace" data-coach="grace">
-          <img src="/ghost-128.png" alt="" width={30} height={31} />
+          <img src="/mascot/face.svg" alt="" width={30} height={30} />
         </button>
       )}
       {atChats && <ChatsTour />}

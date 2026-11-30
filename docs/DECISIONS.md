@@ -35,3 +35,15 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
 - Name banner `aurora` renamed `borealis` (it was green/cyan; renamed only for the grep rule).
 - General Sans is loaded from Fontshare (no npm package exists); Bricolage Grotesque and
   JetBrains Mono are self-hosted via `@fontsource-variable/*`.
+
+## Brand pipeline (P2)
+- `scripts/brand/key-logo.py` keys the logo; `scripts/brand/render.mjs` renders the SVG sources
+  in `src/assets/brand/` (needs `playwright-core` on `NODE_PATH` and a Chromium path in `CHROME`;
+  it is a one-off tool, not a project dependency). Outputs: `public/favicon.svg|.ico|-16|-32|-48`,
+  `public/apple-touch-icon.png`, `public/icons/icon-{192,512}.png`, `icon-maskable-512.png`
+  (art inside the centre 62%), `mascot-{192,512}.png`, `public/mascot/*.webp`, `public/mascot/face.svg`.
+- `scripts/brand/cut-sheet.py` is not written yet because no layer sheet exists; the checkerboard
+  keying snippet from the brief is the intended implementation once it arrives.
+- Old purple assets (`ghost.webp`, `ghost-128.png`, `mascot*.png/jpg`, `favicon.png`, overview mockup)
+  were removed; `/logo-mark.png` and `/brand/logo-mark.png` now hold the keyed knot.
+- The splash is skipped under `navigator.webdriver` so automated tests and Lighthouse see the app.

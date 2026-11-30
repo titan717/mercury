@@ -98,7 +98,7 @@ export function WhatsNewPage() {
             <X />
           </button>
           <div className="wn-hero" aria-hidden>
-            <img src="/mascot.png" alt="" />
+            <img src="/mascot/hero.webp" alt="" />
             <span>{RELEASE.hero}</span>
           </div>
           <div className="wn-body">

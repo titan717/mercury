@@ -1,1 +1,1 @@
-export const MASCOT = "/ghost-128.png";
+export const MASCOT = "/mascot/face.svg";
