@@ -73,3 +73,15 @@ Assumptions and judgement calls made during the Ember redesign. Newest at the bo
 - When a chat inside a Dock has its own override, it beats the Dock override field by field (accent and wallpaper resolve separately).
 - Bubble shape CSS (`data-bubble`, `--r-bubble`) belongs to setpieces_builder in `chat.css`. Studio styles live in a separate `studio.css` to avoid conflicts.
 - The Input focus bloom sits on `.input-wrap`, not on `.field`, so labels and hints do not glow.
+
+## Shell and navigation (P4)
+
+- The phone/desktop breakpoint moved from 860px to 900px everywhere (`max-width: 899px`).
+- The nav mode is resolved in JS, not just in CSS, so `rail` can force the rail even on phones and
+  `bottom` can force a centered bottom bar on desktop.
+- Calls left primary nav. They are in the Messages header and the quick switcher.
+- Moments and Workspace entries stay behind `flags.experimental`, as before.
+- `useInChatClass` is ref-counted so overlapping thread mounts during route transitions do not
+  drop `body.in-chat` early.
+- `src/styles/bp.css` keeps its `--bp-*` names but maps them onto Ember tokens in one `:root`
+  block, so untouched blueprint screens inherit the new palette without a rewrite.

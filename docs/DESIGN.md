@@ -85,3 +85,21 @@ under the active tab, floating buttons and modals.
 - Theme codes: `S1.<base64url JSON array>` with 11 fields (theme, accent id or custom hex, bubble, density, radius, font scale, avatar, nav, mascot, font, wallpaper). `decodePreset` in `src/lib/themeCode.ts` validates ranges and enums.
 - Scoped overrides: `useThemeOverride(chatId, dockId)` returns a style object (`scopedAccentStyle`: --accent, --accent-tint, --like and others) plus a wallpaper. ChatView applies it on `.chat-wrap`, and DocksPage applies it on the split container. The picker lives in `src/routes/chats/ThemeOverridePicker.tsx` (`.tov` classes in `src/styles/studio.css`).
 - UI kit: Button `whileTap` 0.97 (spring.press), ListItem 0.985, Toggle thumb travels on spring.pop with a scaleX/scaleY squash. Avatar `shape` is optional: when omitted, `avatar-auto` follows `--r-avatar`. `orbit="new" | "online"` draws a ring; online presence dots breathe.
+
+## Shell and navigation (P4)
+
+- Modes: `bottom` (phones, under 900px), `rail` (900-1279px, 72px), `sidebar` (1280px+, `--sidebar-w`).
+  `useNavMode()` in `src/routes/shell/nav.ts` resolves the mode from `settings.navLayout` and
+  matchMedia, and it is exposed as `.shell[data-mode]`. Tab definitions live in `TABS` / `WORKSPACE`.
+- TabIcon: the active tab gets a framer `layoutId="tab-pill"` pill and an ember floor glow. The
+  icon sits in a 36px squircle tinted with `--accent-tint`, with `fill=currentColor` at fillOpacity .18.
+  Badges come from `NavBadge`: a dot, or a number for mentions only.
+- Quick switcher (`QuickSwitcher.tsx`): Cmd/Ctrl+K opens it, state is `ui.switcherOpen`, ranking
+  comes from `fuzzyRank` (`src/lib/fuzzy.ts`). Arrow keys plus Enter work; Esc closes it.
+  It is a centered modal on a scrim, not glass.
+- Route stage: `useOutlet` + `AnimatePresence`, keyed by `routeKey()` (per section, so tab
+  switches animate but in-section changes do not, except chats/thread and docks/channel on phones,
+  which slide on x).
+- Compose FAB: phones only, on the Messages list, with an ember floor glow. Hidden in a thread.
+- Shell surfaces use hairline dividers, not cards. Big headings use `--font-display`, and
+  usernames/metadata use `--font-mono`.

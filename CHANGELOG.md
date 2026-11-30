@@ -5,6 +5,16 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Changed (Ember redesign)
+- **P4 shell + navigation:** breakpoint moved to 900px. Phones get a 5-tab bottom bar (Home,
+  Messages, Docks, Moments, Profile) with a sliding `layoutId` pill, ember floor glow and a tinted
+  36px squircle behind the active icon; 900-1279px a 72px icon rail with Docks as squircle icons;
+  1280px+ a labeled 232px sidebar with Workspace (Notes, Tasks, Vault) and Your Docks.
+  `settings.navLayout` (auto / bottom / rail) is honoured via `html[data-nav]`. Calls moved into the
+  Messages header. New Cmd/Ctrl+K quick switcher (fuzzy search over people, chats, Docks, pages
+  and commands). Route transitions (fade + 8px rise; list to thread slides on phones) honour
+  `useMotionOK`. Moments ring row on Home and Messages, floating compose button on Messages,
+  redesigned Home, the blueprint kit remapped to Ember tokens with hairline groups, and every
+  Sparkle/Sparkles icon replaced (Orbit, MascotFace and others) with a test that guards it.
 - P6 Customization studio: Settings > Appearance rebuilt around a sticky live preview (real chat bubbles, density, radius, text size, avatar shape) with Theme (radial wipe from the tap point), Accent (presets, gradients, My Colors), Bubbles, Density, Shape, Text size, Navigation, Mascot (live preview) and shortcuts. Shareable theme codes (`S1.` + base64url) with copy/import and validation. Per-chat and per-Dock theme overrides (accent + wallpaper) from the conversation info panel and the Dock members panel, scoped via CSS vars. App icon screen restyled. P3 micro-interactions: Button press scale, Toggle thumb squash-and-stretch, ListItem press, Input focus bloom on `.input-wrap`, Avatar `--r-avatar` squircle with `orbit` ring and breathing presence dot.
 - **P1 tokens + palette:** new warm black / pearl palette for dark, black and light themes; Ember
   is the default accent (`g-ember`), solids trimmed to Mono, Solar, Coral, Orange, Signal, Mint;
