@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { hueFor } from "../../ui/Avatar";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Plus, Search, KeyRound, Link2, Copy, Hash, Users, Globe, Lock, Settings2, ArrowLeft, LogOut, UserPlus, X, Megaphone, Anchor } from "lucide-react";
+import { Plus, Search, KeyRound, Link2, Copy, Hash, Users, Globe, Lock, Settings2, ArrowLeft, LogOut, UserPlus, X, Megaphone, Anchor, Compass } from "lucide-react";
+import { motion } from "framer-motion";
+import { spring, useMotionOK } from "../../lib/motion";
+import { roleTone, railOrder } from "./dockLogic";
 import type { Dock, User } from "@shared";
 import { api, errorMessage } from "../../lib/api";
 import { useDocks, channelReadOnly, isStaff, roleRank } from "../../stores/docks";
@@ -9,7 +12,7 @@ import { useChat } from "../../stores/chat";
 import { useSession } from "../../stores/session";
 import { useUi } from "../../stores/ui";
 import { toast } from "../../stores/toast";
-import { Avatar, Button, EmptyState, IconButton, AuthImage, Spinner, Modal, CoachTour } from "../../ui";
+import { Avatar, Button, EmptyState, IconButton, AuthImage, Spinner, Modal, CoachTour, Pressable } from "../../ui";
 import { ChatView } from "../chats/ChatView";
 import { ThemeOverridePicker } from "../chats/ThemeOverridePicker";
 import { useThemeOverride } from "../../lib/themeOverride";
@@ -136,9 +139,9 @@ function MyDocksList({ onCreate, onJoin, activeId }: { onCreate: () => void; onJ
             ))}
           </div>
         )}
-        {loaded && error && !list.length && <EmptyState compact title="Couldn’t load docks" body={error} action={<Button size="sm" variant="secondary" onClick={() => void useDocks.getState().loadMine()}>Try again</Button>} />}
+        {loaded && error && !list.length && <EmptyState compact mood="think" title="Couldn’t load docks" body={error} action={<Button size="sm" variant="secondary" onClick={() => void useDocks.getState().loadMine()}>Try again</Button>} />}
         {loaded && !error && !mine.length && (
-          <EmptyState compact title="No docks yet" body="Create one for your crew, or find a public dock to join." action={<Button size="sm" icon={<Plus size={16} />} onClick={onCreate}>Create a dock</Button>} />
+          <EmptyState compact mood="wave" title="No docks yet" body="Create one for your crew, or find a public dock to join." action={<Button size="sm" icon={<Plus size={16} />} onClick={onCreate}>Create a dock</Button>} />
         )}
         <div className="conv-list">
           {list.map((d) => (
@@ -292,6 +295,8 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
   const [state, setState] = useState<"loading" | "ok" | "missing">(dock ? "ok" : "loading");
   const [manage, setManage] = useState<null | "overview" | "channels" | "members" | "invite">(null);
   const isDesktop = useIsDesktop();
+  const isWide = useIsDesktop("(min-width: 1440px)");
+  const infoOpen = useUi((s) => s.infoOpen);
   const dockTheme = useThemeOverride(undefined, id);
 
   useEffect(() => {
@@ -312,7 +317,7 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
   if (state === "missing" && !dock)
     return (
       <div className="detail-empty" style={{ flex: 1 }}>
-        <EmptyState title="Dock not found" body="It may have been deleted, or it’s private and you don’t have an invite." action={<Link className="btn btn-secondary btn-md" to="/docks">Back to docks</Link>} />
+        <EmptyState mood="think" title="Dock not found" body="It may have been deleted, or it’s private and you don’t have an invite." action={<Link className="btn btn-secondary btn-md" to="/docks">Back to docks</Link>} />
       </div>
     );
   if (!dock)
@@ -330,7 +335,8 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
   const staff = isStaff(dock.my_role);
 
   return (
-    <div className={`split dock-split ${channelId ? "has-detail" : ""}`} style={dockTheme.style}>
+    <div className={`split dock-split ${channelId ? "has-detail" : ""} ${isDesktop && (isWide || !infoOpen) ? "has-rail" : ""}`} style={dockTheme.style}>
+      {isDesktop && (isWide || !infoOpen) && <DockRail activeId={dock.id} />}
       <DockSidebar dock={dock} activeChannel={channelId} onManage={(t) => setManage(t)} />
       <section className="split-detail">
         {!dock.my_role ? (
@@ -348,7 +354,7 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
           />
         ) : (
           <div className="detail-empty">
-            <EmptyState title="No channels yet" body={staff ? "Add a channel to get the conversation going." : "The admins haven’t opened any channels yet."} action={staff ? <Button icon={<Plus size={16} />} onClick={() => setManage("channels")}>Add channel</Button> : undefined} />
+            <EmptyState mood="sleep" title="No channels yet" body={staff ? "Add a channel to get the conversation going." : "The admins haven’t opened any channels yet."} action={staff ? <Button icon={<Plus size={16} />} onClick={() => setManage("channels")}>Add channel</Button> : undefined} />
           </div>
         )}
       </section>
@@ -357,21 +363,66 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
   );
 }
 
-function useIsDesktop() {
-  const [d, setD] = useState(() => window.matchMedia("(min-width: 900px)").matches);
+function useIsDesktop(query = "(min-width: 900px)") {
+  const [d, setD] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
-    const m = window.matchMedia("(min-width: 900px)");
+    const m = window.matchMedia(query);
     const on = () => setD(m.matches);
     m.addEventListener("change", on);
     return () => m.removeEventListener("change", on);
-  }, []);
+  }, [query]);
   return d;
+}
+
+/** Server rail (desktop): your docks as squircles, a pill marks the open one and slides between them. */
+function DockRail({ activeId }: { activeId: string }) {
+  const mine = useDocks((s) => s.mine);
+  const docks = useDocks((s) => s.docks);
+  const ok = useMotionOK();
+  const nav = useNavigate();
+  const list = railOrder(mine, docks);
+  return (
+    <nav className="dock-rail" aria-label="Your docks">
+      <Pressable className="rail-btn rail-home" aria-label="All docks" title="All docks" onClick={() => nav("/docks")}>
+        <Anchor size={20} strokeWidth={1.75} />
+      </Pressable>
+      <span className="rail-sep" aria-hidden />
+      <div className="rail-list">
+        {list.map((d) => {
+          const on = d.id === activeId;
+          return (
+            <div key={d.id} className={`rail-item ${on ? "is-active" : ""}`}>
+              {on && <motion.span className="rail-pill" layoutId={ok ? "dock-rail-pill" : undefined} transition={spring.soft} aria-hidden />}
+              <Pressable className="rail-btn rail-dock" aria-label={d.name} aria-current={on ? "page" : undefined} title={d.name} onClick={() => nav(d.channels?.[0] ? `/docks/${d.id}/${d.channels[0].id}` : `/docks/${d.id}`)}>
+                <DockIcon dock={d} size={44} />
+              </Pressable>
+            </div>
+          );
+        })}
+      </div>
+      <span className="rail-sep" aria-hidden />
+      <Pressable className="rail-btn rail-add" aria-label="Create a dock" title="Create a dock" onClick={() => nav({ search: "?create=1" })}>
+        <Plus size={20} strokeWidth={1.75} />
+      </Pressable>
+      <Pressable className="rail-btn rail-add" aria-label="Discover docks" title="Discover docks" onClick={() => nav("/docks")}>
+        <Compass size={20} strokeWidth={1.75} />
+      </Pressable>
+    </nav>
+  );
 }
 
 function DockSidebar({ dock, activeChannel, onManage }: { dock: Dock; activeChannel?: string; onManage: (t: "overview" | "channels" | "members" | "invite") => void }) {
   const nav = useNavigate();
   const leave = useDocks((s) => s.leave);
   const staff = isStaff(dock.my_role);
+  const copyChannel = async (cid: string, name: string) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/docks/${dock.id}/${cid}`);
+      toast.success(`Link to #${name} copied`);
+    } catch {
+      toast.error("Couldn't copy the link");
+    }
+  };
   const doLeave = async () => {
     if (!window.confirm(`Leave ${dock.name}?`)) return;
     try {
@@ -422,11 +473,23 @@ function DockSidebar({ dock, activeChannel, onManage }: { dock: Dock; activeChan
           {dock.channels.map((c) => {
             const Icon = c.name === "announcements" ? Megaphone : Hash;
             return (
-              <Link key={c.id} to={dock.my_role ? `/docks/${dock.id}/${c.id}` : `/docks/${dock.id}`} className={`channel-link ${activeChannel === c.id ? "is-active" : ""}`} aria-current={activeChannel === c.id ? "page" : undefined}>
-                <Icon size={17} />
-                <span className="truncate">{c.name}</span>
-                {c.name === "announcements" && !staff && <Lock size={12} className="faint" style={{ marginLeft: "auto" }} />}
-              </Link>
+              <div key={c.id} className="channel-item">
+                <Link to={dock.my_role ? `/docks/${dock.id}/${c.id}` : `/docks/${dock.id}`} className={`channel-link ${activeChannel === c.id ? "is-active" : ""}`} aria-current={activeChannel === c.id ? "page" : undefined}>
+                  <Icon size={17} strokeWidth={1.75} />
+                  <span className="truncate">{c.name}</span>
+                  {c.name === "announcements" && !staff && <Lock size={12} strokeWidth={1.75} className="faint" style={{ marginLeft: "auto" }} />}
+                </Link>
+                <div className="hover-tools ch-tools" role="toolbar" aria-label={`${c.name} actions`}>
+                  <Pressable className="ht-btn" aria-label={`Copy link to #${c.name}`} title="Copy link" onClick={() => void copyChannel(c.id, c.name)}>
+                    <Link2 size={15} strokeWidth={1.75} />
+                  </Pressable>
+                  {staff && (
+                    <Pressable className="ht-btn" aria-label={`Edit #${c.name}`} title="Edit channel" onClick={() => onManage("channels")}>
+                      <Settings2 size={15} strokeWidth={1.75} />
+                    </Pressable>
+                  )}
+                </div>
+              </div>
             );
           })}
         </nav>
@@ -511,7 +574,7 @@ function DockMembersPanel({ dock, onManage }: { dock: Dock; onManage: (t: "overv
           {title} — {list.length}
         </h3>
         {list.map((m) => (
-          <button key={m.user.id} className="person" onClick={() => nav(`/u/${m.user.username}`)}>
+          <button key={m.user.id} className={`person dock-person role-${roleTone(m.role)}`} onClick={() => nav(`/u/${m.user.username}`)}>
             <Avatar name={m.user.display_name} src={m.user.avatar_url} seed={m.user.id} size={34} online={!!presence[m.user.id]} />
             <span className="col grow" style={{ gap: 0, minWidth: 0 }}>
               <span className="truncate person-name">

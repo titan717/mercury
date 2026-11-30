@@ -109,3 +109,53 @@
 /* Dock handles sheet (blueprint p23) */
 .dh-list { list-style: none; margin: 0; padding: 0 0 8px; display: flex; flex-direction: column; gap: 4px; }
 .dh-row { display: flex; align-items: center; gap: 12px; padding: 8px 4px; }
+
+/* ---- Ember redesign: server rail, channel hover tools, role colours (P8) ---- */
+:root { --role-owner: var(--accent); --role-admin: color-mix(in oklab, var(--warning) 78%, var(--text)); }
+@media (min-width: 900px) {
+  .split.dock-split.has-rail { grid-template-columns: 72px var(--list-w) minmax(0, 1fr); }
+}
+.dock-rail {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0;
+  padding: var(--s-3) 0; background: var(--surface-0); border-right: 1px solid var(--border);
+}
+.rail-list { display: flex; flex-direction: column; align-items: center; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 2px 0; width: 100%; }
+.rail-list::-webkit-scrollbar { display: none; }
+.rail-item { position: relative; display: flex; justify-content: center; width: 100%; }
+.rail-btn {
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: calc(16px * var(--r-scale, 1));
+  color: var(--text-2); background: var(--surface-2); transition: color var(--t-fast), background var(--t-fast);
+}
+.rail-btn:hover { color: var(--text); background: var(--surface-3); }
+.rail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rail-dock { background: transparent; padding: 2px; }
+.rail-dock .dock-icon { transition: transform var(--t-med) var(--ease-out); }
+.rail-dock:hover .dock-icon { transform: translateY(-1px) scale(1.04); }
+.rail-item.is-active .dock-icon { box-shadow: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent); }
+.rail-pill { position: absolute; left: 0; top: 50%; width: 4px; height: 32px; margin-top: -16px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.rail-item:not(.is-active):hover::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 12px; margin-top: -6px; border-radius: 0 4px 4px 0; background: var(--text-3);
+}
+.rail-sep { width: 28px; height: 1px; background: var(--border); flex: none; }
+.rail-add { color: var(--accent); }
+
+/* channel rows get a hover toolbar */
+.channel-item { position: relative; }
+.hover-tools {
+  position: absolute; right: 6px; top: 50%; display: flex; gap: 2px; padding: 2px; border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  opacity: 0; transform: translateY(-50%) scale(0.94); pointer-events: none; transition: opacity var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+.channel-item:hover .hover-tools, .channel-item:focus-within .hover-tools { opacity: 1; transform: translateY(-50%) scale(1); pointer-events: auto; }
+.ht-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: calc(var(--r-sm) - 2px); color: var(--text-2); }
+.ht-btn:hover { background: var(--surface-3); color: var(--text); }
+@media (hover: none) { .hover-tools { display: none; } }
+
+/* role colours on the member list */
+.dock-person.role-owner .person-name { color: var(--role-owner); }
+.dock-person.role-admin .person-name { color: var(--role-admin); }
+@media (prefers-reduced-motion: reduce) {
+  .rail-dock .dock-icon, .hover-tools { transition: opacity var(--t-fast); }
+  .rail-dock:hover .dock-icon { transform: none; }
+}
+:root[data-reduce-motion="true"] .rail-dock:hover .dock-icon { transform: none; }
