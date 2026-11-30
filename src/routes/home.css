@@ -1,6 +1,6 @@
 .home { background: radial-gradient(900px 420px at 80% -10%, color-mix(in oklab, var(--accent-solid) 30%, transparent), transparent 70%), var(--surface-0); }
 .home-inner { max-width: 1080px; width: 100%; margin: 0 auto; padding: var(--s-6) var(--s-6) var(--s-8); display: flex; flex-direction: column; gap: var(--s-5); }
-@media (max-width: 860px) { .home-inner { padding: max(env(safe-area-inset-top), 16px) var(--s-4) var(--s-6); gap: var(--s-4); } }
+@media (max-width: 899px) { .home-inner { padding: max(env(safe-area-inset-top), 16px) var(--s-4) var(--s-6); gap: var(--s-4); } }
 .home-hero { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
 .home-kicker { color: var(--text-2); font-size: var(--text-base); font-weight: 500; }
 .home-hero h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.04em; margin: 0; line-height: 1; }
@@ -13,7 +13,7 @@
 .home-action:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--accent) 40%, var(--border)); }
 .home-action-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in oklab, var(--accent) 18%, var(--surface-3)); color: var(--accent); flex: none; }
 .home-action:first-child .home-action-icon { background: var(--accent-fill); color: #fff; }
-@media (max-width: 860px) {
+@media (max-width: 899px) {
   .home-actions { grid-template-columns: repeat(4, 1fr); gap: var(--s-2); }
   .home-action { flex-direction: column; gap: 8px; padding: 12px 6px; text-align: center; font-size: var(--text-xs); }
 }

@@ -326,7 +326,7 @@ a.g-row:hover { background: var(--g-raise-2); }
 .g-drawer-mascot { border-radius: 50%; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 860px) {
+@media (max-width: 899px) {
   .grace { grid-template-columns: 1fr; }
   .g-menu-btn { display: inline-grid; }
   .g-nav { position: fixed; inset: 0 auto 0 0; width: min(88vw, 340px); z-index: 90; transform: translateX(-102%); transition: transform var(--t-slow) var(--ease-out); border-right: 1px solid var(--g-line); padding-top: env(safe-area-inset-top); }
@@ -339,7 +339,7 @@ a.g-row:hover { background: var(--g-raise-2); }
   .g-bubble { max-width: 86%; }
   .g-home { justify-content: flex-start; padding-top: clamp(16px, 6vh, 64px); }
 }
-@media (min-width: 861px) {
+@media (min-width: 900px) {
   .g-top-l .g-menu-btn + .g-page-title { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

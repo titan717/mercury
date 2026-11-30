@@ -5,7 +5,7 @@
   position: relative; height: 180px; border-radius: 0 0 var(--r-xl) var(--r-xl); overflow: hidden;
 }
 .profile-banner::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.12) 1px, transparent 0) 0 0 / 18px 18px; mask-image: linear-gradient(transparent, #000); }
-@media (min-width: 861px) { .profile-hero { padding: var(--s-4) var(--s-6) 0; } .profile-banner { border-radius: var(--r-xl); height: 200px; } }
+@media (min-width: 900px) { .profile-hero { padding: var(--s-4) var(--s-6) 0; } .profile-banner { border-radius: var(--r-xl); height: 200px; } }
 .profile-banner-actions { position: absolute; top: max(env(safe-area-inset-top), 12px); right: 12px; display: flex; gap: 8px; z-index: 1; }
 .profile-banner .icon-btn-soft { background: rgb(0 0 0 / 0.28); color: #fff; backdrop-filter: blur(10px); }
 .profile-id { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); margin-top: -58px; padding: 0 var(--s-4); position: relative; z-index: 2; }
@@ -63,4 +63,4 @@
 .up-row svg { width: 22px; height: 22px; }
 .up-row svg:last-child { width: 18px; height: 18px; }
 .up :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (min-width: 861px) { .up-card { padding-top: 24px; } .up-cover { border-radius: 24px 24px 0 0; overflow: hidden; } }
+@media (min-width: 900px) { .up-card { padding-top: 24px; } .up-cover { border-radius: 24px 24px 0 0; overflow: hidden; } }

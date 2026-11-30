@@ -145,7 +145,7 @@ select.select { height: 42px; background: var(--surface-2); border: 1px solid va
 .toast-error svg:first-child { color: var(--danger); }
 .toast-info svg:first-child { color: var(--accent); }
 .toast-x { color: var(--text-3); display: inline-grid; place-items: center; }
-@media (max-width: 860px) { .toaster { bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom)); } }
+@media (max-width: 899px) { .toaster { bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom)); } }
 
 /* ---------- Brand ---------- */
 .logo-mark { flex: none; filter: drop-shadow(0 4px 14px color-mix(in oklab, var(--accent-solid) 60%, transparent)); }

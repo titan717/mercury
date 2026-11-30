@@ -4,14 +4,14 @@
 .settings-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .settings-main > .bp-screen, .settings-main > .desktop-only-block > .bp-screen { flex: 1; }
 .desktop-only-block { display: contents; }
-@media (max-width: 860px) {
+@media (max-width: 899px) {
   .settings { grid-template-columns: minmax(0, 1fr); }
   .settings.at-root .settings-main { display: none; }
   .settings.in-section .settings-nav { display: none; }
   .settings-nav { border-right: 0; }
   .desktop-only-block { display: none; }
 }
-@media (min-width: 861px) {
+@media (min-width: 900px) {
   .settings-nav .sh-bar .bp-back { visibility: hidden; }
 }
 
@@ -91,7 +91,7 @@
 .ab-save { position: fixed; right: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); height: 52px; padding: 0 31px; border-radius: 999px; border: 0; background: var(--bp-card); color: var(--bp-text); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; z-index: 5; }
 .ab-save:disabled { color: var(--bp-text-3); cursor: default; }
 .ab-save:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (min-width: 861px) { .ab-save { position: absolute; } .settings-main { position: relative; } }
+@media (min-width: 900px) { .ab-save { position: absolute; } .settings-main { position: relative; } }
 
 /* Onboarding-style name field reused on Name screen */
 
@@ -132,7 +132,7 @@
 .ai-tile img { width: 100%; height: 100%; object-fit: cover; }
 .ai-tile.mascot img { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 0 4px var(--glow-color)); }
 .ai-tray { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 22px; background: #1c1d22; max-width: 520px; margin: 0 auto; }
-@media (min-width: 861px) { .ai-tray { position: absolute; } }
+@media (min-width: 900px) { .ai-tray { position: absolute; } }
 .ai-thumb { width: 40px; height: 64px; border-radius: 6px; background: #000; display: flex; flex-direction: column; gap: 3px; padding: 6px 4px; flex: none; }
 .ai-thumb span { height: 5px; border-radius: 2px; background: #2a2b31; }
 .ai-thumb span.t { height: 12px; margin-top: 3px; }

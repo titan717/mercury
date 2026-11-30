@@ -357,9 +357,9 @@ function DockView({ id, channelId }: { id: string; channelId?: string }) {
 }
 
 function useIsDesktop() {
-  const [d, setD] = useState(() => window.matchMedia("(min-width: 861px)").matches);
+  const [d, setD] = useState(() => window.matchMedia("(min-width: 900px)").matches);
   useEffect(() => {
-    const m = window.matchMedia("(min-width: 861px)");
+    const m = window.matchMedia("(min-width: 900px)");
     const on = () => setD(m.matches);
     m.addEventListener("change", on);
     return () => m.removeEventListener("change", on);

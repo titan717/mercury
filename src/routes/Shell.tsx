@@ -223,7 +223,7 @@ function ConnectionBanner() {
   );
 }
 
-const isMobile = () => typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
+const isMobile = () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
 
 /** First-run Chats tour (blueprint p29–32): Add friends, Ask Grace, Docks, Your settings, Stories are optional. */
 function ChatsTour() {

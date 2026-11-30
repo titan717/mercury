@@ -84,7 +84,7 @@
 .call-pick-row:hover { background: var(--surface-2); }
 .call-pick-empty { padding: var(--s-4); text-align: center; font-size: var(--text-sm); }
 
-@media (max-width: 860px) {
+@media (max-width: 899px) {
   .call-top { padding: var(--s-4) var(--s-4) var(--s-2); }
   .call-grid { padding: var(--s-2) var(--s-3); gap: var(--s-2); }
   .call-grid.n-2 { --cols: 1; }
