@@ -155,7 +155,7 @@ export function NotificationRow({ n, onOpen }: { n: NotificationItem; onOpen: (h
   };
 
   return (
-    <div className={`notif-swipe ${unread ? "is-unread" : ""} notif-${n.kind}`}>
+    <div className={`notif-swipe ${unread ? "is-unread" : ""} notif-k-${n.kind}`}>
       {touch && (
         <div className="notif-swipe-bg" aria-hidden>
           <motion.span className="notif-swipe-read" style={{ opacity: readOpacity }}>
