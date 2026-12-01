@@ -1,11 +1,11 @@
 {
-  "name": "Secrets",
-  "short_name": "Secrets",
-  "description": "Your world. Your people. Your space.",
+  "name": "Mercury",
+  "short_name": "Mercury",
+  "description": "Your chats, docks, workspace and meetings in one place.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0A09",
-  "theme_color": "#0B0A09",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

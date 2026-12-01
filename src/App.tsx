@@ -19,6 +19,7 @@ import { VerifyEmail } from "./routes/auth/VerifyEmail";
 import { ChatsPage } from "./routes/chats/ChatsPage";
 import { HomePage } from "./routes/HomePage";
 import { UserPage } from "./routes/profile/UserPage";
+import { MercuryHome } from "./mercury/MercuryHome";
 
 const MomentsPage = lazy(() => import("./routes/moments"));
 const NotesPage = lazy(() => import("./routes/notes"));
@@ -78,6 +79,8 @@ export function App() {
   useAppearance();
   const token = useSession((s) => s.token);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isMercury = /^\/(?:mercury|chats)?\/?$/.test(pathname);
   const flags = useFlags((s) => s.flags);
   const loadFlags = useFlags((s) => s.load);
   const restore = useSession((s) => s.restore);
@@ -118,6 +121,9 @@ export function App() {
     <>
       <Suspense fallback={fallback}>
         <Routes>
+          <Route path="/" element={<MercuryHome />} />
+          <Route path="/mercury" element={<MercuryHome />} />
+          <Route path="/chats" element={<MercuryHome />} />
           <Route path="/welcome" element={token ? <Navigate to="/chats" replace /> : <Welcome />} />
           <Route path="/login" element={token ? <Navigate to="/chats" replace /> : <Login />} />
           <Route path="/login/classic" element={<Navigate to="/login" replace />} />
@@ -132,9 +138,7 @@ export function App() {
               </RequireAuth>
             }
           >
-            <Route path="/" element={<Navigate to="/chats" replace />} />
             <Route path="/home" element={<HomePage />} />
-            <Route path="/chats" element={<ChatsPage />} />
             <Route path="/chats/:id" element={<ChatsPage />} />
             <Route path="/calls" element={flags.calls ? <CallsPage /> : <Navigate to="/chats" replace />} />
             <Route path="/docks" element={flags.docks ? <DocksPage /> : <Navigate to="/chats" replace />} />
@@ -155,12 +159,12 @@ export function App() {
           <Route path="/u/:username" element={<UserPage />} />
           <Route path="*" element={<Navigate to={token ? "/chats" : "/welcome"} replace />} />
         </Routes>
-        {token && <CallOverlay />}
+        {token && !isMercury && <CallOverlay />}
       </Suspense>
       <Toaster />
-      <ServerBanner />
-      {token && <ReconnectChip />}
-      <Splash />
+      {!isMercury && <ServerBanner />}
+      {token && !isMercury && <ReconnectChip />}
+      {!isMercury && <Splash />}
     </>
   );
 }

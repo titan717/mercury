@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B0A09" />
-    <meta name="description" content="Secrets — Your world. Your people. Your space. Private messaging, Docks and calls." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Mercury — your chats, docks, workspace and meetings in one place." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" /></noscript>
-    <title>Secrets — Your world. Your people. Your space.</title>
+    <title>Mercury</title>
     <script>
       (function () {
         try {
@@ -24,12 +24,25 @@
         } catch (e) { document.documentElement.dataset.theme = "dark"; }
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var path = location.pathname.replace(/\/+$/, "") || "/";
+          if (path === "/" || path === "/mercury" || path === "/chats") {
+            document.documentElement.classList.add("mercury-route");
+          }
+        } catch (e) { /* ignore */ }
+      })();
+    </script>
     <style>
       #boot {
         position: fixed; inset: 0; display: grid; place-items: center; background: #0b0a09;
         transition: opacity .35s ease; z-index: 9999;
       }
       html[data-theme="light"] #boot { background: #fbf8f5; }
+      html.mercury-route #boot,
+      html.mercury-route[data-theme="light"] #boot { background: #000; }
+      html.mercury-route #boot img { display: none; }
       #boot img { width: 96px; height: 96px; filter: drop-shadow(0 0 28px rgba(254,113,29,.45)); animation: bootfloat 2.4s ease-in-out infinite; }
       @media (prefers-reduced-motion: reduce) { #boot img { animation: none; } }
       @keyframes bootfloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }

@@ -1,0 +1,608 @@
+/* Mercury home screen. Everything is scoped under .mercury so it can live inside the app. */
+.mercury {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  background: var(--m-bg);
+  color: var(--m-text);
+  font-family: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+.mercury *,
+.mercury *::before,
+.mercury *::after {
+  box-sizing: border-box;
+}
+
+.mercury :focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+  border-radius: var(--m-radius-sm);
+}
+
+.mercury-column {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  min-height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--m-bg);
+}
+
+/* ---------- scroll surface ---------- */
+
+.mercury-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 var(--m-space-6) calc(120px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+
+.mercury-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- header ---------- */
+
+.mercury-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--m-space-3);
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+}
+
+.mercury-wordmark {
+  margin: 0;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--m-font-2xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--m-text);
+  white-space: nowrap;
+}
+
+.mercury-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.mercury-icon-btn {
+  width: var(--m-tap);
+  height: var(--m-tap);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--m-text);
+  background: transparent;
+  transition: background var(--m-dur-fast) var(--m-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mercury-avatar-btn {
+  width: var(--m-tap);
+  height: var(--m-tap);
+  margin-left: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-slate);
+  color: var(--m-white);
+  font-size: var(--m-font-base);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+/* ---------- story row ---------- */
+
+.mercury-story-wrap {
+  margin-top: var(--m-space-10);
+  display: flex;
+}
+
+.mercury-story {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--m-space-2);
+  width: fit-content;
+  border-radius: var(--m-radius-lg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-story-avatar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-slate);
+  color: var(--m-white);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.mercury-story-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-white);
+  color: var(--m-black);
+  border: 3px solid var(--m-bg);
+}
+
+.mercury-story-label {
+  padding-left: 2px;
+  font-size: var(--m-font-base);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--m-text-2);
+}
+
+/* ---------- saved messages ---------- */
+
+.mercury-saved-wrap {
+  margin-top: var(--m-space-8);
+}
+
+.mercury-saved {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--m-space-6);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--m-space-1) 0 var(--m-space-1) var(--m-space-2);
+  text-align: left;
+  border-radius: var(--m-radius-md);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-saved::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--m-space-6));
+  top: 50%;
+  width: 2px;
+  height: 56px;
+  transform: translateY(-50%);
+  border-radius: 0 2px 2px 0;
+  background: #3a3a42;
+}
+
+.mercury-saved-icon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--m-text);
+}
+
+.mercury-saved-icon > svg:first-child {
+  width: 36px;
+  height: 36px;
+}
+
+.mercury-saved-icon > svg:last-child {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+.mercury-saved-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mercury-saved-title {
+  display: flex;
+  align-items: center;
+  gap: var(--m-space-2);
+  font-size: var(--m-font-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--m-text);
+}
+
+.mercury-saved-sub {
+  font-size: var(--m-font-md);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--m-text-2);
+}
+
+.mercury-verified {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-blue);
+  color: var(--m-white);
+}
+
+/* ---------- content ---------- */
+
+.mercury-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--m-space-6) 0 120px;
+}
+
+.mercury-content.has-chats {
+  justify-content: flex-start;
+  padding-top: var(--m-space-4);
+  padding-bottom: 160px;
+}
+
+/* ---------- empty state ---------- */
+
+.mercury-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.mercury-empty-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-surface-1);
+  border: 1px solid var(--m-border);
+  color: #c8c8cf;
+}
+
+.mercury-empty-title {
+  margin: var(--m-space-6) 0 0;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--m-font-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--m-text);
+}
+
+.mercury-empty-sub {
+  margin: var(--m-space-2) 0 0;
+  font-size: var(--m-font-md);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--m-text-2);
+}
+
+.mercury-btn-primary {
+  margin-top: var(--m-space-6);
+  min-width: 220px;
+  height: 56px;
+  padding: 0 var(--m-space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--m-space-2);
+  border-radius: var(--m-radius-pill);
+  background: var(--m-white);
+  color: var(--m-black);
+  font-size: var(--m-font-lg);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-btn-ghost {
+  margin-top: var(--m-space-4);
+  min-height: var(--m-tap);
+  padding: 0 var(--m-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--m-radius-md);
+  color: #c7c7ce;
+  font-size: var(--m-font-md);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-btn-ghost:hover {
+  color: var(--m-text);
+}
+
+/* ---------- chat list ---------- */
+
+.mercury-chat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.mercury-chat-list > li + li .mercury-chat-row {
+  border-top: 1px solid var(--m-border);
+}
+
+.mercury-chat-row {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: var(--m-space-3);
+  padding: var(--m-space-3) 0;
+  text-align: left;
+  border-radius: var(--m-radius-md);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-chat-avatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-slate);
+  color: var(--m-white);
+  font-size: var(--m-font-base);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mercury-chat-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mercury-chat-name {
+  font-size: var(--m-font-md);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--m-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mercury-chat-last {
+  font-size: var(--m-font-sm);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--m-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mercury-chat-meta {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.mercury-chat-time {
+  font-size: var(--m-font-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--m-text-3);
+}
+
+.mercury-chat-unread {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--m-accent);
+}
+
+/* ---------- floating actions ---------- */
+
+.mercury-floating {
+  position: absolute;
+  right: var(--m-space-6);
+  bottom: calc(var(--m-nav-height) + 30px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--m-space-4);
+  pointer-events: none;
+}
+
+.mercury-floating > * {
+  pointer-events: auto;
+}
+
+.mercury-ask-btn {
+  height: 56px;
+  padding: 0 var(--m-space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--m-radius-pill);
+  background: var(--m-surface-1);
+  border: 1px solid var(--m-border);
+  color: var(--m-text);
+  font-size: var(--m-font-lg);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-fab {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--m-surface-1);
+  border: 1px solid var(--m-border);
+  color: var(--m-accent);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- bottom nav ---------- */
+
+.mercury-nav {
+  position: absolute;
+  left: var(--m-space-8);
+  right: var(--m-space-8);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  height: var(--m-nav-height);
+  padding: var(--m-space-2);
+  display: flex;
+  align-items: stretch;
+  gap: var(--m-space-1);
+  border-radius: 36px;
+  background: #101014;
+  border: 1px solid var(--m-border);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.mercury-tab {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--m-radius-pill);
+  color: var(--m-text-2);
+  font-size: var(--m-font-xs);
+  font-weight: 600;
+  line-height: 1;
+  transition: color var(--m-dur-fast) var(--m-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-tab.is-active {
+  color: var(--m-accent);
+}
+
+.mercury-tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--m-radius-pill);
+  background: var(--m-surface-2);
+}
+
+.mercury-tab-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mercury-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .mercury-scroll {
+    padding-left: var(--m-space-5);
+    padding-right: var(--m-space-5);
+  }
+
+  .mercury-saved::before {
+    left: calc(-1 * var(--m-space-5));
+  }
+
+  .mercury-nav {
+    left: var(--m-space-4);
+    right: var(--m-space-4);
+  }
+
+  .mercury-floating {
+    right: var(--m-space-5);
+  }
+
+  .mercury-wordmark {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mercury *,
+  .mercury *::before,
+  .mercury *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
