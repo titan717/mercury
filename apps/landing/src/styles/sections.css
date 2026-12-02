@@ -456,8 +456,12 @@
   background: var(--s1);
   transition: border-color var(--t-med), opacity var(--t-med);
 }
-.dev-b {
-  opacity: 0.45;
+.dev-b .bub {
+  opacity: 0.4;
+  transition: opacity var(--t-med);
+}
+.dev-b.is-on .bub {
+  opacity: 1;
 }
 .dev-b.is-on {
   opacity: 1;
@@ -675,8 +679,7 @@ kbd {
   padding: 0 6px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid currentColor;
-  opacity: 0.7;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
 }
 .idx-inline {
   display: none;
@@ -2046,4 +2049,64 @@ kbd {
     grid-row: 2 / span 4;
     align-self: end;
   }
+}
+
+/* ================= STATEMENT ================= */
+.st {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: calc(var(--sec) * 0.6) var(--gutter);
+}
+.st-top {
+  display: flex;
+  gap: 14px;
+  color: var(--ink-4);
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+.st-p {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(2.75rem, 1rem + 7.4vw, 9rem);
+  font-weight: 640;
+  font-stretch: 76%;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.st-w {
+  white-space: nowrap;
+}
+.st-c {
+  color: var(--s3);
+  transition: color 0.35s var(--ease);
+}
+.st-c {
+  position: relative;
+}
+.st-c.is-noise {
+  color: transparent;
+  transition: none;
+}
+.st-c.is-noise::after {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ember);
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 0.6em;
+  letter-spacing: 0;
+  text-shadow: var(--phos-glow);
+}
+.st-c.is-on {
+  color: var(--ink);
+}
+.st-w.em .st-c.is-on {
+  color: var(--ember);
+  text-shadow: 0 0 28px rgba(254, 113, 29, 0.28);
+}
+.st-w.em {
+  text-shadow: none;
 }

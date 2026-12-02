@@ -208,11 +208,10 @@ export function Cursor() {
 
 /** Quick boot sequence, once per session. Any key or click skips it. */
 export function Boot({ onDone }: { onDone(): void }) {
-  const [lines, setLines] = useState<string[]>([]);
+  const [lines, setLines] = useState<string[]>(["MERCURY BIOS 0.2 · (C) 2026 MERCURY LABS"]);
   const [out, setOut] = useState(false);
   useEffect(() => {
     const seq = [
-      "MERCURY BIOS 0.2",
       "MEM CHECK ................. OK",
       "LOADING ENGINE.WASM ....... OK",
       "GENERATING SESSION KEYS ... OK",
@@ -227,7 +226,7 @@ export function Boot({ onDone }: { onDone(): void }) {
     const step = () => {
       if (i < seq.length) {
         const l = seq[i++];
-        setLines((x) => [...x, l]);
+        setLines((x) => (x.includes(l) ? x : [...x, l]));
         sound.key();
         timers.push(window.setTimeout(step, 150));
       } else timers.push(window.setTimeout(finish, 260));

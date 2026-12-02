@@ -302,7 +302,7 @@ export function Index() {
       </div>
 
       <div className="idx-grid">
-        <div className="idx-list" role="tablist" aria-label="Mercury features">
+        <div className="idx-list">
           <div className="idx-prompt mono rv">
             <span className="em">$</span> ls -la ~/mercury
           </div>
@@ -310,8 +310,7 @@ export function Index() {
             <div key={r.id} className="rv" style={{ ["--i" as string]: i }}>
               <button
                 type="button"
-                role="tab"
-                aria-selected={on === r.id}
+                aria-pressed={on === r.id}
                 className={`idx-row ${on === r.id ? "is-on" : ""}`}
                 onMouseEnter={() => { if (on !== r.id) { setOn(r.id); sound.blip(1600, 0.012, 0.012); } }}
                 onFocus={() => setOn(r.id)}

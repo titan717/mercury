@@ -107,7 +107,7 @@ kbd {
   min-width: 24px;
   height: 1px;
   align-self: center;
-  background-image: radial-gradient(circle, var(--ink-4) 0.8px, transparent 1px);
+  background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 1px);
   background-size: 6px 2px;
   background-repeat: repeat-x;
   background-position: 0 50%;

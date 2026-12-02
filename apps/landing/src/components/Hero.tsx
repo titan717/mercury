@@ -77,6 +77,7 @@ export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPh
                     type="button"
                     role="radio"
                     aria-checked={phosphor === p.id}
+                    aria-label={`${p.label} phosphor`}
                     className={`phos-chip ${phosphor === p.id ? "is-on" : ""}`}
                     style={{ ["--c" as string]: p.css }}
                     onClick={() => (setPhosphor(p.id), sound.blip(660, 0.04))}

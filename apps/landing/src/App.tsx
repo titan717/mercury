@@ -5,6 +5,7 @@ import { Hero } from "./components/Hero";
 import { Index } from "./components/Index";
 import { Faq, Footer, Open, Plug, Spec, Ticker } from "./components/Rest";
 import { Seal } from "./components/Seal";
+import { Statement } from "./components/Statement";
 import { ScrollTrigger, useSmoothScroll } from "./lib/scroll";
 
 /** One observer drives every .rv / .split reveal on the page. */
@@ -58,6 +59,7 @@ export function App() {
         <Ticker />
         <Seal />
         <Index />
+        <Statement />
         <Agents />
         <Plug />
         <Spec />
