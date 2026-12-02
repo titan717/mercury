@@ -66,3 +66,25 @@ blueprint is captured in); System / Light / Dark reuse the same structure with t
 | 17 | Sources (Web, Connectors) | `/ai/agent/s/:id` | `routes/ai/agent/AgentSession.tsx` | done |
 | 19 | Custom providers | `/ai/providers` | `routes/ai/pages/Providers.tsx` | done |
 | 20–22 | Conversation: thought summary, web activity, actions | `/ai/:chatId` | `routes/ai/AiThread.tsx`, `Message.tsx`, `api/mock/ai.ts` | done |
+
+## leo AI blueprint (new_ai-screen-source-of-truth.pdf)
+
+Dark leo screens, scoped under `.mercury.leo` (`src/mercury/leo/leo.css`). Pages 1, 2 and 4 are the light Indus reference; only their structure (drawer sections, step list) is used.
+
+| Page | Screen | Route | Code | Status |
+|---|---|---|---|---|
+| 1, 4 | Indus reference: "Let's get to work.", Cowork step list | — | structure reused in `components/Steps.tsx` | reference |
+| 2–3 | Drawer: Back, org row, leo / Agentic chat & knowledge, New chat, Connectors, Skills, Agents, Scheduled tasks, Knowledge base, Custom APIs, Recent agents, Recent chats, app row | all `/leo/*` (drawer on phones, sidebar ≥960px) | `components/Chrome.tsx` (`Drawer`, `DrawerBody`), `LeoLayout.tsx` | done |
+| 5 | Home: rosette, "Ask anything..." composer | `/leo` | `pages/Home.tsx`, `components/marks.tsx` (`Rosette`), `components/Composer.tsx` | done |
+| 6 | Plus menu: Photos, Take photo, Files | `/leo` | `components/Composer.tsx` | done |
+| 7 | Voice mode: live waveform, X / stop / send | `/leo` | `components/Composer.tsx` | done (Web Speech API where available) |
+| 8 | Sent bubble + thinking bloom | `/leo/c/:chatId` | `components/Message.tsx`, `marks.tsx` (`Bloom`) | done |
+| 9–12 | Four-colour dot loader + shimmer step label | `/leo/c/:chatId` | `marks.tsx` (`DotLoader`, `Shimmer`), `components/Steps.tsx` | done |
+| 13–15 | Question sheet: "1 of 2" pager, numbered options, Type your own answer, Skip / Submit | `/leo/c/:chatId` | `components/Questions.tsx` (`QuestionSheet`) | done |
+| 16–19 | Answered card, collapsible step timeline, final answer | `/leo/c/:chatId` | `Questions.tsx` (`AnsweredCard`), `Steps.tsx` (`StepGroup`), `Message.tsx` | done |
+| 20 | Chat menu: Pin, Rename, Share chat as PDF, View files, Copy session ID, Delete chat | `/leo/c/:chatId` | `components/Chrome.tsx` (`ChatMenu`), `pages/Thread.tsx`, `pdf.ts` | done |
+| 21 | Agents: All / My Agents, search, Code Reviewer, kebab | `/leo/agents` | `pages/Lists.tsx` (`LeoAgents`) | done |
+| 22 | Agent chat: pink dot header, greeting reply, speak / thumbs / copy | `/leo/agents/:agentId` → `/leo/c/:chatId` | `pages/Home.tsx`, `Message.tsx` | done |
+| 3 | Connectors, Skills, Scheduled tasks, Knowledge base, Custom APIs | `/leo/connectors`, `/leo/skills`, `/leo/scheduled`, `/leo/knowledge`, `/leo/apis` | `pages/Lists.tsx` (`LeoLibrary`), `library.ts` | done (local state) |
+
+Replies come from a local scripted runner (`script.ts`, `store.ts`); it is not yet connected to the `apps/ai` bridge.

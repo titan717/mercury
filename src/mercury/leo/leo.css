@@ -1,0 +1,1732 @@
+/* leo — Mercury's assistant. Follows new_ai-screen-source-of-truth.pdf (dark capture). Scoped under .leo. */
+.leo {
+  --l-bg: #151515;
+  --l-bg-list: #1c1c1c;
+  --l-surface: #262626;
+  --l-surface-2: #2d2d2d;
+  --l-sheet: #1f1f1f;
+  --l-line: #343434;
+  --l-line-soft: rgba(255, 255, 255, 0.07);
+  --l-text: #f3f3f3;
+  --l-text-2: #a9a9a9;
+  --l-text-3: #6f6f6f;
+  --l-accent: #ffad5c;
+  --l-accent-ink: #2b1600;
+  --l-accent-soft: rgba(255, 173, 92, 0.14);
+  --l-danger: #e8705f;
+  --l-rosette: #3b3b3b;
+  --l-col: 760px;
+  --l-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--l-bg);
+  color: var(--l-text);
+  justify-content: stretch;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+:where(.leo) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.leo) button:disabled {
+  cursor: default;
+}
+
+.leo :focus-visible {
+  outline: 2px solid var(--l-accent);
+  outline-offset: 2px;
+}
+
+.leo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- shell ---------- */
+
+.leo-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--l-bg);
+  transform-origin: 0 50%;
+}
+
+.leo-page {
+  position: absolute;
+  inset: 0;
+}
+
+.leo-screen {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--l-col);
+  margin: 0 auto;
+}
+
+.leo-sidebar {
+  width: 292px;
+  flex: none;
+  height: 100dvh;
+  border-right: 1px solid var(--l-line-soft);
+  background: #111;
+}
+
+/* ---------- top bar ---------- */
+
+.leo-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 8px;
+  min-height: 64px;
+  flex: none;
+}
+
+.leo-top-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.leo-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.leo-agent-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leo-agent-dot {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 18px -2px rgba(255, 140, 180, 0.35);
+}
+
+.leo-icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--l-text);
+  transition: background 140ms var(--l-ease), color 140ms var(--l-ease), opacity 140ms;
+}
+
+.leo-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.leo-icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.leo-more.is-open {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- home ---------- */
+
+.leo-home-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 8vh;
+}
+
+.leo-home-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.leo-home-halo {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 173, 92, 0.07), transparent 70%);
+  animation: leo-breathe 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes leo-breathe {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.6;
+  }
+}
+
+.leo-rosette-stroke {
+  stroke: var(--l-rosette);
+  transition: stroke 600ms var(--l-ease);
+}
+
+.leo-rosette-core {
+  fill: var(--l-rosette);
+  transition: fill 600ms var(--l-ease);
+}
+
+.leo-rosette.is-focus .leo-rosette-stroke {
+  stroke: #474747;
+}
+
+.leo-rosette.is-think .leo-rosette-stroke {
+  stroke: #6a5640;
+}
+
+.leo-rosette.is-think .leo-rosette-core {
+  fill: var(--l-accent);
+}
+
+.leo-org-logo .leo-rosette-stroke,
+.leo-app .leo-rosette-stroke {
+  stroke: currentColor;
+  stroke-width: 5;
+}
+
+.leo-org-logo .leo-rosette-core,
+.leo-app .leo-rosette-core {
+  fill: currentColor;
+}
+
+.leo-agent-hero {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 0 32px;
+}
+
+.leo-agent-hero h1 {
+  margin: 14px 0 0;
+  font-family: var(--m-font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.leo-agent-hero p {
+  margin: 0;
+  max-width: 300px;
+  color: var(--l-text-2);
+  font-size: 15px;
+}
+
+/* ---------- composer ---------- */
+
+.leo-dock {
+  position: relative;
+  flex: none;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+}
+
+.leo-dock::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 28px;
+  background: linear-gradient(to top, var(--l-bg), transparent);
+  pointer-events: none;
+}
+
+.leo-composer {
+  position: relative;
+  background: var(--l-surface);
+  border-radius: 28px;
+  padding: 14px 10px 10px 22px;
+  transition: box-shadow 220ms var(--l-ease), background 220ms var(--l-ease);
+}
+
+.leo-composer:focus-within {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+.leo-input {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  max-height: 168px;
+  padding: 4px 12px 6px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--l-text);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.45;
+  scrollbar-width: none;
+}
+
+.leo-input::placeholder {
+  color: var(--l-text-2);
+}
+
+.leo-composer.is-voice .leo-input {
+  color: var(--l-text-3);
+}
+
+.leo-composer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  margin-left: -12px;
+  min-height: 52px;
+}
+
+.leo-tools-row,
+.leo-voice-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.leo-spacer {
+  flex: 1;
+}
+
+.leo-send {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #3a3a3a;
+  color: #7a7a7a;
+  transition: background 220ms var(--l-ease), color 220ms var(--l-ease), box-shadow 220ms var(--l-ease);
+}
+
+.leo-send.is-live {
+  background: #fff;
+  color: #121212;
+  box-shadow: 0 6px 22px -8px rgba(255, 255, 255, 0.35);
+}
+
+.leo-wave {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+.leo-wave-dot {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--l-text);
+}
+
+.leo-plus-menu {
+  position: absolute;
+  left: 8px;
+  bottom: calc(100% - 64px);
+  z-index: 30;
+  min-width: 206px;
+  padding: 10px;
+  border-radius: 22px;
+  background: #222;
+  border: 1px solid var(--l-line);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.8);
+  transform-origin: 24px 100%;
+}
+
+.leo-plus-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  font-size: 19px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.leo-plus-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.leo-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  cursor: default !important;
+}
+
+.leo-chips {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.leo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 999px;
+  background: var(--l-surface-2);
+  font-size: 13px;
+  color: var(--l-text-2);
+}
+
+.leo-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leo-chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- thread ---------- */
+
+.leo-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.leo-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.leo-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 14px 24px 40px;
+}
+
+.leo-user {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 14px 22px;
+  border-radius: 26px;
+  background: var(--l-surface);
+}
+
+.leo-user-text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.leo-user-files {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.leo-user-files li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--l-surface-2);
+  font-size: 13px;
+  color: var(--l-text-2);
+}
+
+.leo-bot {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.leo-thinking {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -4px;
+}
+
+/* step timeline */
+
+.leo-steps {
+  width: 100%;
+}
+
+.leo-steps-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 34px;
+  text-align: left;
+  color: var(--l-text-2);
+  font-size: 19px;
+}
+
+.leo-steps.is-live .leo-steps-head {
+  color: var(--l-text);
+}
+
+.leo-steps-loader {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.leo-steps-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leo-steps-chev {
+  display: grid;
+  flex: none;
+  color: var(--l-text-2);
+}
+
+.leo-steps-body {
+  position: relative;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.leo-steps-rail {
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: #3c3c3c;
+  transform-origin: top;
+  border-radius: 2px;
+}
+
+.leo-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 34px;
+}
+
+.leo-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  font-size: 18px;
+}
+
+.leo-step-icon {
+  flex: none;
+  color: var(--l-text-2);
+}
+
+.leo-step-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leo-step.is-live .leo-step-label {
+  color: var(--l-text-2);
+}
+
+.leo-step-chev {
+  display: grid;
+  flex: none;
+  color: var(--l-text-2);
+}
+
+.leo-step-detail {
+  margin: 0 0 8px 31px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #1d1d1d;
+  border: 1px solid var(--l-line-soft);
+  color: var(--l-text-2);
+  font-family: var(--m-font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* shimmer sweep on running labels */
+.leo-shimmer.is-on {
+  background: linear-gradient(100deg, var(--l-text-3) 0%, var(--l-text-3) 35%, #fff 50%, var(--l-text-3) 65%, var(--l-text-3) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: leo-sweep 1.9s linear infinite;
+}
+
+@keyframes leo-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* answered questions card (PDF p16) */
+
+.leo-answered {
+  width: 100%;
+  padding: 20px 22px;
+  border: 1px solid var(--l-line);
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.leo-answered-q {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.leo-answered-a {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: var(--l-surface);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.leo-answered-a.is-skipped {
+  color: var(--l-text-3);
+}
+
+/* answer */
+
+.leo-answer {
+  position: relative;
+  width: 100%;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.leo-md > * {
+  animation: leo-in 420ms var(--l-ease) both;
+}
+
+@keyframes leo-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
+.leo-md p {
+  margin: 0 0 14px;
+}
+
+.leo-md h1,
+.leo-md h2,
+.leo-md h3 {
+  margin: 22px 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.leo-md ul,
+.leo-md ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.leo-md li {
+  margin: 6px 0;
+}
+
+.leo-md li::marker {
+  color: var(--l-text-3);
+}
+
+.leo-md strong {
+  font-weight: 700;
+}
+
+.leo-md code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--l-surface);
+  font-family: var(--m-font-mono);
+  font-size: 0.82em;
+}
+
+.leo-md pre {
+  padding: 14px;
+  border-radius: 14px;
+  background: #1d1d1d;
+  overflow-x: auto;
+}
+
+.leo-md a {
+  color: var(--l-accent);
+}
+
+.leo-md > *:last-child {
+  margin-bottom: 0;
+}
+
+.leo-caret {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--l-text);
+  vertical-align: middle;
+  animation: leo-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes leo-pulse {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+}
+
+.leo-stopped {
+  margin: 0;
+  color: var(--l-text-3);
+  font-size: 14px;
+}
+
+.leo-actions {
+  display: flex;
+  gap: 4px;
+  margin: -6px 0 0 -10px;
+}
+
+.leo-action {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--l-text);
+  transition: background 140ms, color 140ms;
+}
+
+.leo-action:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.leo-action.is-on {
+  color: var(--l-accent);
+}
+
+.leo-jump {
+  position: absolute;
+  left: 50%;
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  margin-left: -20px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--l-surface);
+  border: 1px solid var(--l-line);
+  color: var(--l-text);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- popover menu (PDF p20) ---------- */
+
+.leo-menu-anchor {
+  position: relative;
+}
+
+.leo-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 278px;
+  padding: 8px;
+  border-radius: 20px;
+  background: #242424;
+  border: 1px solid var(--l-line);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
+}
+
+.leo-pop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 14px;
+  border-radius: 14px;
+  font-size: 19px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 120ms;
+}
+
+.leo-pop-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.leo-pop-item svg {
+  flex: none;
+  color: var(--l-text-2);
+}
+
+.leo-pop-item.is-danger,
+.leo-pop-item.is-danger svg {
+  color: var(--l-danger);
+}
+
+.leo-pop-item.is-confirm {
+  background: rgba(232, 112, 95, 0.12);
+}
+
+/* ---------- sheets ---------- */
+
+.leo-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: default !important;
+}
+
+.leo-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 28px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 32px 32px 0 0;
+  background: var(--l-sheet);
+  box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.9);
+  touch-action: none;
+}
+
+.leo-sheet-grip {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: #3a3a3a;
+  margin-bottom: 10px;
+}
+
+.leo-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.leo-sheet-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.leo-sheet-empty {
+  margin: 8px 0 12px;
+  color: var(--l-text-2);
+}
+
+.leo-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.leo-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.leo-pager-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2a2a2a;
+  color: var(--l-text);
+  transition: opacity 160ms;
+}
+
+.leo-pager-btn:disabled {
+  background: #232323;
+  color: #555;
+}
+
+.leo-pager-count {
+  display: inline-flex;
+  gap: 0.28em;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: pre;
+}
+
+.leo-pager-count > span {
+  display: inline-block;
+}
+
+.leo-q-stage {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0 -28px;
+  padding: 0 28px;
+}
+
+.leo-q-title {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.leo-q-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.leo-q-option {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--l-line);
+  background: transparent;
+  text-align: left;
+  font-size: 19px;
+  line-height: 1.4;
+  transition: border-color 200ms var(--l-ease), background 200ms var(--l-ease);
+}
+
+.leo-q-option:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.leo-q-option.is-on {
+  border-color: rgba(255, 173, 92, 0.65);
+  background: #262422;
+  font-weight: 600;
+}
+
+.leo-q-num {
+  flex: none;
+  min-width: 18px;
+  font-weight: 600;
+  transition: color 200ms;
+}
+
+.leo-q-option.is-on .leo-q-num {
+  color: #b86a2a;
+}
+
+.leo-q-text {
+  position: relative;
+  z-index: 1;
+}
+
+.leo-q-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 173, 92, 0.55), 0 0 24px -6px rgba(255, 173, 92, 0.35);
+  pointer-events: none;
+}
+
+.leo-q-custom {
+  cursor: text;
+}
+
+.leo-q-custom input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--l-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.leo-q-custom input::placeholder {
+  color: var(--l-text-3);
+}
+
+.leo-q-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 26px;
+}
+
+.leo-q-submit {
+  min-width: 116px;
+  height: 58px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: #2a2a2a;
+  color: var(--l-text);
+  font-size: 19px;
+  font-weight: 700;
+  transition: background 260ms var(--l-ease), color 260ms var(--l-ease), box-shadow 260ms var(--l-ease);
+}
+
+.leo-q-submit.is-ready {
+  background: var(--l-accent);
+  color: #fff;
+  box-shadow: 0 10px 30px -10px rgba(255, 173, 92, 0.6);
+}
+
+/* ---------- forms ---------- */
+
+.leo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leo-field {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--l-line);
+  background: #191919;
+  color: var(--l-text);
+  font: inherit;
+  font-size: 17px;
+  outline: 0;
+  resize: vertical;
+  transition: border-color 160ms;
+}
+
+.leo-field:focus {
+  border-color: rgba(255, 173, 92, 0.6);
+}
+
+.leo-primary {
+  align-self: flex-end;
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--l-accent) !important;
+  color: var(--l-accent-ink) !important;
+  font-weight: 700 !important;
+  font-size: 17px;
+  transition: opacity 160ms, transform 160ms;
+}
+
+.leo-primary:disabled {
+  opacity: 0.4;
+}
+
+.leo-primary:active {
+  transform: scale(0.97);
+}
+
+.leo-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leo-choice-item {
+  position: relative;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--l-line) !important;
+  font-size: 15px;
+}
+
+.leo-choice-item > span:not(.leo-choice-bg) {
+  position: relative;
+}
+
+.leo-choice-item.is-on {
+  color: var(--l-accent-ink) !important;
+  font-weight: 600;
+}
+
+.leo-choice-bg {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  background: var(--l-accent);
+}
+
+.leo-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.leo-file-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.leo-tile {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--l-surface);
+  color: var(--l-text-2);
+  flex: none;
+}
+
+.leo-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leo-file-size {
+  color: var(--l-text-3);
+  font-family: var(--m-font-mono);
+  font-size: 13px;
+}
+
+/* ---------- lists: agents + library (PDF p21) ---------- */
+
+.leo-list {
+  background: var(--l-bg-list);
+  max-width: none;
+}
+
+.leo-list > * {
+  width: 100%;
+  max-width: var(--l-col);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.leo-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 8px;
+  min-height: 70px;
+}
+
+.leo-list-head h1 {
+  flex: 1;
+  margin: 0;
+  padding-left: 6px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.leo-pills {
+  display: inline-flex;
+  width: auto !important;
+  margin: 12px 0 0 24px !important;
+  padding: 6px;
+  border-radius: 999px;
+  background: #282828;
+  align-self: flex-start;
+}
+
+.leo-pill {
+  position: relative;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--l-text);
+  transition: color 220ms;
+}
+
+.leo-pill > span:not(.leo-pill-bg) {
+  position: relative;
+}
+
+.leo-pill.is-on {
+  color: #1a1206;
+}
+
+.leo-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--l-accent);
+}
+
+.leo-search {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px !important;
+  width: calc(100% - 32px) !important;
+  max-width: calc(var(--l-col) - 32px) !important;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #272727;
+  color: var(--l-text-2);
+}
+
+.leo-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--l-text);
+  font: inherit;
+  font-size: 18px;
+}
+
+.leo-search input::placeholder {
+  color: var(--l-text-2);
+}
+
+.leo-search:focus-within {
+  box-shadow: 0 0 0 1px rgba(255, 173, 92, 0.45);
+}
+
+.leo-rows {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0 10px 40px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: none;
+}
+
+.leo-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 10px 12px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 160ms;
+}
+
+.leo-row.is-static {
+  cursor: default;
+}
+
+.leo-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.leo-row-av {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.leo-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.leo-row-name {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.leo-row-desc {
+  color: var(--l-text-2);
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+
+.leo-mono {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  font-family: var(--m-font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.leo-state {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--l-line) !important;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--l-text-2) !important;
+  overflow: hidden;
+}
+
+.leo-state.is-on {
+  border-color: transparent !important;
+  background: var(--l-accent-soft) !important;
+  color: var(--l-accent) !important;
+}
+
+.leo-kebab {
+  position: relative;
+  flex: none;
+}
+
+.leo-kebab-pop {
+  min-width: 200px;
+}
+
+.leo-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.leo-empty-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: #262626;
+  color: var(--l-text-2);
+  margin-bottom: 8px;
+}
+
+.leo-empty h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.leo-empty p {
+  margin: 0 0 10px;
+  color: var(--l-text-2);
+  max-width: 300px;
+}
+
+.leo-empty .leo-primary {
+  align-self: center;
+}
+
+/* ---------- drawer (PDF p2–3) ---------- */
+
+.leo-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.5);
+  cursor: default !important;
+}
+
+.leo-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 71;
+  width: min(100%, 420px);
+  background: #121212;
+  border-right: 1px solid var(--l-line-soft);
+  box-shadow: 30px 0 80px -30px rgba(0, 0, 0, 0.9);
+  touch-action: pan-y;
+}
+
+.leo-drawer-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.leo-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px 8px;
+  font-size: 19px !important;
+}
+
+.leo-org {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 14px 20px 18px;
+  border-bottom: 1px solid var(--l-line-soft) !important;
+  text-align: left;
+}
+
+.leo-org-logo {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 18px;
+  border: 1px solid var(--l-line) !important;
+  color: var(--l-text);
+}
+
+.leo-org-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.leo-org-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.leo-org-sub {
+  color: var(--l-text-2);
+  font-size: 16px;
+}
+
+.leo-drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 16px 24px;
+  scrollbar-width: none;
+}
+
+.leo-brand {
+  padding: 0 14px 18px;
+}
+
+.leo-brand h2 {
+  margin: 0;
+  font-family: var(--m-font-display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.leo-brand p {
+  margin: 4px 0 0;
+  color: var(--l-text-2);
+  font-size: 16px;
+}
+
+.leo-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leo-nav-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  font-size: 18px;
+  text-align: left;
+}
+
+.leo-nav-item > span:not(.leo-nav-pill),
+.leo-nav-item > svg {
+  position: relative;
+}
+
+.leo-nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.leo-nav-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.leo-recent {
+  margin-top: 24px;
+}
+
+.leo-recent h3 {
+  margin: 0;
+  padding: 0 14px 8px;
+  color: var(--l-text-2);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.leo-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 6px;
+}
+
+.leo-recent-head h3 {
+  padding-bottom: 0;
+}
+
+.leo-mini-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--l-text-2) !important;
+}
+
+.leo-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.leo-recent ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.leo-recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 17px;
+}
+
+.leo-recent-item:hover,
+.leo-recent-item.is-active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.leo-recent-av {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b0b0b;
+  overflow: hidden;
+  flex: none;
+}
+
+.leo-recent-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leo-recent-pin {
+  color: var(--l-text-3);
+  flex: none;
+}
+
+.leo-recent-empty {
+  margin: 8px 14px 0;
+  color: var(--l-text-3);
+  font-size: 15px;
+}
+
+.leo-recent-search-wrap {
+  overflow: hidden;
+}
+
+.leo-recent-search {
+  width: calc(100% - 8px);
+  margin: 8px 4px 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--l-line);
+  background: #1a1a1a;
+  color: var(--l-text);
+  font: inherit;
+  font-size: 15px;
+  outline: 0;
+}
+
+.leo-apps {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--l-line-soft);
+}
+
+.leo-app {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #8a8a8a !important;
+  transition: background 140ms, color 140ms;
+}
+
+.leo-app:hover {
+  color: var(--l-text) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.leo-app.is-active {
+  color: var(--l-accent) !important;
+  background: var(--l-accent-soft) !important;
+}
+
+.leo-sidebar .leo-org {
+  margin-top: 10px;
+}
+
+/* ---------- desktop ---------- */
+
+.leo.is-wide .leo-top {
+  padding-left: 24px;
+  padding-right: 20px;
+}
+
+.leo.is-wide .leo-sheet {
+  left: 50%;
+  right: auto;
+  width: 560px;
+  margin-left: -280px;
+  bottom: 24px;
+  border-radius: 32px;
+}
+
+@media (max-width: 380px) {
+  .leo-messages {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .leo-q-option {
+    font-size: 17px;
+    padding: 16px 18px;
+  }
+  .leo-pop-item {
+    font-size: 17px;
+  }
+}
+
+/* Reduced motion: keep fades, drop sweeps and loops. */
+[data-reduce-motion="true"] .leo .leo-shimmer.is-on,
+[data-reduce-motion="true"] .leo .leo-home-halo,
+[data-reduce-motion="true"] .leo .leo-caret,
+[data-reduce-motion="true"] .leo .leo-md > * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leo .leo-shimmer.is-on,
+  .leo .leo-home-halo,
+  .leo .leo-caret,
+  .leo .leo-md > * {
+    animation: none;
+  }
+}

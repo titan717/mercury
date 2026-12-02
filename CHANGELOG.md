@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Added
+- **leo AI (`/leo`)**: new dark leo screen built from `new_ai-screen-source-of-truth.pdf`. Home with an animated rosette, composer with plus menu, voice waveform and send/stop morph; threads with dot loader, shimmer step labels, question sheet (paged, numbered, own answer, Skip/Submit), answered card, collapsible step timeline and streamed answer; chat menu (pin, rename, share as PDF, files, copy ID, delete); Agents list and agent chats; drawer/sidebar with Connectors, Skills, Scheduled tasks, Knowledge base and Custom APIs. "Ask leo" on the Mercury home opens it. Uses a local scripted runner for now.
 - **Add friends screen (`/friends/add`)**: search friends by name and anyone by @username, "Add by username" shortcut, a People card with Add buttons, and the friends list with a live count badge and a "No friends match" empty state. Backed by new `GET/POST/DELETE /v1/friends` endpoints in the mock API (demo db bumped to v3) and a `useFriends` store. Reachable from Profile → "Add friends".
 
 ### Polish (P9)

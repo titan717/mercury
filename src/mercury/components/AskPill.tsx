@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { AI_NAME } from "../mockData";
 import { ease, spring, useMotionOK } from "../../lib/motion";
 import { Pressable } from "./Pressable";
 
 export function AskPill({ hidden }: { hidden: boolean }) {
   const motionOK = useMotionOK();
+  const navigate = useNavigate();
 
   return (
     <motion.div
@@ -21,6 +23,7 @@ export function AskPill({ hidden }: { hidden: boolean }) {
         pressScale={0.96}
         transition={spring.soft}
         hapticFeedback={false}
+        onClick={() => navigate("/leo")}
       >
         Ask {AI_NAME}
       </Pressable>
