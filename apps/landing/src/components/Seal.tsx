@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion, sealText } from "../lib/hooks";
 import { hasCrypto, sealReal } from "../lib/seal";
 import { ScrollTrigger } from "../lib/scroll";
-import { Cur } from "./Chrome";
+import { Cur, Prompt } from "./Chrome";
 
 const MSG = "Ship the beta tonight?";
 
 const CHAPTERS = [
-  { k: "01", t: "Type it.", d: "Write like you talk. Replies, reactions and read receipts work the way you expect." },
-  { k: "02", t: "Seal it.", d: "Every message passes through one sealing envelope, the only code in the app that touches your words." },
-  { k: "03", t: "Only they open it.", d: "With end-to-end encryption, the relay carries noise and only the other device can open it." },
+  { t: "Type it.", d: "Write like you talk. Replies, reactions and read receipts work the way you expect." },
+  { t: "Seal it.", d: "Every message passes through one sealing envelope, the only code in the app that touches your words." },
+  { t: "Only they open it.", d: "With end-to-end encryption, the relay carries noise and only the other device can open it." },
 ];
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -87,12 +87,7 @@ export function Seal() {
         <div className="seal-stick">
           <div className="seal-grid">
             <div className="seal-copy">
-              <div className="eyebrow mono">
-                <b>01</b>
-                <span>/ SEAL</span>
-                <span className="leader" />
-                <span>ENVELOPE PER MESSAGE</span>
-              </div>
+              <Prompt cmd={`seal "ship the beta tonight?"`} />
               <h2 id="seal-title" className="h2">
                 Words in.
                 <br />
@@ -100,8 +95,8 @@ export function Seal() {
               </h2>
               <ol className="chapters">
                 {CHAPTERS.map((c, i) => (
-                  <li key={c.k} className={`chapter ${i === chapter ? "is-on" : ""} ${i < chapter ? "is-past" : ""}`}>
-                    <span className="mono chapter-k">{c.k}</span>
+                  <li key={c.t} className={`chapter ${i === chapter ? "is-on" : ""} ${i < chapter ? "is-past" : ""}`}>
+                    <span className="chapter-k" aria-hidden="true" />
                     <div>
                       <h3>{c.t}</h3>
                       <p>{c.d}</p>

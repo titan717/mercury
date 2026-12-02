@@ -1,16 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { hhmmss, useClock, useKey } from "../lib/hooks";
+import { hhmmss, prefersReducedMotion, useClock, useInView, useKey } from "../lib/hooks";
 import { sound } from "../lib/sound";
 
 export const APP_URL = "https://github.com/titan717/mercury";
 
+/** True when the app serves this page at /welcome/ to first-time visitors. */
+export const IN_APP = typeof location !== "undefined" && /\/welcome\/?/.test(location.pathname);
+
+/** Leave the welcome page for the app and never show it again on this device. */
+export function enterApp() {
+  try {
+    localStorage.setItem("mercury.welcomed", "1");
+  } catch {
+    /* storage blocked: the app gate fails open anyway */
+  }
+  location.href = location.pathname.replace(/welcome\/?.*$/, "");
+}
+
 export const SECTIONS = [
-  { id: "seal", n: "01", label: "Seal" },
-  { id: "index", n: "02", label: "Index" },
-  { id: "agents", n: "03", label: "Agents" },
-  { id: "plug", n: "04", label: "Plug in" },
-  { id: "spec", n: "05", label: "Spec" },
-  { id: "faq", n: "06", label: "FAQ" },
+  { id: "seal", label: "Seal" },
+  { id: "index", label: "Index" },
+  { id: "agents", label: "Agents" },
+  { id: "plug", label: "Plug in" },
+  { id: "spec", label: "Spec" },
+  { id: "faq", label: "FAQ" },
 ];
 
 export function scrollToId(id: string) {
@@ -122,7 +135,6 @@ export function Nav() {
               scrollToId(s.id);
             }}
           >
-            <span className="nav-n">{s.n}</span>
             {s.label}
           </a>
         ))}
@@ -132,7 +144,7 @@ export function Nav() {
           <span className={`led ${snd ? "is-on" : ""}`} />
           SOUND {snd ? "ON" : "OFF"} <kbd>M</kbd>
         </button>
-        <Btn href="#open" onClick={() => scrollToId("open")} kbd="↵">
+        <Btn href="#open" onClick={() => (IN_APP ? enterApp() : scrollToId("open"))} kbd="↵">
           Open Mercury
         </Btn>
         <button type="button" className="nav-menu mono" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu((v) => !v)}>
@@ -141,11 +153,6 @@ export function Nav() {
       </div>
       {menu && (
         <nav id="menu" className="menu" aria-label="Sections">
-          <div className="menu-top mono">
-            <span>~/MERCURY</span>
-            <span className="leader" />
-            <span>{SECTIONS.length} ENTRIES</span>
-          </div>
           <ul>
             {SECTIONS.map((x, i) => (
               <li key={x.id} style={{ ["--i" as string]: i }}>
@@ -157,7 +164,6 @@ export function Nav() {
                     setTimeout(() => scrollToId(x.id), 60);
                   }}
                 >
-                  <span className="mono">{x.n}</span>
                   <span className="menu-l">{x.label}</span>
                   <span className="leader" />
                   <span className="mono">→</span>
@@ -169,6 +175,7 @@ export function Nav() {
             <Btn
               onClick={() => {
                 setMenu(false);
+                if (IN_APP) return enterApp();
                 setTimeout(() => scrollToId("open"), 60);
               }}
               kbd="↵"
@@ -188,7 +195,6 @@ export function Nav() {
 /** Fixed side rail: section tape + scroll odometer. Desktop only. */
 export function Rail() {
   const bar = useRef<HTMLSpanElement>(null);
-  const num = useRef<HTMLSpanElement>(null);
   const now = useClock();
   useEffect(() => {
     let raf = 0;
@@ -198,7 +204,6 @@ export function Rail() {
         const max = document.documentElement.scrollHeight - innerHeight;
         const p = max > 0 ? scrollY / max : 0;
         if (bar.current) bar.current.style.transform = `scaleY(${p})`;
-        if (num.current) num.current.textContent = String(Math.round(p * 100)).padStart(3, "0");
       });
     };
     on();
@@ -210,9 +215,6 @@ export function Rail() {
       <span className="rail-clock">{hhmmss(now)}</span>
       <span className="rail-track">
         <span ref={bar} className="rail-fill" />
-      </span>
-      <span className="rail-pct">
-        <span ref={num}>000</span>%
       </span>
     </aside>
   );
@@ -374,5 +376,35 @@ export function Keys() {
         </div>
       )}
     </>
+  );
+}
+
+/** Section label as a shell command that types itself once it scrolls into view. */
+export function Prompt({ cmd, className = "" }: { cmd: string; className?: string }) {
+  const [ref, inView] = useInView<HTMLDivElement>({ margin: "0px 0px -18% 0px" });
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    if (prefersReducedMotion()) return setN(cmd.length);
+    let i = 0;
+    let t = 0;
+    const step = () => {
+      i += 1;
+      setN(i);
+      if (i < cmd.length) t = window.setTimeout(step, 28 + Math.random() * 46);
+    };
+    t = window.setTimeout(step, 180);
+    return () => clearTimeout(t);
+  }, [inView, cmd]);
+  const done = n >= cmd.length;
+  return (
+    <div ref={ref} className={`eyebrow prompt ${done ? "is-done" : ""} ${className}`}>
+      <span className="pr-sign" aria-hidden="true">$</span>
+      <span className="sr-only">{cmd}</span>
+      <span className="pr-cmd" aria-hidden="true">
+        {cmd.slice(0, n)}
+        <span className="pr-caret" />
+      </span>
+    </div>
   );
 }

@@ -788,3 +788,26 @@ kbd {
   width: 100%;
   justify-content: space-between;
 }
+
+/* Section prompts */
+.prompt {
+  font-family: var(--f-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  gap: 10px;
+  min-height: 1.5em;
+}
+.pr-sign { color: var(--ember); }
+.pr-cmd { display: inline-flex; align-items: center; white-space: pre; }
+.pr-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--ember);
+  animation: pr-blink 1s steps(1) infinite;
+}
+.prompt:not(.is-done) .pr-caret { animation: none; }
+@keyframes pr-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pr-caret { animation: none; } }

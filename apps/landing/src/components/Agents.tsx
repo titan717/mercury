@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView, useKey } from "../lib/hooks";
 import { sound } from "../lib/sound";
-import { Cur } from "./Chrome";
+import { Cur, Prompt } from "./Chrome";
 
 const AGENTS = [
   { id: "opencode", label: "OpenCode", model: "opencode · your provider" },
@@ -99,12 +99,7 @@ export function Agents() {
   return (
     <section id="agents" className="sec agents" aria-labelledby="agents-title">
       <div className="sec-head">
-        <div className="eyebrow mono rv">
-          <b>03</b>
-          <span>/ AGENTS</span>
-          <span className="leader" />
-          <span>GO BRIDGE · STREAMING</span>
-        </div>
+        <Prompt cmd={`agents --watch`} />
         <h2 id="agents-title" className="h2 split">
           <span className="ln"><span>Coding agents,</span></span>
           <span className="ln" style={{ ["--i" as string]: 1 }}><span>right in <span className="em">the chat.<Cur /></span></span></span>
@@ -178,7 +173,6 @@ export function Agents() {
             ["Your workspace", "Each person gets their own space, keys and history."],
           ].map(([t, d], i) => (
             <li key={t} className="ag-item rv" style={{ ["--i" as string]: i }}>
-              <span className="mono ag-n">{String(i + 1).padStart(2, "0")}</span>
               <div>
                 <h3>{t}</h3>
                 <p>{d}</p>

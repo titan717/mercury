@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Secrets \u2014 Your world. Your people. Your space. A private messaging and community app.",
+  "description": "Secrets — Your world. Your people. Your space. A private messaging and community app.",
   "packageManager": "pnpm@12.22.0",
   "engines": {
     "node": ">=20"
@@ -12,6 +12,8 @@
     "dev": "vite",
     "dev:real": "VITE_USE_MOCKS=false vite",
     "build": "tsc --noEmit && vite build",
+    "build:landing": "npm --prefix apps/landing ci && npm --prefix apps/landing run build",
+    "build:site": "pnpm build:landing && pnpm build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",

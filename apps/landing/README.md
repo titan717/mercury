@@ -53,3 +53,15 @@ If WebAssembly can't load, `src/lib/engine.ts` falls back to a TypeScript copy o
 | `?` | Show every shortcut |
 
 Motion respects `prefers-reduced-motion`.
+
+## First-visit welcome
+
+The app serves this page at `/welcome/`. `pnpm build:site` builds it and copies it into
+`dist/welcome`; `scripts/welcome.ts` then adds a tiny gate to the app's `index.html`:
+
+- the first visit to `/` on a device goes to `/welcome/` once
+- returning visitors (a `mercury.welcomed` or `secrets.*` key in localStorage), deep links,
+  `/?app` and automated browsers go straight to the app
+- "Open Mercury" on the welcome page enters the app
+
+A plain `pnpm build` without `apps/landing/dist` builds the app with no gate.

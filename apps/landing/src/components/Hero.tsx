@@ -3,8 +3,9 @@ import { PHOSPHORS } from "../lib/crt";
 import { prefersReducedMotion, useKey } from "../lib/hooks";
 import { gsap } from "../lib/scroll";
 import { sound } from "../lib/sound";
-import { Btn, Cur, scrollToId } from "./Chrome";
+import { Btn, Cur, IN_APP, enterApp, scrollToId } from "./Chrome";
 import { Crt, type CrtHandle } from "./Crt";
+import { REPO, ago, useCommits, useNow } from "../lib/repo";
 
 export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPhosphor(id: string): void; ready: boolean }) {
   const crt = useRef<CrtHandle>(null);
@@ -40,11 +41,7 @@ export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPh
 
   return (
     <section id="top" className={`hero ${ready ? "is-ready" : ""}`} aria-labelledby="hero-title">
-      <div className="hero-meta mono">
-        <span>[ MERCURY / 0.2 ]</span>
-        <span className="leader" aria-hidden="true" />
-        <span>MESSAGES · DOCKS · AGENTS</span>
-      </div>
+      <RepoLine />
 
       <div className="hero-grid">
         <div className="hero-copy">
@@ -57,26 +54,21 @@ export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPh
             Mercury puts encrypted messages, team Docks and AI coding agents in one quiet app. Bring your own model. Keep your own keys.
           </p>
           <div className="hero-ctas">
-            <Btn onClick={() => scrollToId("open")} kbd="↵">
+            <Btn onClick={() => (IN_APP ? enterApp() : scrollToId("open"))} kbd="↵">
               Open Mercury
             </Btn>
             <Btn variant="line" onClick={() => scrollToId("seal")} kbd="↓">
               See how it seals
             </Btn>
           </div>
-          <ul className="hero-checks mono" aria-label="Highlights">
-            <li>Built for end-to-end encryption</li>
-            <li>OpenCode, Claude Code, Codex</li>
-            <li>Your keys, any provider</li>
-          </ul>
         </div>
 
         <div ref={stage} className="hero-stage">
           <div className="monitor">
             <div className="monitor-top mono" aria-hidden="true">
-              <span>ORBIT-1</span>
+              <span>knot.wasm</span>
               <span className="leader" />
-              <span>CH 01</span>
+              <span>drag to turn</span>
             </div>
             <Crt
               ref={crt}
@@ -123,8 +115,32 @@ export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPh
       <div className="hero-base mono" aria-hidden="true">
         <span>SCROLL</span>
         <span className="scroll-tick" />
-        <span>01 / 07</span>
       </div>
     </section>
+  );
+}
+
+/** The line above the headline: the real latest commit on main, so the page shows the project moving. */
+function RepoLine() {
+  const { commits, status } = useCommits();
+  const now = useNow();
+  const c = commits[0];
+  return (
+    <a className={`hero-meta mono is-${status}`} href={`https://github.com/${REPO}/commits/main`} target="_blank" rel="noreferrer">
+      <span className="hm-led" aria-hidden="true" />
+      <span>{REPO}</span>
+      <span className="leader" aria-hidden="true" />
+      {c ? (
+        <span className="hm-commit">
+          <span className="hm-sha">{c.sha}</span>
+          <span className="hm-msg">{c.msg}</span>
+          <span className="hm-ago">{ago(c.at, now)}</span>
+        </span>
+      ) : (
+        <span className="hm-commit">
+          <span className="hm-msg">{status === "loading" ? "reading main…" : "open source on GitHub"}</span>
+        </span>
+      )}
+    </a>
   );
 }

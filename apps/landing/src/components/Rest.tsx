@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "../lib/hooks";
 import { sound } from "../lib/sound";
 import { gsap, ScrollTrigger } from "../lib/scroll";
-import { APP_URL, Btn, Cur, Mark, scrollToId } from "./Chrome";
+import { APP_URL, Btn, Cur, IN_APP, Mark, Prompt, enterApp, scrollToId } from "./Chrome";
+import { ago, useCommits, useNow } from "../lib/repo";
 
 /* ---------------- Ticker ---------------- */
 const TICK = ["END-TO-END BY DESIGN", "DOCKS FOR YOUR PEOPLE", "AGENTS ON CALL", "ANY MODEL, YOUR KEY", "VOICE + VIDEO", "NOTES · TASKS · VAULT", "⌘K TO ANYWHERE"];
@@ -91,12 +92,7 @@ export function Plug() {
   return (
     <section id="plug" className="sec plug" aria-labelledby="plug-title">
       <div className="sec-head">
-        <div className="eyebrow mono rv">
-          <b>04</b>
-          <span>/ PLUG IN</span>
-          <span className="leader" />
-          <span>BRING YOUR OWN MODEL</span>
-        </div>
+        <Prompt cmd={`plug ollama`} />
         <h2 id="plug-title" className="h2 split">
           <span className="ln"><span>Any model.</span></span>
           <span className="ln" style={{ ["--i" as string]: 1 }}><span><span className="em">Your key.<Cur /></span></span></span>
@@ -110,7 +106,7 @@ export function Plug() {
         <div ref={bay} className="bay-inner">
           <div className="bay-jacks" role="radiogroup" aria-label="Model provider">
             <div className="mono bay-h">PROVIDERS</div>
-            {JACKS.map((x, i) => (
+            {JACKS.map((x) => (
               <button
                 key={x.id}
                 ref={(el) => (jackRefs.current[x.id] = el)}
@@ -127,7 +123,6 @@ export function Plug() {
                 }}
                 data-cursor="patch"
               >
-                <span className="mono jack-i">{String(i + 1).padStart(2, "0")}</span>
                 <span className="jack-n">{x.n}</span>
                 <span className={`led ${on === x.id ? "is-on" : ""}`} />
                 <span className="jack-hole" />
@@ -216,12 +211,7 @@ export function Spec() {
   return (
     <section id="spec" className="sec spec" aria-labelledby="spec-title">
       <div className="sec-head">
-        <div className="eyebrow mono rv">
-          <b>05</b>
-          <span>/ SPEC</span>
-          <span className="leader" />
-          <span>SHEET REV 0.2</span>
-        </div>
+        <Prompt cmd={`cat spec.txt`} />
         <h2 id="spec-title" className="h2 split">
           <span className="ln"><span>Made to fit</span></span>
           <span className="ln" style={{ ["--i" as string]: 1 }}><span><span className="em">your hand.<Cur /></span></span></span>
@@ -234,7 +224,7 @@ export function Spec() {
         {SPEC.map(([h, rows], gi) => (
           <div key={h} className="spec-col rv" style={{ ["--i" as string]: gi }}>
             <div className="spec-h mono">
-              <span className="em">[{String(gi + 1).padStart(2, "0")}]</span> {h}
+              {h}
             </div>
             <dl>
               {rows.map(([k, v]) => (
@@ -269,10 +259,7 @@ export function Faq() {
     <section id="faq" className="sec faq" aria-labelledby="faq-title">
       <div className="faq-grid">
         <div className="faq-head">
-          <div className="eyebrow mono rv">
-            <b>06</b>
-            <span>/ FAQ</span>
-          </div>
+          <Prompt cmd={`help`} />
           <h2 id="faq-title" className="h2 split">
             <span className="ln"><span>Fair</span></span>
             <span className="ln" style={{ ["--i" as string]: 1 }}><span><span className="em">questions.<Cur /></span></span></span>
@@ -283,7 +270,6 @@ export function Faq() {
             <div key={q} className={`qa rv ${open === i ? "is-open" : ""}`} style={{ ["--i" as string]: i }}>
               <h3>
                 <button type="button" aria-expanded={open === i} aria-controls={`qa-${i}`} id={`qq-${i}`} onClick={() => { setOpen(open === i ? -1 : i); sound.blip(open === i ? 600 : 900, 0.02); }}>
-                  <span className="mono qa-n">{String(i + 1).padStart(2, "0")}</span>
                   <span className="qa-q">{q}</span>
                   <span className="qa-pm mono" aria-hidden="true">{open === i ? "[−]" : "[+]"}</span>
                 </button>
@@ -349,15 +335,17 @@ export function Open() {
     setTimeout(() => setCopied(false), 1600);
   };
 
+  const { commits } = useCommits();
+  const now = useNow();
   return (
     <section id="open" className="open" aria-labelledby="open-title">
       <div ref={screen} className="open-screen">
         <div className="open-scan" aria-hidden="true" />
         <div ref={ref} className="open-inner">
           <div className="open-top mono">
-            <span>[ CH 02 · OPEN ]</span>
+            <span>git log main</span>
             <span className="leader" />
-            <span>SIGNAL OK</span>
+            <span>{commits[0] ? `updated ${ago(commits[0].at, now)}` : "titan717/mercury"}</span>
           </div>
           <h2 id="open-title" className="open-title">
             Pull up
@@ -379,7 +367,6 @@ export function Open() {
 
           <dl className="open-read mono" aria-label="Project facts">
             {[
-              ["REPO", "titan717/mercury"],
               ["APP", "React 18 · Vite · PWA"],
               ["AGENTS", "Go bridge"],
               ["DEMO LOGIN", "ava / secrets123"],
@@ -393,10 +380,30 @@ export function Open() {
             ))}
           </dl>
 
+          {commits.length > 0 && (
+            <ol className="open-log mono" aria-label="Latest commits on main">
+              {commits.slice(0, 3).map((c) => (
+                <li key={c.sha}>
+                  <a href={`${APP_URL}/commit/${c.sha}`} target="_blank" rel="noreferrer">
+                    <span className="ol-sha">{c.sha}</span>
+                    <span className="ol-msg">{c.msg}</span>
+                    <span className="ol-ago">{ago(c.at, now)}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+
           <div className="open-ctas">
-            <Btn href={APP_URL} kbd="↗">
-              Get Mercury
-            </Btn>
+            {IN_APP ? (
+              <Btn onClick={enterApp} kbd="↵">
+                Open Mercury
+              </Btn>
+            ) : (
+              <Btn href={APP_URL} kbd="↗">
+                Get Mercury
+              </Btn>
+            )}
             <Btn variant="line" href={`${APP_URL}#readme`} kbd="?">
               Read the docs
             </Btn>

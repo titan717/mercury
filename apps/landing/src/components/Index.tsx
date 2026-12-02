@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useKey } from "../lib/hooks";
 import { sound } from "../lib/sound";
-import { Cur } from "./Chrome";
+import { Cur, Prompt } from "./Chrome";
 
 type Row = { id: string; key: string; name: string; size: string; title: string; d: string; tags: string[] };
 
@@ -286,12 +286,7 @@ export function Index() {
   return (
     <section id="index" className="sec idx" aria-labelledby="index-title">
       <div className="sec-head">
-        <div className="eyebrow mono rv">
-          <b>02</b>
-          <span>/ INDEX</span>
-          <span className="leader" />
-          <span>~/MERCURY</span>
-        </div>
+        <Prompt cmd={`cd ~/mercury`} />
         <h2 id="index-title" className="h2 split">
           <span className="ln"><span>One app.</span></span>
           <span className="ln" style={{ ["--i" as string]: 1 }}><span>Everything <span className="em">in reach.<Cur /></span></span></span>
