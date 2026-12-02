@@ -561,13 +561,13 @@ func debugHubPort(argv []string) string {
 	return ""
 }
 
-// debugIsBridge: an AntiGem bridge (this app's, an older one, or the VS Code extension's).
+// debugIsBridge: an Mercury bridge (this app's, an older one, or the VS Code extension's).
 func debugIsBridge(p debugProc) bool {
 	if len(p.argv) == 0 {
 		return false
 	}
 	first := filepath.Base(p.argv[0])
-	return strings.HasPrefix(first, "agy_ide_bridge") || strings.HasPrefix(first, "antigem-bridge") || strings.Contains(first, "gemini-server")
+	return strings.HasPrefix(first, "agy_ide_bridge") || strings.HasPrefix(first, "mercury-bridge") || strings.Contains(first, "gemini-server")
 }
 
 func debugOtherBridges(procs []debugProc, mask func(string) string) []map[string]interface{} {
@@ -847,7 +847,7 @@ func debugNetCheck(t debugNetTarget) map[string]interface{} {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	req, _ := http.NewRequest(http.MethodHead, t.URL, nil)
-	req.Header.Set("User-Agent", "AntiGem-Troubleshoot")
+	req.Header.Set("User-Agent", "Mercury-Troubleshoot")
 	t1 := time.Now()
 	resp, err := client.Do(req)
 	res["http_ms"] = time.Since(t1).Milliseconds()

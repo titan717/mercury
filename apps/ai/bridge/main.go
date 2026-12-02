@@ -38,7 +38,7 @@ import (
 )
 
 func printUsage() {
-	fmt.Println(`antiGem Go IDE Server & AGY Hub Supervisor
+	fmt.Println(`Mercury Go IDE Server & AGY Hub Supervisor
 
 Usage:
   go run main.go [flags]
@@ -50,7 +50,7 @@ Flags:
   --opencode-bin <path>     Custom path to the OpenCode CLI (default: opencode on PATH or ~/.opencode/bin)
   --codex-bin <path>        Custom path to the Codex CLI (default: codex on PATH or ~/.local/bin)
   -t, --token <token>       12-character security token for API & AGY CSRF obfuscation
-                            (without it: the one saved in ~/.antigem_bridge/csrf_token.txt, or a new one)
+                            (without it: the one saved in ~/.mercury_bridge/csrf_token.txt, or a new one)
   --show-token              Print the full token in the banner even when the output is not a terminal
   --no-proxy-headers        Never take the client address from X-Forwarded-For (for the phone: no reverse proxy there)
   -f, --force, --f          Force start AGY Hub automatically without prompting
@@ -145,7 +145,7 @@ func stdoutIsTerminal() bool {
 }
 
 func main() {
-	// `agy_ide_bridge relocate-debs …`: AntiGem's apt hook and dpkg wrapper rewrite Termux .debs with it (see
+	// `agy_ide_bridge relocate-debs …`: Mercury's apt hook and dpkg wrapper rewrite Termux .debs with it (see
 	// pkg/relocate); nothing of the bridge itself starts
 	if len(os.Args) > 1 && os.Args[1] == "relocate-debs" {
 		os.Exit(relocate.Main(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
@@ -284,7 +284,7 @@ func main() {
 		}
 		patchTarget := hub.ResolvePatchTarget(resolvedBin)
 		fmt.Println("\033[1;36m============================================================\033[0m")
-		fmt.Println("\033[1;33m  ⚡ antiGem AGY Binary Header Unpatcher\033[0m")
+		fmt.Println("\033[1;33m  ⚡ Mercury AGY Binary Header Unpatcher\033[0m")
 		fmt.Println("\033[1;36m============================================================\033[0m")
 		fmt.Printf("  \033[1m• Target Binary:\033[0m  %s\n", patchTarget)
 
@@ -300,9 +300,16 @@ func main() {
 
 	// Configure local timezone if offset or name is specified (or in environment)
 	if tzOffsetSec == 0 {
-		if envOff := os.Getenv("TZ_OFFSET"); envOff != "" {
+		if envOff := os.Getenv("MERCURY_TZ_OFFSET"); envOff != "" {
 			if val, err := strconv.Atoi(envOff); err == nil {
 				tzOffsetSec = val
+			}
+		}
+		if tzOffsetSec == 0 {
+			if envOff := os.Getenv("TZ_OFFSET"); envOff != "" {
+				if val, err := strconv.Atoi(envOff); err == nil {
+					tzOffsetSec = val
+				}
 			}
 		}
 	}
@@ -341,7 +348,7 @@ func main() {
 
 	// Stylized Banner
 	fmt.Println("\033[1;36m============================================================\033[0m")
-	fmt.Println("\033[1;32m  ⚡ antiGem Go IDE Server & AGY Hub Supervisor\033[0m")
+	fmt.Println("\033[1;32m  ⚡ Mercury Go IDE Server & AGY Hub Supervisor\033[0m")
 	fmt.Println("\033[1;36m============================================================\033[0m")
 	fmt.Printf("  \033[1m• IDE Server Port:\033[0m  http://%s:%s\n", cfg.Bind, cfg.Port)
 	fmt.Printf("  \033[1m• Projects Dir:\033[0m     %s\n", cfg.ProjectsBaseDir)
@@ -417,10 +424,10 @@ func main() {
 	// Project checkpoints: a hidden copy of the project before each chat message (any agent), restore with preview
 	mux.Handle("/api/checkpoints/", checkpoint.NewManager(cfg.HomeDir))
 
-	// Agent memory: memory files and chat history the agents read (~/.antigem/memory), shared by every agent
+	// Agent memory: memory files and chat history the agents read (~/.mercury/memory), shared by every agent
 	mux.Handle("/api/memory/", memory.NewManager(cfg.HomeDir))
 
-	// Custom AntiGem plugins on disk: list, install (ZIP or GitHub repository), update, remove, export
+	// Custom Mercury plugins on disk: list, install (ZIP or GitHub repository), update, remove, export
 	pluginMgr := plugins.NewManager(cfg.HomeDir)
 	mux.Handle("/api/custom-plugins/", pluginMgr)
 
@@ -579,7 +586,7 @@ func main() {
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
 			w.Header().Set("Content-Type", "text/plain")
-			_, _ = w.Write([]byte(fmt.Sprintf("antiGem IDE Server running on :%s\n", cfg.Port)))
+			_, _ = w.Write([]byte(fmt.Sprintf("Mercury IDE Server running on :%s\n", cfg.Port)))
 			return
 		}
 		http.NotFound(w, r)
@@ -722,7 +729,7 @@ func main() {
 		}
 	}()
 
-	fmt.Printf(" \033[32m🚀 antiGem IDE Server running at http://%s:%s\033[0m\n\n", cfg.Bind, cfg.Port)
+	fmt.Printf(" \033[32m🚀 Mercury IDE Server running at http://%s:%s\033[0m\n\n", cfg.Bind, cfg.Port)
 
 	// Determine if AGY Hub should be started
 	shouldStartHub := false
@@ -777,7 +784,7 @@ func main() {
 	}
 
 	<-stopChan
-	fmt.Println("\n🛑 Shutting down antiGem server gracefully...")
+	fmt.Println("\n🛑 Shutting down Mercury server gracefully...")
 
 	// 1. Close all active WebSocket client connections immediately
 	h.StopAgyAccountWatcher()
@@ -803,7 +810,7 @@ func main() {
 	_ = server.Shutdown(ctx)
 	_ = server.Close()
 
-	fmt.Println("✅ antiGem Go server stopped.")
+	fmt.Println("✅ Mercury Go server stopped.")
 	runLogFile.Close()
 	os.Exit(0)
 }

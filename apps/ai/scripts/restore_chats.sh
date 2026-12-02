@@ -1,10 +1,10 @@
-#!/data/data/ai.antigem/files/usr/bin/bash
+#!/data/data/ai.mercury/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.antigem/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.antigem/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/ai.mercury/files/usr/bin/bash" ]; then
+        exec "/data/data/ai.mercury/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -38,7 +38,7 @@ if [ ${#POSITIONAL[@]} -ge 1 ]; then INPUT_ZIP="${POSITIONAL[0]}"; fi
 if [ ${#POSITIONAL[@]} -ge 2 ] && [ -z "$PASSWORD" ]; then PASSWORD="${POSITIONAL[1]}"; fi
 
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
-HOME_DIR="${HOME:-/data/data/ai.antigem/files/home}"
+HOME_DIR="${HOME:-/data/data/ai.mercury/files/home}"
 ALL_AGENTS="agy claude codex opencode"
 
 agent_label() {
@@ -54,9 +54,9 @@ agent_label() {
 agent_paths() {
     case "$1" in
         agy) echo ".gemini" ;;
-        claude) printf '%s\n' ".claude" ".claude.json" ".antigem/claude-rewinds" ".antigem/claude-attachments" ;;
+        claude) printf '%s\n' ".claude" ".claude.json" ".mercury/claude-rewinds" ".mercury/claude-attachments" ;;
         codex) echo ".codex" ;;
-        opencode) printf '%s\n' ".local/share/opencode" ".config/opencode" ".antigem_bridge/opencode" ;;
+        opencode) printf '%s\n' ".local/share/opencode" ".config/opencode" ".mercury_bridge/opencode" ;;
     esac
 }
 
@@ -105,7 +105,7 @@ echo "      ✅ Archive and password verified."
 
 # 2. Extract into a private staging folder in the home (same storage, so moving folders out is instant)
 echo "[2/5] Extracting archive..."
-STAGE_DIR="${HOME_DIR}/.antigem_restore_chats.$$"
+STAGE_DIR="${HOME_DIR}/.mercury_restore_chats.$$"
 rm -rf "$STAGE_DIR"
 mkdir -p "$STAGE_DIR"
 chmod 700 "$STAGE_DIR"
@@ -221,7 +221,7 @@ done
 
 # 5. Sign-ins and settings readable only by the app
 echo "[5/5] Securing file permissions..."
-for d in .gemini .claude .codex .local/share/opencode .config/opencode .antigem_bridge/opencode; do
+for d in .gemini .claude .codex .local/share/opencode .config/opencode .mercury_bridge/opencode; do
     [ -d "$HOME_DIR/$d" ] && chmod 700 "$HOME_DIR/$d" 2>/dev/null || true
 done
 chmod -R go-rwx "$HOME_DIR/.gemini/antigravity-cli" "$HOME_DIR/.gemini/antigravity" "$HOME_DIR/.gemini/config" 2>/dev/null || true

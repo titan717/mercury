@@ -24,7 +24,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 PIN="$ROOT/netcap/release.json"
 OUT="$HERE/out"
-REPO="${NETCAP_REPO:-Santoshkurmi/antigem}"
+REPO="${NETCAP_REPO:-Santoshkurmi/mercury}"
 ARCHES=(arm64 amd64)
 
 VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PIN")"
@@ -57,7 +57,7 @@ build_one() { # <arch> <output .xz>
   [[ "$arch" == "amd64" ]] && env=(GOOS=android GOARCH=amd64 CGO_ENABLED=1 CC="$(find_clang)")
   echo "building netcap $VERSION for android/$arch ($(go env GOVERSION))"
   (cd "$ROOT/netcap" && env "${env[@]}" go build -trimpath -buildvcs=false \
-    -ldflags="-s -w -X antigem/netcap/cli.Version=$VERSION" -o "$raw" ./cmd/netcap)
+    -ldflags="-s -w -X mercury/netcap/cli.Version=$VERSION" -o "$raw" ./cmd/netcap)
   xz -6 -T1 -c "$raw" > "$out"
   rm -f "$raw"
 }
@@ -113,7 +113,7 @@ case "${1:-}" in
       target=()
       [[ -n "${GITHUB_SHA:-}" ]] && target=(--target "$GITHUB_SHA")
       gh release create "$TAG" --repo "$REPO" "${target[@]}" --latest=false --title "Network Interceptor engine $VERSION" \
-        --notes "The AntiGem app downloads these files when the Network Interceptor is first used and checks their SHA-256. Not an app release." \
+        --notes "The Mercury app downloads these files when the Network Interceptor is first used and checks their SHA-256. Not an app release." \
         "$OUT/$(file_of arm64)" "$OUT/$(file_of amd64)"
     fi
     write_pin

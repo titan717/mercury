@@ -1,10 +1,10 @@
-#!/data/data/ai.antigem/files/usr/bin/bash
+#!/data/data/ai.mercury/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.antigem/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.antigem/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/ai.mercury/files/usr/bin/bash" ]; then
+        exec "/data/data/ai.mercury/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -16,7 +16,7 @@ fi
 # Usage: backup_chats [--agents agy,claude,codex,opencode] [--password PASS] [output.zip | output-folder]
 #   --agents    which agents (default: agy). An agent with nothing on this phone is skipped.
 #   --password  encrypt the zip with this password
-#   output      a .zip file, or a folder to save chats_backup_<time>.zip in (default: Download/Antigem/backups)
+#   output      a .zip file, or a folder to save chats_backup_<time>.zip in (default: Download/Mercury/backups)
 # The old form `backup_chats [output.zip] [password]` (AGY only) still works.
 #
 # Each agent's own folders in $HOME go in with their paths (restore_chats puts them back in the same place): chats,
@@ -26,8 +26,8 @@ fi
 # ==============================================================================
 set -euo pipefail
 
-HOME_DIR="${HOME:-/data/data/ai.antigem/files/home}"
-BACKUP_DIR="/sdcard/Download/Antigem/backups"
+HOME_DIR="${HOME:-/data/data/ai.mercury/files/home}"
+BACKUP_DIR="/sdcard/Download/Mercury/backups"
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
 
 AGENTS=""
@@ -70,9 +70,9 @@ agent_label() {
 agent_paths() {
     case "$1" in
         agy) echo ".gemini" ;;
-        claude) printf '%s\n' ".claude" ".claude.json" ".antigem/claude-rewinds" ".antigem/claude-attachments" ;;
+        claude) printf '%s\n' ".claude" ".claude.json" ".mercury/claude-rewinds" ".mercury/claude-attachments" ;;
         codex) echo ".codex" ;;
-        opencode) printf '%s\n' ".local/share/opencode" ".config/opencode" ".antigem_bridge/opencode" ;;
+        opencode) printf '%s\n' ".local/share/opencode" ".config/opencode" ".mercury_bridge/opencode" ;;
     esac
 }
 
@@ -166,7 +166,7 @@ TOTAL_FILES=$((TOTAL_FILES + 0))
 echo "      Total items to back up: $TOTAL_FILES"
 
 if ! mkdir -p "$(dirname "$OUTPUT_ZIP")" 2>/dev/null || [ ! -w "$(dirname "$OUTPUT_ZIP")" ]; then
-    echo "❌ Error: can't write to $(dirname "$OUTPUT_ZIP"). Allow AntiGem's storage access, or pick another folder."
+    echo "❌ Error: can't write to $(dirname "$OUTPUT_ZIP"). Allow Mercury's storage access, or pick another folder."
     exit 1
 fi
 rm -f "$PARTIAL_ZIP"

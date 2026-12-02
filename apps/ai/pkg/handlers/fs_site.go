@@ -30,9 +30,9 @@ var siteMime = map[string]string{
 // FsSiteHandler serves one file of a web page the chat shows (an html_app block that names an .html file on disk):
 // ?root= is the page's folder, ?path= the file inside it, relative ("" = index.html). Nothing outside the folder is
 // served: not through "..", not through a symlink that leads out, and no hidden files or folders (.env, .git).
-// Every answer carries X-Antigem-Site, so the app can tell "no such file" from a bridge without this route.
+// Every answer carries X-Mercury-Site, so the app can tell "no such file" from a bridge without this route.
 func (h *Handler) FsSiteHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("X-Antigem-Site", "1")
+	w.Header().Set("X-Mercury-Site", "1")
 	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		fsFail(w, http.StatusMethodNotAllowed, "use GET")

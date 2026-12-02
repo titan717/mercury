@@ -77,7 +77,7 @@ func NewManager(homeDir, workspaceDir, binPath string) *Manager {
 }
 
 // dataDir holds the bridge's OpenCode files (custom providers and the generated config).
-func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".antigem_bridge", "opencode") }
+func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".mercury_bridge", "opencode") }
 
 func (m *Manager) configPath() string { return filepath.Join(m.dataDir(), "opencode.json") }
 
@@ -162,7 +162,7 @@ func (m *Manager) command(ctx context.Context, bin string, args ...string) (*exe
 			loader = filepath.Join(lib, "ld-linux-x86-64.so.2")
 			// Android's x86_64 seccomp filter blocks syscalls glibc and Bun use there (access, mkdir, rename…): the
 			// app's shim rewrites them (scripts/x86_64-glibc in the app's repo). arm64 has no such syscalls.
-			shim = filepath.Join(lib, "libantigem_sigsys.so")
+			shim = filepath.Join(lib, "libmercury_sigsys.so")
 			if _, err := os.Stat(shim); err != nil {
 				return nil, fmt.Errorf("opencode needs the app's x86_64 glibc shim, which is missing (%s): reopen the app to restore it", shim)
 			}

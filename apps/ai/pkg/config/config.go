@@ -29,18 +29,28 @@ func LoadConfig() *Config {
 		}
 	}
 
-	port := os.Getenv("PORT")
+	// MERCURY_* env vars (generic fallbacks kept for the upstream bridge defaults)
+	port := os.Getenv("MERCURY_PORT")
+	if port == "" {
+		port = os.Getenv("PORT")
+	}
 	if port == "" {
 		port = "1234"
 	}
 
 	// loopback only unless asked otherwise: 0.0.0.0 would expose the bridge to every network the machine is on
-	bind := os.Getenv("BIND")
+	bind := os.Getenv("MERCURY_BIND")
+	if bind == "" {
+		bind = os.Getenv("BIND")
+	}
 	if bind == "" {
 		bind = "127.0.0.1"
 	}
 
-	workspace := os.Getenv("WORKSPACE_DIR")
+	workspace := os.Getenv("MERCURY_WORKSPACE_DIR")
+	if workspace == "" {
+		workspace = os.Getenv("WORKSPACE_DIR")
+	}
 	if workspace == "" {
 		candidates := []string{
 			filepath.Join(home, "extra"),
