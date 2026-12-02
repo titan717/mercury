@@ -13,14 +13,14 @@
 - [x] Commit and push progress
 
 ## Phase 1 - FULL PORT (everything, nothing stubbed)
-- [ ] Port Go bridge: WebSocket + gRPC hub, sessions and chats, NDJSON stream-json relay, file sync, PTY
-- [ ] Port proto_generator and scripts
-- [ ] Port termux-daemon pieces, adapted for Linux server
-- [ ] Port extensions: plugins, skills, mini apps, MCP servers
-- [ ] Port agent adapters behind one registry
-- [ ] Port all client protocol features
-- [ ] Get compiling and running
-- [ ] Go feature by feature, committing each
+- [x] Port Go bridge: WebSocket + gRPC hub, sessions and chats, NDJSON stream-json relay, file sync, PTY
+- [x] Port proto_generator and scripts
+- [x] Port termux-daemon pieces, adapted for Linux server
+- [x] Port extensions: plugins, skills, mini apps, MCP servers
+- [x] Port agent adapters behind one registry
+- [x] Port all client protocol features
+- [x] Get compiling and running
+- [x] Go feature by feature, committing each
 
 ## Phase 2 - CONTRACTS
 - [ ] Publish packages/contracts at semver v1.0:
@@ -60,14 +60,13 @@
 - [ ] Reconnections, backpressure, cancellation, process cleanup hardened
 
 ## Current Phase
-**Phase 1 - FULL PORT** - Porting all packages from antigem to Mercury
+**Phase 2 - CONTRACTS** - Publishing API contracts
 
 ## Blockers
 - None yet
 
 ## Next Steps
-1. Begin porting remaining packages (models, scanner, buildinfo, etc.)
-2. Complete Phase 1 - Full Port
-3. Begin Phase 2 - Contracts
-4. Begin Phase 3 - Mercury Integration
-5. Begin Phase 4 - Production
+1. Complete Phase 1 - Full Port ✅
+2. Begin Phase 2 - Contracts: publish protobuf, OpenAPI, AsyncAPI
+3. Begin Phase 3 - Mercury Integration: auth, user workspaces, encrypted keys
+4. Begin Phase 4 - Production: isolation, hardening, observability, cross-compile

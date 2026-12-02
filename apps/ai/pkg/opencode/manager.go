@@ -60,6 +60,9 @@ type Manager struct {
 
 	provMu sync.Mutex
 
+	// the models.dev catalog, for what custom endpoints' models can do (capabilities.go)
+	catalog catalogCache
+
 	jobMu sync.Mutex
 	job   *installJob
 }
@@ -145,7 +148,9 @@ func glibcInterp(bin string) bool {
 	return false
 }
 
-// command builds the exec.Cmd for bin.
+// command builds the exec.Cmd for bin. On Android (Termux) the official OpenCode build needs glibc, which Android
+// does not have: like the app's Claude Code launcher, it is started through the glibc loader the app bundles
+// ($PREFIX/glibc/lib), without termux-exec preloaded (a bionic library cannot load into a glibc process).
 func (m *Manager) command(ctx context.Context, bin string, args ...string) (*exec.Cmd, error) {
 	prefix := m.termuxPrefix()
 	var cmd *exec.Cmd
@@ -155,6 +160,8 @@ func (m *Manager) command(ctx context.Context, bin string, args ...string) (*exe
 		loader := filepath.Join(lib, "ld-linux-aarch64.so.1")
 		if runtime.GOARCH == "amd64" {
 			loader = filepath.Join(lib, "ld-linux-x86-64.so.2")
+			// Android's x86_64 seccomp filter blocks syscalls glibc and Bun use there (access, mkdir, rename…): the
+			// app's shim rewrites them (scripts/x86_64-glibc in the app's repo). arm64 has no such syscalls.
 			shim = filepath.Join(lib, "libantigem_sigsys.so")
 			if _, err := os.Stat(shim); err != nil {
 				return nil, fmt.Errorf("opencode needs the app's x86_64 glibc shim, which is missing (%s): reopen the app to restore it", shim)
@@ -456,6 +463,17 @@ func (m *Manager) Call(ctx context.Context, method, path string, body interface{
 }
 
 // ServeHTTP routes /api/opencode/.
+//
+//	GET  /api/opencode/status             installed? version, binary, server running, recent log lines
+//	POST /api/opencode/start              start the server (no-op when running)
+//	POST /api/opencode/restart            restart the server (reloads providers and config)
+//	GET|POST /api/opencode/custom-providers, PUT|DELETE /api/opencode/custom-providers/{id}
+//	POST /api/opencode/oauth-callback {"url"}    finishes a browser sign-in that came back to 127.0.0.1 (server mode)
+//	GET  /api/opencode/credentials       saved accounts per provider (active or not), without their secrets
+//	GET  /api/opencode/mcp; PUT|DELETE /api/opencode/mcp/{name}   MCP servers kept in the bridge's OpenCode config
+//	GET  /api/opencode/cli/job; POST /api/opencode/cli/{install|update}   install or update OpenCode (~/.opencode/bin)
+//	POST /api/opencode/custom-providers/fetch-models   {"kind","base_url","api_key"|"id"} → an endpoint's models and what each can do
+//	*    /api/opencode/x/{path}           relayed to OpenCode's /api/{path} (SSE included: /x/event)
 func (m *Manager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/api/opencode")
 	switch {
@@ -477,23 +495,17 @@ func (m *Manager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
 	case path == "/oauth-callback" && r.Method == http.MethodPost:
-		// handleOAuthCallback would go here
-		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
+		m.handleOAuthCallback(w, r)
 	case path == "/credentials" && r.Method == http.MethodGet:
-		// handleCredentials would go here
-		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "credentials": []interface{}{}})
+		m.handleCredentials(w, r)
 	case path == "/mcp" || strings.HasPrefix(path, "/mcp/"):
-		// handleMcp would go here
-		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
+		m.handleMcp(w, r, strings.Trim(strings.TrimPrefix(path, "/mcp"), "/"))
 	case path == "/cli/job" || strings.HasPrefix(path, "/cli/"):
-		// handleInstall would go here
-		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
+		m.handleInstall(w, r, strings.TrimPrefix(path, "/cli/"))
 	case path == "/custom-providers/fetch-models" && r.Method == http.MethodPost:
-		// handleFetchModels would go here
-		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "models": []interface{}{}})
+		m.handleFetchModels(w, r)
 	case path == "/custom-providers" || strings.HasPrefix(path, "/custom-providers/"):
-		// handleCustomProviders would go here
-		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "providers": []interface{}{}})
+		m.handleCustomProviders(w, r, strings.Trim(strings.TrimPrefix(path, "/custom-providers"), "/"))
 	default:
 		writeJSON(w, http.StatusNotFound, map[string]interface{}{"success": false, "error": "unknown opencode endpoint"})
 	}
@@ -514,6 +526,7 @@ func (m *Manager) handleStatus(w http.ResponseWriter, r *http.Request) {
 	m.mu.Lock()
 	running := m.runningLocked() && m.starting == nil
 	starting := m.starting != nil
+	// "opencode not found" from a start before it was installed is not true any more
 	if m.startErr != nil && !running && !errors.Is(m.startErr, errNotInstalled) {
 		resp["error"] = m.startErr.Error()
 	}
@@ -566,29 +579,4 @@ func writeJSON(w http.ResponseWriter, code int, v interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)
-}
-// installJob tracks an installation job.
-type installJob struct {
-	Status   string `json:"status"`
-	Progress int    `json:"progress"`
-	Message  string `json:"message"`
-}
-
-// writeConfig writes the OpenCode config file.
-func (m *Manager) writeConfig() error {
-	dir := m.dataDir()
-	_ = os.MkdirAll(dir, 0755)
-	configPath := m.configPath()
-	
-	// Generate basic OpenCode config
-	config := map[string]interface{}{
-		"schema": "https://opencode.ai/config.json",
-	}
-	
-	data, err := json.MarshalIndent(config, "", "  ")
-	if err != nil {
-		return err
-	}
-	
-	return os.WriteFile(configPath, data, 0644)
 }

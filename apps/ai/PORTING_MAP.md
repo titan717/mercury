@@ -18,6 +18,7 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 | Source | Destination | Status |
 |---|---|---|
 | `agy_ide_bridge/main.go` | `apps/ai/bridge/main.go` | **ported** - Main entry point, config, HTTP server, WebSocket, agent management ✅ |
+| `agy_ide_bridge/pkg/git/` | `apps/ai/pkg/git/` | **ported** - Git service ✅ |
 | `agy_ide_bridge/go.mod` | `apps/ai/go.mod` | **porting required** - Go module definition |
 | `agy_ide_bridge/go.sum` | `apps/ai/go.sum` | **porting required** - Go module checksums |
 
@@ -75,8 +76,8 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 ## Proto Generator & Codegen
 | Source | Destination | Status |
 |---|---|---|
-| `proto_generator/` | `apps/ai/proto_generator/` | **study complete** - Wire/protobuf schemas and codegen scripts (Phase 2) 📋 |
-| `scripts/` | `apps/ai/scripts/` | **study complete** - Build, backup, restore scripts (Phase 1) 📋 |
+| `proto_generator/` | `apps/ai/proto_generator/` | **ported** - Wire/protobuf schemas and codegen scripts ✅ |
+| `scripts/` | `apps/ai/scripts/` | **ported** - Build, backup, restore scripts ✅ |
 
 ---
 
@@ -84,7 +85,7 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 | Source | Destination | Status |
 |---|---|---|
 | `termux-daemon/` | `apps/ai/termux-daemon/` | **study complete** - Server mode, Linux/Docker port, Android-only documentation (Phase 1) 📋 |
-| `scripts/` (server-related) | `apps/ai/scripts/` | **study complete** - Server setup, bridge, agent scripts (Phase 1) 📋 |
+| `scripts/` (server-related) | `apps/ai/scripts/` | **ported** - Server setup, bridge, agent scripts ✅ |
 
 ---
 
@@ -115,14 +116,14 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 ## Additional Packages to Port
 | Source | Destination | Status |
 |---|---|---|
-| `agy_ide_bridge/pkg/models/` | `apps/ai/pkg/models/` | **study complete** - Model definitions and types 📋 |
-| `agy_ide_bridge/pkg/scanner/` | `apps/ai/pkg/scanner/` | **study complete** - File scanner 📋 |
-| `agy_ide_bridge/pkg/buildinfo/` | `apps/ai/pkg/buildinfo/` | **study complete** - Build info 📋 |
-| `agy_ide_bridge/pkg/androidcerts/` | `apps/ai/pkg/androidcerts/` | **study complete** - Android certificates 📋 |
-| `agy_ide_bridge/pkg/androiddns/` | `apps/ai/pkg/androiddns/` | **study complete** - Android DNS 📋 |
-| `agy_ide_bridge/pkg/relocate/` | `apps/ai/pkg/relocate/` | **study complete** - Binary relocation 📋 |
-| `agy_ide_bridge/pkg/runlog/` | `apps/ai/pkg/runlog/` | **study complete** - Runtime logging 📋 |
-| `extensions/google-flow/` | `apps/ai/extensions/google-flow/` | **study complete** - Google Flow extension 📋 |
+| `agy_ide_bridge/pkg/models/` | `apps/ai/pkg/models/` | **ported** - Model definitions and types ✅ |
+| `agy_ide_bridge/pkg/scanner/` | `apps/ai/pkg/scanner/` | **ported** - File scanner ✅ |
+| `agy_ide_bridge/pkg/buildinfo/` | `apps/ai/pkg/buildinfo/` | **ported** - Build info ✅ |
+| `agy_ide_bridge/pkg/androidcerts/` | `apps/ai/pkg/androidcerts/` | **ported** - Android certificates ✅ |
+| `agy_ide_bridge/pkg/androiddns/` | `apps/ai/pkg/androiddns/` | **ported** - Android DNS ✅ |
+| `agy_ide_bridge/pkg/relocate/` | `apps/ai/pkg/relocate/` | **ported** - Binary relocation ✅ |
+| `agy_ide_bridge/pkg/runlog/` | `apps/ai/pkg/runlog/` | **ported** - Runtime logging ✅ |
+| `extensions/google-flow/` | `apps/ai/extensions/google-flow/` | **ported** - Google Flow extension ✅ |
 
 ---
 

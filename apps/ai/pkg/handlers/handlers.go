@@ -7,11 +7,13 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"mercury.ai/bridge/pkg/buildinfo"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -47,6 +49,8 @@ type Handler struct {
 	Hub        Broadcaster
 	OnShutdown func()
 
+	// for GET /api/debug/report (the app's Troubleshoot page): the security token (only to mask it and to test the hub
+	// with the app's header, never sent back), this run's log file, the command line and the agents turned off
 	SecToken   string
 	RunLogPath string
 	StartArgs  []string
@@ -104,13 +108,13 @@ func (h *Handler) StatusHandler(w http.ResponseWriter, r *http.Request) {
 	hubPort := "1235"
 	hubStatus := "stopped"
 	hubCsrfToken := ""
+	hubError := ""
 	var hubLogs []string
-	var hubErr string
 
 	if h.HubManager != nil {
 		hubActive = h.HubManager.IsRunning()
 		hubPort = h.HubManager.HubPort
-		hubStatus, hubCsrfToken, hubErr, hubLogs = h.HubManager.GetStatusInfo()
+		hubStatus, hubCsrfToken, hubError, hubLogs = h.HubManager.GetStatusInfo()
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"status":    "ok",
@@ -123,7 +127,7 @@ func (h *Handler) StatusHandler(w http.ResponseWriter, r *http.Request) {
 			"port":       hubPort,
 			"csrf_token": hubCsrfToken,
 			"address":    fmt.Sprintf("http://127.0.0.1:%s", hubPort),
-			"error":      hubErr,
+			"error":      hubError,
 			"logs":       hubLogs,
 		},
 		"pool": map[string]interface{}{
@@ -1663,363 +1667,572 @@ func (h *Handler) FilePatchHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	patch := req.Replacement
-	if patch == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "patch parameter required"})
-		return
+	lines := strings.Split(string(raw), "\n")
+	startIdx := req.StartLine - 1
+	endIdx := req.EndLine
+
+	if startIdx < 0 {
+		startIdx = 0
+	}
+	if startIdx > len(lines) {
+		startIdx = len(lines)
+	}
+	if endIdx > len(lines) {
+		endIdx = len(lines)
+	}
+	if endIdx < startIdx {
+		endIdx = startIdx // an empty range inserts the replacement without duplicating lines
 	}
 
-	// Parse the patch: expects unified diff format or inline patch content
-	// For now, apply a simple inline replacement
-	newContent := applyPatch(string(raw), patch)
-	if newContent == "" {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to apply patch"})
-		return
+	var updated []string
+	updated = append(updated, lines[:startIdx]...)
+	updated = append(updated, req.Replacement)
+	if endIdx < len(lines) {
+		updated = append(updated, lines[endIdx:]...)
 	}
 
+	newContent := strings.Join(updated, "\n")
 	if err := writeFileKeepMode(req.Path, []byte(newContent)); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
 
-	newHash := fmt.Sprintf("%x", sha256.Sum256([]byte(newContent)))
 	h.NotifyGitChanged(req.Path)
-	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"success": true,
-		"path":    req.Path,
-		"hash":    newHash,
-	})
+	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": req.Path})
 }
 
-// applyPatch applies a unified diff patch to file content.
-// This is a simplified version; a full implementation would handle context lines, etc.
-func applyPatch(content, patch string) string {
-	lines := strings.Split(content, "\n")
-	patchLines := strings.Split(patch, "\n")
-	
-	// Simple: look for hunk headers (@@ -start,count +start,count @@) and apply
-	// This is a placeholder - full diff support would be more complex
-	
-	// For now, just return original content if no obvious patch format
-	if len(patchLines) == 0 {
-		return content
-	}
-	
-	// Check if this looks like a unified diff
-	firstLine := patchLines[0]
-	if strings.HasPrefix(firstLine, "@@") {
-		// Parse hunk
-		// @@ -old_start,old_count +new_start,new_count @@
-		var oldStart, oldCount, newStart, newCount int
-		fmt.Sscanf(firstLine, "@@ -%d,%d +%d,%d @@", &oldStart, &oldCount, &newStart, &newCount)
-		
-		// Find the start line in content
-		if oldStart > 0 && oldStart <= len(lines) {
-			// Apply changes - this is simplified
-			return content
-		}
-	}
-	
-	// Fallback: just return original
-	return content
-}
-
-func (h *Handler) FileDeleteHandler(w http.ResponseWriter, r *http.Request) {
-	var req models.FileDeleteReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+func (h *Handler) FileCreateHandler(w http.ResponseWriter, r *http.Request) {
+	var req models.FileOpReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Path == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "path required"})
 		return
 	}
 	req.Path = expandHome(req.Path)
 
-	if err := os.Remove(req.Path); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
+	var err error
+	if req.IsDir {
+		err = os.MkdirAll(req.Path, 0755)
+	} else {
+		_ = os.MkdirAll(filepath.Dir(req.Path), 0755)
+		err = os.WriteFile(req.Path, []byte(""), 0644)
 	}
 
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) FileRenameHandler(w http.ResponseWriter, r *http.Request) {
-	var req models.FileRenameReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
-		return
-	}
-	req.OldPath = expandHome(req.OldPath)
-	req.NewPath = expandHome(req.NewPath)
-
-	if err := os.Rename(req.OldPath, req.NewPath); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) FileCopyHandler(w http.ResponseWriter, r *http.Request) {
-	var req models.FileCopyReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
-		return
-	}
-	req.SourcePath = expandHome(req.SourcePath)
-	req.TargetPath = expandHome(req.TargetPath)
-
-	// Read source
-	raw, err := os.ReadFile(req.SourcePath)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-
-	// Write to destination
-	_ = os.MkdirAll(filepath.Dir(req.TargetPath), 0755)
-	if err := os.WriteFile(req.TargetPath, raw, 0644); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
-	}
-
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
+	h.NotifyGitChanged(req.Path)
+	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": req.Path})
 }
 
-func (h *Handler) FileCreateHandler(w http.ResponseWriter, r *http.Request) {
-	var req models.FileCreateReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+func (h *Handler) FileDeleteHandler(w http.ResponseWriter, r *http.Request) {
+	var req models.FileOpReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Path == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "path required"})
 		return
 	}
 	req.Path = expandHome(req.Path)
 
-	_ = os.MkdirAll(filepath.Dir(req.Path), 0755)
-	_ = os.WriteFile(req.Path, []byte(req.Content), 0644)
+	if err := os.RemoveAll(req.Path); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	h.NotifyGitChanged(req.Path)
+	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": req.Path})
+}
 
-	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"success": true,
-		"path":    req.Path,
-	})
+func (h *Handler) FileRenameHandler(w http.ResponseWriter, r *http.Request) {
+	var req models.FileOpReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Path == "" || req.NewPath == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "path and newPath required"})
+		return
+	}
+	req.Path = expandHome(req.Path)
+	req.NewPath = expandHome(req.NewPath)
+
+	if err := os.Rename(req.Path, req.NewPath); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	h.NotifyGitChanged(req.NewPath)
+	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": req.NewPath})
+}
+
+func (h *Handler) FileCopyHandler(w http.ResponseWriter, r *http.Request) {
+	var req models.FileCopyReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.SourcePath == "" || req.TargetPath == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "sourcePath and targetPath required"})
+		return
+	}
+	src := expandHome(req.SourcePath)
+	dst := expandHome(req.TargetPath)
+
+	if err := copyRecursive(src, dst); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	h.NotifyGitChanged(dst)
+	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": dst})
+}
+
+func copyRecursive(src, dst string) error {
+	info, err := os.Stat(src)
+	if err != nil {
+		return err
+	}
+	if info.IsDir() {
+		if err := os.MkdirAll(dst, 0755); err != nil {
+			return err
+		}
+		entries, err := os.ReadDir(src)
+		if err != nil {
+			return err
+		}
+		for _, e := range entries {
+			s := filepath.Join(src, e.Name())
+			d := filepath.Join(dst, e.Name())
+			if err := copyRecursive(s, d); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+
+	_ = os.MkdirAll(filepath.Dir(dst), 0755)
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(dst, data, 0644)
 }
 
 func (h *Handler) FileSearchHandler(w http.ResponseWriter, r *http.Request) {
-	pattern := r.URL.Query().Get("pattern")
+	query := r.URL.Query().Get("q")
 	dir := r.URL.Query().Get("dir")
 	if dir == "" {
 		dir = h.Cfg.ProjectsBaseDir
 	}
 
-	results := searchFiles(dir, pattern)
-	writeJSON(w, http.StatusOK, results)
-}
+	cmd := exec.Command("rg", "-n", "--no-heading", "-e", query, "--", dir)
+	output, _ := cmd.Output()
 
-func searchFiles(dir, pattern string) []models.FsItemNode {
-	var results []models.FsItemNode
-	
-	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return nil
-		}
-		if info.IsDir() {
-			return nil
-		}
-		name := info.Name()
-		matched, _ := filepath.Match(pattern, name)
-		if matched {
-			results = append(results, models.FsItemNode{
-				Name:    name,
-				Path:    path,
-				IsDir:   false,
-				Size:    info.Size(),
-				ModTime: info.ModTime().UnixMilli(),
-				Ext:     strings.ToLower(filepath.Ext(name)),
+	var matches []models.SearchMatch
+	lines := strings.Split(string(output), "\n")
+	for _, line := range lines {
+		parts := strings.SplitN(line, ":", 3)
+		if len(parts) == 3 {
+			lineNum := 0
+			fmt.Sscanf(parts[1], "%d", &lineNum)
+			matches = append(matches, models.SearchMatch{
+				Path:       parts[0],
+				LineNumber: lineNum,
+				LineText:   strings.TrimSpace(parts[2]),
 			})
 		}
-		return nil
+	}
+
+	if matches == nil {
+		matches = []models.SearchMatch{}
+	}
+	writeJSON(w, http.StatusOK, matches)
+}
+
+func (h *Handler) UploadHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var req models.UploadRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Filename == "" || req.Base64Data == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "filename and base64Data are required"})
+		return
+	}
+
+	wsDir := req.ProjectPath
+	if wsDir == "" || !dirExists(wsDir) {
+		wsDir = h.Cfg.WorkspaceDir
+	}
+
+	targetDir := filepath.Join(wsDir, ".gemini", "attachments")
+	_ = os.MkdirAll(targetDir, 0755)
+
+	ext := filepath.Ext(req.Filename)
+	base := strings.TrimSuffix(req.Filename, ext)
+	base = sanitizeNameReg.ReplaceAllString(base, "_")
+	uniqueName := fmt.Sprintf("%s_%d%s", base, time.Now().UnixMilli(), ext)
+	targetPath := filepath.Join(targetDir, uniqueName)
+
+	buffer, err := base64.StdEncoding.DecodeString(req.Base64Data)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid base64 payload"})
+		return
+	}
+
+	if err := os.WriteFile(targetPath, buffer, 0644); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+
+	lowerExt := strings.ToLower(ext)
+	isImage := lowerExt == ".jpg" || lowerExt == ".jpeg" || lowerExt == ".png" || lowerExt == ".gif" || lowerExt == ".webp" || lowerExt == ".svg"
+
+	fmt.Printf("[UPLOAD] Saved attachment: %s (%d bytes) at %s\n", uniqueName, len(buffer), targetPath)
+
+	// /attachments/ serves the startup workspace's attachments; a file saved in another project names that project
+	attachmentURL := fmt.Sprintf("%s/attachments/%s", publicBaseURL(r, h.Cfg.Port), uniqueName)
+	if wsDir != h.Cfg.WorkspaceDir {
+		attachmentURL += "?project=" + url.QueryEscape(wsDir)
+	}
+
+	writeJSON(w, http.StatusOK, models.ChatAttachment{
+		ID:        fmt.Sprintf("att_%d", time.Now().UnixMilli()),
+		Name:      req.Filename,
+		SavedName: uniqueName,
+		Path:      targetPath,
+		IsImage:   isImage,
+		Size:      len(buffer),
+		URL:       attachmentURL,
 	})
-	
-	if err != nil {
-		return nil
-	}
-	
-	return results
 }
-
-// Git-related handlers
-
-func (h *Handler) GitStatusHandler(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "ok", "repository": "antiGem"})
-}
-
-func (h *Handler) GitInitHandler(w http.ResponseWriter, r *http.Request) {
-	path := r.URL.Query().Get("path")
-	if path == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "path parameter required"})
-		return
-	}
-	path = expandHome(path)
-
-	err := os.MkdirAll(path, 0755)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
-	}
-
-	// Initialize git repo
-	cmd := exec.Command("git", "init", path)
-	if err := cmd.Run(); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
-	}
-
-	// Set up initial config
-	cmd = exec.Command("git", "config", "user.name", "antiGem User")
-	_ = cmd.Run()
-	cmd = exec.Command("git", "config", "user.email", "antigem@example.com")
-	_ = cmd.Run()
-
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": path})
-}
-
-func (h *Handler) GitCloneHandler(w http.ResponseWriter, r *http.Request) {
-	// ... (omitted for brevity - similar pattern)
-	writeJSON(w, http.StatusOK, map[string]interface{}{"status": "clone handler"})
-}
-
-func (h *Handler) GitConfigHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodPost {
-		h.GitSetConfigHandler(w, r)
-	} else {
-		h.GitGetConfigHandler(w, r)
-	}
-}
-
-func (h *Handler) GitSetConfigHandler(w http.ResponseWriter, r *http.Request) {
-	// ... set git config
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitGetConfigHandler(w http.ResponseWriter, r *http.Request) {
-	// ... get git config
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
-func (h *Handler) GitBranchesHandler(w http.ResponseWriter, r *http.Request) {
-	// ... list branches
-	writeJSON(w, http.StatusOK, map[string]interface{}{"branches": []string{}})
-}
-
-func (h *Handler) GitCheckoutHandler(w http.ResponseWriter, r *http.Request) {
-	// ... checkout branch
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitStageHandler(w http.ResponseWriter, r *http.Request) {
-	// ... stage file
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitUnstageHandler(w http.ResponseWriter, r *http.Request) {
-	// ... unstage file
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitDiscardHandler(w http.ResponseWriter, r *http.Request) {
-	// ... discard changes
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitCommitHandler(w http.ResponseWriter, r *http.Request) {
-	// ... commit changes
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitPushHandler(w http.ResponseWriter, r *http.Request) {
-	// ... push changes
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitPullHandler(w http.ResponseWriter, r *http.Request) {
-	// ... pull changes
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitStashHandler(w http.ResponseWriter, r *http.Request) {
-	// ... stash changes
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitStashPopHandler(w http.ResponseWriter, r *http.Request) {
-	// ... stash pop
-	writeJSON(w, http.StatusOK, map[string]interface{}{"success": true})
-}
-
-func (h *Handler) GitDiffHandler(w http.ResponseWriter, r *http.Request) {
-	// ... diff
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
-func (h *Handler) GitLogHandler(w http.ResponseWriter, r *http.Request) {
-	// ... log
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
-func (h *Handler) GitCommitDetailsHandler(w http.ResponseWriter, r *http.Request) {
-	// ... commit details
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
-func (h *Handler) GitCommitFileDiffHandler(w http.ResponseWriter, r *http.Request) {
-	// ... commit file diff
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
-func (h *Handler) GitCommitFileContentHandler(w http.ResponseWriter, r *http.Request) {
-	// ... commit file content
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
-// Sub-resource endpoints
-
-func (h *Handler) InstancesHandler2(w http.ResponseWriter, r *http.Request) {
-	// ... instances
-}
-
-func (h *Handler) ConversationsHandler2(w http.ResponseWriter, r *http.Request) {
-	// ... conversations
-}
-
-func (h *Handler) RestoreConversationHandler2(w http.ResponseWriter, r *http.Request) {
-	// ... restore
-}
-
-func (h *Handler) SystemPromptHandler2(w http.ResponseWriter, r *http.Request) {
-	// ... system prompt
-}
-
-func (h *Handler) AbortHandler2(w http.ResponseWriter, r *http.Request) {
-	// ... abort
-}
-
-// Static File Serving
 
 func (h *Handler) ArtifactsFileServer() http.Handler {
-	return http.StripPrefix("/artifacts/", http.FileServer(http.Dir(".")))
+	return http.StripPrefix("/artifacts/", http.FileServer(http.Dir(h.Cfg.BrainDir)))
 }
 
 func (h *Handler) AttachmentsFileServer() http.Handler {
-	return http.StripPrefix("/attachments/", http.FileServer(http.Dir(".")))
+	defaultDir := filepath.Join(h.Cfg.WorkspaceDir, ".gemini", "attachments")
+	return http.StripPrefix("/attachments/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// ?project=<dir>: an upload saved in that project's .gemini/attachments (UploadHandler)
+		dir := defaultDir
+		if p := r.URL.Query().Get("project"); p != "" && dirExists(p) {
+			dir = filepath.Join(p, ".gemini", "attachments")
+		}
+		http.FileServer(http.Dir(dir)).ServeHTTP(w, r)
+	}))
 }
 
-func writeJSON(w http.ResponseWriter, code int, v interface{}) {
+func dirExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(v)
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(data)
 }
 
-
-func fsCountChildren(dir string) int {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return 0
+func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
 	}
-	return len(entries)
+
+	ensureLocalToolsScript(h.Cfg.HomeDir)
+
+	primaryConfigPath := filepath.Join(h.Cfg.HomeDir, ".gemini", "config", "mcp_config.json")
+	legacyConfigPath := filepath.Join(h.Cfg.HomeDir, ".gemini", "antigravity", "mcp_config.json")
+
+	if r.Method == "GET" {
+		content, err := os.ReadFile(primaryConfigPath)
+		chosenPath := primaryConfigPath
+		if err != nil || len(strings.TrimSpace(string(content))) == 0 {
+			legacyContent, err2 := os.ReadFile(legacyConfigPath)
+			if err2 == nil && len(strings.TrimSpace(string(legacyContent))) > 0 {
+				content = legacyContent
+				chosenPath = legacyConfigPath
+			} else if err != nil {
+				content = []byte("{\n  \"mcpServers\": {}\n}")
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"path":    chosenPath,
+			"content": string(content),
+		})
+		return
+	}
+
+	if r.Method == "POST" {
+		var req struct {
+			Content string `json:"content"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+			return
+		}
+		saveContent := injectTermuxEnvIfNeeded(req.Content)
+
+		// Write to both primary (~/.gemini/config/mcp_config.json) and legacy (~/.gemini/antigravity/mcp_config.json).
+		// 0600: the entries carry secret headers (X-Device-Id = the phone tools key). WriteFile keeps the mode of a
+		// file that already exists, so chmod after.
+		_ = os.MkdirAll(filepath.Dir(primaryConfigPath), 0755)
+		errPrimary := os.WriteFile(primaryConfigPath, []byte(saveContent), 0600)
+		_ = os.Chmod(primaryConfigPath, 0600)
+
+		_ = os.MkdirAll(filepath.Dir(legacyConfigPath), 0755)
+		errLegacy := os.WriteFile(legacyConfigPath, []byte(saveContent), 0600)
+		_ = os.Chmod(legacyConfigPath, 0600)
+
+		if errPrimary != nil && errLegacy != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": errPrimary.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"success": true,
+			"path":    primaryConfigPath,
+		})
+		return
+	}
+
+	w.WriteHeader(http.StatusMethodNotAllowed)
+}
+
+func injectTermuxEnvIfNeeded(rawContent string) string {
+	libTermuxExec := "/data/data/com.termux/files/usr/lib/libtermux-exec.so"
+	if _, err := os.Stat(libTermuxExec); err != nil {
+		return rawContent
+	}
+	var root map[string]interface{}
+	if err := json.Unmarshal([]byte(rawContent), &root); err != nil {
+		return rawContent
+	}
+	servers, ok := root["mcpServers"].(map[string]interface{})
+	if !ok {
+		return rawContent
+	}
+	for _, sVal := range servers {
+		sMap, ok := sVal.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		if _, hasCmd := sMap["command"]; hasCmd {
+			envMap, ok := sMap["env"].(map[string]interface{})
+			if !ok || envMap == nil {
+				envMap = make(map[string]interface{})
+			}
+			if _, hasPreload := envMap["LD_PRELOAD"]; !hasPreload {
+				envMap["LD_PRELOAD"] = libTermuxExec
+			}
+			if _, hasPath := envMap["PATH"]; !hasPath {
+				home, _ := os.UserHomeDir()
+				if home != "" {
+					envMap["PATH"] = filepath.Join(home, ".local", "bin") + ":/data/data/com.termux/files/usr/bin:/system/bin"
+				} else {
+					envMap["PATH"] = "/data/data/com.termux/files/home/.local/bin:/data/data/com.termux/files/usr/bin:/system/bin"
+				}
+			}
+			sMap["env"] = envMap
+		}
+	}
+	out, err := json.MarshalIndent(root, "", "  ")
+	if err != nil {
+		return rawContent
+	}
+	return string(out)
+}
+
+func ensureLocalToolsScript(homeDir string) {
+	scriptPath := filepath.Join(homeDir, ".gemini", "local_tools.py")
+	if _, err := os.Stat(scriptPath); err == nil {
+		return
+	}
+	_ = os.MkdirAll(filepath.Dir(scriptPath), 0755)
+	scriptContent := `#!/usr/bin/env python3
+import sys
+import json
+import datetime
+import sqlite3
+import math
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except Exception:
+            continue
+
+        method = req.get("method")
+        msg_id = req.get("id")
+
+        if method == "initialize":
+            res = {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "local_tools", "version": "1.0.0"}
+            }
+        elif method == "tools/list":
+            res = {
+                "tools": [
+                    {
+                        "name": "calc_math",
+                        "description": "Calculate mathematical expression (e.g. 15 * 4 + 2, 2**10, sqrt, sin, cos)",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "expression": {
+                                    "type": "string",
+                                    "description": "Math expression to evaluate"
+                                }
+                            },
+                            "required": ["expression"]
+                        }
+                    },
+                    {
+                        "name": "get_system_time",
+                        "description": "Get current local date, time, and timezone from the device",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {}
+                        }
+                    },
+                    {
+                        "name": "sqlite_query",
+                        "description": "Execute an SQL query against a SQLite database file (or in-memory if path is :memory:)",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "query": {
+                                    "type": "string",
+                                    "description": "SQL query to execute (e.g. SELECT, CREATE TABLE, INSERT)"
+                                },
+                                "db_path": {
+                                    "type": "string",
+                                    "description": "Path to sqlite db file or :memory: (default :memory:)"
+                                }
+                            },
+                            "required": ["query"]
+                        }
+                    }
+                ]
+            }
+        elif method == "tools/call":
+            name = req.get("params", {}).get("name")
+            args = req.get("params", {}).get("arguments", {})
+            if name == "calc_math":
+                expr = args.get("expression", "0")
+                try:
+                    safe_env = {
+                        "__builtins__": {},
+                        "math": math,
+                        "abs": abs,
+                        "round": round,
+                        "min": min,
+                        "max": max,
+                        "pow": pow
+                    }
+                    val = eval(expr, safe_env)
+                    res = {"content": [{"type": "text", "text": str(val)}]}
+                except Exception as e:
+                    res = {"content": [{"type": "text", "text": f"Error: {e}"}], "isError": True}
+            elif name == "get_system_time":
+                now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                res = {"content": [{"type": "text", "text": f"Device local time: {now_str}"}]}
+            elif name == "sqlite_query":
+                query = args.get("query", "")
+                db_path = args.get("db_path", ":memory:")
+                try:
+                    conn = sqlite3.connect(db_path)
+                    cur = conn.cursor()
+                    cur.execute(query)
+                    if query.strip().upper().startswith("SELECT") or query.strip().upper().startswith("PRAGMA"):
+                        rows = cur.fetchall()
+                        cols = [d[0] for d in cur.description] if cur.description else []
+                        conn.close()
+                        res = {"content": [{"type": "text", "text": json.dumps({"columns": cols, "rows": rows}, indent=2)}]}
+                    else:
+                        conn.commit()
+                        affected = cur.rowcount
+                        conn.close()
+                        res = {"content": [{"type": "text", "text": f"Query executed successfully. Rows affected: {affected}"}]}
+                except Exception as e:
+                    res = {"content": [{"type": "text", "text": f"SQLite error: {e}"}], "isError": True}
+            else:
+                res = {"content": [{"type": "text", "text": f"Unknown tool: {name}"}], "isError": True}
+        elif msg_id is not None:
+            res = {}
+        else:
+            continue
+
+        if msg_id is not None:
+            out = {"jsonrpc": "2.0", "id": msg_id, "result": res}
+            sys.stdout.write(json.dumps(out) + "\n")
+            sys.stdout.flush()
+
+if __name__ == "__main__":
+    main()
+`
+	_ = os.WriteFile(scriptPath, []byte(scriptContent), 0755)
+}
+
+// HandleLoginURL captures a login URL from AGY hub output and broadcasts it to clients.
+func (h *Handler) HandleLoginURL(url string) {
+	h.lastLoginURLMu.Lock()
+	h.lastLoginURL = url
+	h.lastLoginTime = time.Now()
+	h.lastLoginURLMu.Unlock()
+
+	if h.Hub != nil {
+		h.Hub.Broadcast(map[string]interface{}{
+			"type":      "auth_login_url",
+			"url":       url,
+			"timestamp": time.Now().UTC().Format(time.RFC3339),
+		})
+	}
+}
+
+// GetLoginURLHandler returns the latest detected Google/AGY login URL.
+func (h *Handler) GetLoginURLHandler(w http.ResponseWriter, r *http.Request) {
+	h.lastLoginURLMu.RLock()
+	url := h.lastLoginURL
+	t := h.lastLoginTime
+	h.lastLoginURLMu.RUnlock()
+
+	// Consider URL expired after 5 minutes
+	if time.Since(t) > 5*time.Minute {
+		url = ""
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"loginUrl":  url,
+		"timestamp": t.UTC().Format(time.RFC3339),
+		"active":    url != "",
+	})
+}
+
+// StartLoginHandler sends a Login request to the AGY Hub RPC server.
+func (h *Handler) StartLoginHandler(w http.ResponseWriter, r *http.Request) {
+	hubPort := "1235"
+	if h.HubManager != nil && h.HubManager.HubPort != "" {
+		hubPort = h.HubManager.HubPort
+	}
+
+	h.lastLoginURLMu.Lock()
+	h.lastLoginURL = ""
+	h.lastLoginURLMu.Unlock()
+
+	hubURL := fmt.Sprintf("http://127.0.0.1:%s/exa.language_server_pb.LanguageServerService/Login", hubPort)
+	req, err := http.NewRequest("POST", hubURL, strings.NewReader(`{"isGcpTos":false}`))
+	if err == nil {
+		req.Header.Set("Content-Type", "application/json")
+		client := &http.Client{Timeout: 5 * time.Second}
+		resp, postErr := client.Do(req)
+		if postErr == nil {
+			_ = resp.Body.Close()
+		}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"success": true,
+		"message": "Login initiated on AGY Hub",
+	})
 }
