@@ -10,7 +10,7 @@
 - [x] Read agy_ide_bridge/, proto_generator/, termux-daemon/, scripts/, extensions/
 - [x] Read client protocol code (app/src/main/java/com/example/gemini/data/agent and data/remote)
 - [x] Write PORTING_MAP.md
-- [ ] Commit and push progress
+- [x] Commit and push progress
 
 ## Phase 1 - FULL PORT (everything, nothing stubbed)
 - [ ] Port Go bridge: WebSocket + gRPC hub, sessions and chats, NDJSON stream-json relay, file sync, PTY
@@ -60,13 +60,14 @@
 - [ ] Reconnections, backpressure, cancellation, process cleanup hardened
 
 ## Current Phase
-**Phase 0 - STUDY** - Reading and understanding source code structure
+**Phase 1 - FULL PORT** - Porting all packages from antigem to Mercury
 
 ## Blockers
 - None yet
 
 ## Next Steps
-1. Complete reading all source files
-2. Update PORTING_MAP.md with detailed status
-3. Commit and push progress
-4. Begin Phase 1 - Full Port
+1. Begin porting remaining packages (models, scanner, buildinfo, etc.)
+2. Complete Phase 1 - Full Port
+3. Begin Phase 2 - Contracts
+4. Begin Phase 3 - Mercury Integration
+5. Begin Phase 4 - Production
