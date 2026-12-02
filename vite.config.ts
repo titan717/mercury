@@ -1,10 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
-import { welcome } from "./scripts/welcome";
+import { publicPaths, welcome } from "./scripts/welcome";
 
 export default defineConfig({
-  plugins: [react(), welcome()],
+  base: "./",
+  plugins: [publicPaths(), react(), welcome()],
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "src/shared"),
