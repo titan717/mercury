@@ -70,3 +70,21 @@ export function sealText(s: string, seed = 7) {
   }
   return out;
 }
+
+/** Storage that never throws (sandboxed iframes, private modes). */
+export const store = {
+  get(kind: "local" | "session", k: string): string | null {
+    try {
+      return (kind === "local" ? localStorage : sessionStorage).getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(kind: "local" | "session", k: string, v: string) {
+    try {
+      (kind === "local" ? localStorage : sessionStorage).setItem(k, v);
+    } catch {
+      /* ignore */
+    }
+  },
+};

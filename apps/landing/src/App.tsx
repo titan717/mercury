@@ -6,6 +6,7 @@ import { Index } from "./components/Index";
 import { Faq, Footer, Open, Plug, Spec, Ticker } from "./components/Rest";
 import { Seal } from "./components/Seal";
 import { Statement } from "./components/Statement";
+import { store } from "./lib/hooks";
 import { ScrollTrigger, useSmoothScroll } from "./lib/scroll";
 
 /** One observer drives every .rv / .split reveal on the page. */
@@ -33,11 +34,11 @@ function useReveals() {
 }
 
 export function App() {
-  const [booted, setBooted] = useState(() => sessionStorage.getItem("mercury.booted") === "1");
-  const [phosphor, setPhosphor] = useState(() => localStorage.getItem("mercury.phosphor") || "ember");
-  useEffect(() => localStorage.setItem("mercury.phosphor", phosphor), [phosphor]);
+  const [booted, setBooted] = useState(() => store.get("session", "mercury.booted") === "1");
+  const [phosphor, setPhosphor] = useState(() => store.get("local", "mercury.phosphor") || "ember");
+  useEffect(() => store.set("local", "mercury.phosphor", phosphor), [phosphor]);
   const done = useCallback(() => {
-    sessionStorage.setItem("mercury.booted", "1");
+    store.set("session", "mercury.booted", "1");
     setBooted(true);
   }, []);
   useSmoothScroll();
