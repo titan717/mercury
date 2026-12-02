@@ -1663,7 +1663,7 @@ func (h *Handler) FilePatchHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	patch := req.Patch
+	patch := req.Replacement
 	if patch == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "patch parameter required"})
 		return
@@ -1763,19 +1763,19 @@ func (h *Handler) FileCopyHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
-	req.Source = expandHome(req.Source)
-	req.Dest = expandHome(req.Dest)
+	req.SourcePath = expandHome(req.SourcePath)
+	req.TargetPath = expandHome(req.TargetPath)
 
 	// Read source
-	raw, err := os.ReadFile(req.Source)
+	raw, err := os.ReadFile(req.SourcePath)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
 
 	// Write to destination
-	_ = os.MkdirAll(filepath.Dir(req.Dest), 0755)
-	if err := os.WriteFile(req.Dest, raw, 0644); err != nil {
+	_ = os.MkdirAll(filepath.Dir(req.TargetPath), 0755)
+	if err := os.WriteFile(req.TargetPath, raw, 0644); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
