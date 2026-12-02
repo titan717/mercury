@@ -3,7 +3,11 @@ package security
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"crypto/rand"
+	"crypto/rsa"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
@@ -15,6 +19,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	jwt "github.com/golang-jwt/jwt/v5"
 )
 
 const (
@@ -49,6 +55,158 @@ func BuildFramedHeader(token string) string {
 		token = fmt.Sprintf("%-12s", token)
 	}
 	return Prefix + token + Suffix
+}
+
+// JWKSet represents a JSON Web Key Set for JWT validation
+type JWKSet struct {
+	Keys []JWK `json:"keys"`
+}
+
+// JWK represents a JSON Web Key
+type JWK struct {
+	Kty string `json:"kty"`
+	Use string `json:"use"`
+	Kid string `json:"kid"`
+	N   string `json:"n"`
+	E   string `json:"e"`
+}
+
+// jwtValidator holds the JWKS and issuer for JWT validation
+type jwtValidator struct {
+	jwksURL  string
+	issuer   string
+	keys     map[string]*rsa.PublicKey
+	mu       sync.RWMutex
+	expires  time.Time
+}
+
+var (
+	jwtValidatorInstance *jwtValidator
+	jwtValidatorOnce     sync.Once
+)
+
+// InitJWTValidator initializes the JWT validator with JWKS URL and expected issuer.
+// Call this once at startup if using Mercury-issued JWTs.
+func InitJWTValidator(jwksURL, issuer string) {
+	jwtValidatorOnce.Do(func() {
+		jwtValidatorInstance = &jwtValidator{
+			jwksURL: jwksURL,
+			issuer:  issuer,
+			keys:    make(map[string]*rsa.PublicKey),
+		}
+		go jwtValidatorInstance.refreshLoop()
+	})
+}
+
+// refreshLoop periodically refreshes the JWKS
+func (v *jwtValidator) refreshLoop() {
+	v.refreshKeys()
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for range ticker.C {
+		v.refreshKeys()
+	}
+}
+
+// refreshKeys fetches and parses the JWKS
+func (v *jwtValidator) refreshKeys() {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	req, _ := http.NewRequestWithContext(ctx, "GET", v.jwksURL, nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		fmt.Printf("[JWT] failed to fetch JWKS: %v\n", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	var jwks JWKSet
+	if err := json.NewDecoder(resp.Body).Decode(&jwks); err != nil {
+		fmt.Printf("[JWT] failed to decode JWKS: %v\n", err)
+		return
+	}
+
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	for _, key := range jwks.Keys {
+		if key.Kty == "RSA" && key.Kid != "" {
+			n, _ := base64.RawURLEncoding.DecodeString(key.N)
+			e, _ := base64.RawURLEncoding.DecodeString(key.E)
+			pub := &rsa.PublicKey{
+				N: new(big.Int).SetBytes(n),
+				E: int(new(big.Int).SetBytes(e).Int64()),
+			}
+			v.keys[key.Kid] = pub
+		}
+	}
+	v.expires = time.Now().Add(time.Hour)
+	fmt.Printf("[JWT] refreshed %d keys from JWKS\n", len(v.keys))
+}
+
+// ValidateJWT validates a Mercury-issued JWT token.
+// Returns the user ID (from "sub" claim) and nil on success.
+func ValidateJWT(tokenString string) (string, error) {
+	if jwtValidatorInstance == nil {
+		return "", fmt.Errorf("JWT validator not initialized")
+	}
+
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
+			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+		}
+		kid, ok := token.Header["kid"].(string)
+		if !ok {
+			return nil, fmt.Errorf("missing kid in token header")
+		}
+
+		jwtValidatorInstance.mu.RLock()
+		key := jwtValidatorInstance.keys[kid]
+		jwtValidatorInstance.mu.RUnlock()
+
+		if key == nil {
+			// Try refreshing once
+			jwtValidatorInstance.refreshKeys()
+			jwtValidatorInstance.mu.RLock()
+			key = jwtValidatorInstance.keys[kid]
+			jwtValidatorInstance.mu.RUnlock()
+			if key == nil {
+				return nil, fmt.Errorf("unknown kid: %s", kid)
+			}
+		}
+		return key, nil
+	}, jwt.WithValidMethods([]string{"RS256"}))
+
+	if err != nil {
+		return "", err
+	}
+
+	if !token.Valid {
+		return "", fmt.Errorf("token is invalid")
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return "", fmt.Errorf("invalid claims")
+	}
+
+	// Check issuer
+	if iss, ok := claims["iss"].(string); !ok || iss != jwtValidatorInstance.issuer {
+		return "", fmt.Errorf("invalid issuer")
+	}
+
+	// Check scope
+	if scope, ok := claims["scope"].(string); !ok || scope != "ai-service" {
+		return "", fmt.Errorf("invalid scope")
+	}
+
+	// Extract user ID from subject
+	sub, ok := claims["sub"].(string)
+	if !ok || !strings.HasPrefix(sub, "user-") {
+		return "", fmt.Errorf("invalid subject")
+	}
+
+	return strings.TrimPrefix(sub, "user-"), nil
 }
 
 // getTokenFilePath returns ~/.mercury_bridge/csrf_token.txt
