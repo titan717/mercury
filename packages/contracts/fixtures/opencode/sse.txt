@@ -1,0 +1,17 @@
+event: message
+data: {"type":"session.updated","properties":{"id":"ses_abc","title":"Demo","model":"anthropic/claude-sonnet-4"}}
+
+event: message
+data: {"type":"message.part.updated","properties":{"sessionID":"ses_abc","part":{"id":"prt_1","type":"text","text":"I'll have a look at the project."}}}
+
+event: message
+data: {"type":"message.part.updated","properties":{"sessionID":"ses_abc","part":{"id":"prt_2","type":"tool","tool":"bash","state":"running","input":{"command":"ls -la"}}}}
+
+event: message
+data: {"type":"message.part.updated","properties":{"sessionID":"ses_abc","part":{"id":"prt_2","type":"tool","tool":"bash","state":"completed","output":"total 8\ndrwxr-xr-x 1 mercury mercury 4096 src"}}}
+
+event: message
+data: {"type":"message.part.updated","properties":{"sessionID":"ses_abc","part":{"id":"prt_3","type":"text","text":"The project has a single `src` directory."}}}
+
+event: message
+data: {"type":"session.idle","properties":{"sessionID":"ses_abc"}}

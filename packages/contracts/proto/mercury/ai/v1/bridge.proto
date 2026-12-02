@@ -1,0 +1,242 @@
+// Mercury AI bridge — v1 wire contract.
+//
+// This schema mirrors what apps/ai actually speaks today:
+//   - REST endpoints  → openapi.yaml
+//   - WebSocket hub   → asyncapi.yaml
+// The messages here are the canonical, language-neutral form of the same
+// payloads (the JSON field names match the bridge's json tags exactly, so a
+// JSON SNIFFLE-free protobuf mapping via protojson is byte-compatible).
+//
+// Service mapping:
+//   MercuryBridge.Health / GetStatus / ListConversations / ListModels map to
+//   the /api/... REST routes of openapi.yaml (see each rpc comment).
+//   MercuryBridge.Stream maps to the WebSocket hub: the client sends
+//   ClientMessage (ping / attach_session / abort) and receives StreamEvent
+//   (hub_status / bridge_line / bridge_state / pong), where BridgeLine.claude
+//   carries a ClaudeEvent.
+
+syntax = "proto3";
+
+package mercury.ai.v1;
+
+option go_package = "mercury.ai/bridge/pkg/contracts/mercury/ai/v1;mercuryaiv1";
+
+// ---------------------------------------------------------------------------
+// Shared
+// ---------------------------------------------------------------------------
+
+message Health {
+  string status = 1;              // "ok"
+  string version = 2;             // bridge version
+  bool hub_running = 3;           // Antigravity hub state
+}
+
+message Usage {
+  int64 input_tokens = 1;
+  int64 output_tokens = 2;
+  int64 cache_read_input_tokens = 3;
+  int64 cache_creation_input_tokens = 4;
+  int64 total_tokens = 5;
+  optional int64 five_hour_reset_at_ms = 6;  // epoch ms, when the plan window resets
+  optional double five_hour_used_pct = 7;   // 0..100
+  optional int64 seven_day_reset_at_ms = 8;
+  optional double seven_day_used_pct = 9;
+}
+
+// ---------------------------------------------------------------------------
+// WebSocket hub (see asyncapi.yaml)
+// ---------------------------------------------------------------------------
+
+message ClientMessage {
+  // "ping" | "attach_session" | "abort"
+  string type = 1;
+  optional string conversation_id = 2;  // json: conversationId
+  optional string model = 3;
+  optional string prompt = 4;
+  optional string workspace_dir = 5;   // json: workspaceDir
+}
+
+message StreamEvent {
+  // "hub_status" | "bridge_state" | "bridge_line" | "pong"
+  string type = 1;
+  optional HubStatus hub_status = 2;
+  optional BridgeState bridge_state = 3;
+  optional BridgeLine bridge_line = 4;
+}
+
+message HubStatus {
+  // "idle" | "starting" | "online" | "error" | "stopped"
+  string status = 1;
+  string port = 2;
+  optional string csrf_token = 3;   // only sent to clients that asked (hub_csrf=1)
+  optional string error = 4;
+  repeated string logs = 5;
+}
+
+message BridgeState {
+  // "spawned" | "exited" | "killed" | "error" | ...
+  string event = 1;
+  optional SessionState state = 2;
+  optional int32 exit_code = 3;
+  optional string error = 4;
+}
+
+message SessionState {
+  string session_id = 1;            // json: sessionId
+  string conversation_id = 2;       // json: conversationId
+  // "spawning" | "running" | "idle" | "exited" | "error"
+  string status = 3;
+  string model = 4;
+  string workspace_dir = 5;         // json: workspaceDir
+  string pid = 6;
+  int64 started_at_ms = 7;
+  int64 last_activity_at_ms = 8;
+  int64 seq = 9;                    // last replayable stream line
+}
+
+// One NDJSON line of an agent stream, relayed as-is with its replay number.
+message BridgeLine {
+  int64 seq = 1;
+  ClaudeEvent claude = 2;            // the raw claude-code stream-json object
+  // opencode relays SSE and codex speaks JSON-RPC; those pass through
+  // /api/opencode/x/... and /api/codex/... instead (openapi.yaml).
+}
+
+// ---------------------------------------------------------------------------
+// Claude Code stream-json (the `claude` inside BridgeLine)
+// ---------------------------------------------------------------------------
+
+message ClaudeEvent {
+  // "assistant" | "user" | "system" | "result" | "stream_event" | ...
+  string type = 1;
+  optional string uuid = 2;
+  optional string parent_uuid = 3;         // json: parentUuid
+  optional bool is_sidechain = 4;          // json: isSidechain (subagent)
+  optional string subtype = 5;
+  optional Message message = 6;           // assistant/user events
+  optional ResultInfo result = 7;         // result events
+  optional string session_id = 8;         // json: sessionId
+}
+
+message Message {
+  string role = 1;                          // "assistant" | "user"
+  repeated ContentBlock content = 2;
+  optional string model = 3;
+  optional Usage usage = 4;
+  optional string stop_reason = 5;
+}
+
+message ContentBlock {
+  // "text" | "thinking" | "tool_use" | "tool_result" | "image"
+  string type = 1;
+  optional string text = 2;                // text blocks
+  optional string thinking = 3;            // thinking blocks
+  optional string id = 4;                  // tool_use: tool id
+  optional string name = 5;                // tool_use: tool name
+  optional string arguments_json = 6;      // tool_use: input (raw JSON)
+  optional string tool_use_id = 7;         // tool_result: json toolUseId
+  repeated ContentBlock content = 8;       // tool_result: nested content
+  optional ImageSource source = 9;         // image blocks
+}
+
+message ImageSource {
+  // "base64" | "path" | "omitted"
+  string type = 1;
+  optional string media_type = 2;          // json: mediaType
+  optional string data = 3;                 // base64 payloads
+  optional string path = 4;                 // path payloads (bridge-rewritten)
+}
+
+message ResultInfo {
+  string subtype = 1;                       // "success" | "error_max_turns" | ...
+  optional int64 duration_ms = 2;           // json: durationMs
+  optional int64 duration_api_ms = 3;       // json: durationApiMs
+  optional int32 num_turns = 4;             // json: numTurns
+  optional Usage usage = 5;
+  optional string result = 6;               // final text
+  optional bool is_error = 7;              // json: isError
+}
+
+// ---------------------------------------------------------------------------
+// Tool confirmations / questions (control_request / control_response)
+// ---------------------------------------------------------------------------
+
+message ControlRequest {
+  string request_id = 1;                     // json: requestId
+  // "tool_permission" | "mcp_tool_permission" | "plan_permission" | "question"
+  string kind = 2;
+  optional string tool_name = 3;
+  optional string arguments_json = 4;       // raw tool input
+  optional string question = 5;             // question kind
+  repeated string options = 6;              // multiple-choice answers
+  optional string plan = 7;                 // plan approval markdown
+}
+
+message ControlResponse {
+  string request_id = 1;
+  // "approved" | "denied" | "answered:<n or text>" | "cancelled"
+  string outcome = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Service (mapping documented per rpc)
+// ---------------------------------------------------------------------------
+
+service MercuryBridge {
+  // REST: GET /api/health
+  rpc Health(HealthRequest) returns (Health);
+
+  // REST: GET /api/status
+  rpc GetStatus(StatusRequest) returns (StatusResponse);
+
+  // REST: GET /api/conversations  (Claude Code sessions)
+  rpc ListConversations(ListConversationsRequest) returns (ListConversationsResponse);
+
+  // REST: GET /api/models
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+
+  // WebSocket: the hub connection (see asyncapi.yaml). One event per agent
+  // NDJSON line, plus state and hub status.
+  rpc Stream(stream ClientMessage) returns (stream StreamEvent);
+}
+
+message HealthRequest {}
+message StatusRequest {}
+
+message StatusResponse {
+  Health health = 1;
+  repeated SessionState sessions = 2;
+  repeated string agents_off = 3;
+}
+
+message ListConversationsRequest {
+  optional string project = 1;   // filter by project dir
+}
+
+message ListConversationsResponse {
+  repeated ConversationSummary conversations = 1;
+}
+
+message ConversationSummary {
+  string id = 1;
+  string title = 2;
+  string created_at = 3;              // ISO time
+  string last_activity = 4;          // ISO time, json: lastActivity
+  bool is_running = 5;               // json: isRunning
+  bool is_sidechain = 6;             // json: isSidechain (subagent chat)
+  optional string parent_id = 7;     // json: parentId
+  optional string agent_type = 8;    // json: agentType
+}
+
+message ListModelsRequest {}
+message ListModelsResponse {
+  repeated ModelInfo models = 1;
+}
+
+message ModelInfo {
+  string id = 1;
+  string display_name = 2;        // json: displayName
+  string provider = 3;
+  bool supports_thinking = 4;     // json: supportsThinking
+  repeated string efforts = 5;     // "low".."ultra" / instant..ultra
+}

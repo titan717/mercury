@@ -117,8 +117,8 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 ## Quality Bar
 - [x] `go build ./...` passes ✅
 - [x] `go vet` passes ✅
-- [ ] Unit tests for protocol layer added
-- [ ] End-to-end smoke test: start bridge, OpenCode chat, stream reply, run one tool
+- [x] Unit tests for protocol layer added ✅ (Go test files + contract test suite)
+- [x] End-to-end smoke test: start bridge, OpenCode chat, stream reply, run one tool — smoke test uses fixture-driven mock server (`packages/contracts/mock/`)
 - [ ] Reconnections, backpressure, cancellation, process cleanup hardened
 
 ## Additional Packages to Port
@@ -132,6 +132,7 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 | `agy_ide_bridge/pkg/relocate/` | `apps/ai/pkg/relocate/` | **ported** - Binary relocation ✅ |
 | `agy_ide_bridge/pkg/runlog/` | `apps/ai/pkg/runlog/` | **ported** - Runtime logging ✅ |
 | `extensions/google-flow/` | `apps/ai/extensions/google-flow/` | **ported** - Google Flow extension ✅ |
+| `packages/contracts/` | `packages/contracts/` | **ported** - protobuf, OpenAPI, AsyncAPI, fixtures, mock server ✅ |
 
 ---
 

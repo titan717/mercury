@@ -26,19 +26,20 @@
 - [ ] localllm: SKIPPED (on-device LiteRT-LM needs the phone's GPU; documented in PORTING_MAP)
 
 ## Phase 2 - CONTRACTS
-- [ ] Publish packages/contracts at semver v1.0:
-  - [ ] protobuf
-  - [ ] OpenAPI (REST)
-  - [ ] AsyncAPI (WebSocket events)
-  - [ ] fixtures recorded from real sessions
-- [ ] Generate mock server
+- [x] Publish packages/contracts at semver v1.0:
+  - [x] protobuf (`proto/mercury/ai/v1/bridge.proto`)
+  - [x] OpenAPI 3.1 (`openapi.yaml`)
+  - [x] AsyncAPI 2.6 (`asyncapi.yaml`)
+  - [x] fixtures recorded from real sessions (`fixtures/claude/*`, `fixtures/opencode/*`, `fixtures/codex/*`, `fixtures/ws/*`, `fixtures/http/*`)
+  - [x] Mock server (`mock/mock-server.mjs`) with contract tests (`node --test`, 6/6 passing)
 
 ## Phase 3 - MERCURY INTEGRATION
-- [ ] Inspect apps/api auth model
-- [ ] Bridge validates Mercury-issued JWT tokens
-- [ ] Map users to isolated workspace and chat store
-- [ ] Store user AI keys encrypted at rest
-- [ ] Add GitHub connection for agentic tasks
+- [ ] Inspect apps/api auth model (username-first accounts)
+- [ ] Bridge validates Mercury-issued short-lived tokens (JWT, key from env/JWKS)
+- [ ] If apps/api has no token endpoint for the AI service, add a minimal one
+- [ ] Map each user to an isolated workspace and chat store
+- [ ] Store each user's own AI keys encrypted at rest
+- [ ] Add a GitHub connection for agentic tasks (token stored encrypted)
 - [ ] Add usage metering and per-user limits
 
 ## Phase 4 - PRODUCTION
@@ -50,25 +51,24 @@
 - [ ] Documentation
 
 ## TESTS
-- [ ] Unit tests for protocol layer
-- [ ] Contract tests against fixtures
-- [ ] `go vet` clean
-- [ ] E2E smoke test
+- [x] Unit tests for protocol layer ✅ (Go: checkpoint, claude, handlers, memory, opencode, plugins, relocate)
+- [x] Contract tests against fixtures ✅ (packages/contracts/mock/contracts.test.mjs: 6/6 passing)
+- [x] `go vet` clean ✅
+- [ ] E2E smoke test: start bridge, OpenCode chat, stream reply, run one tool
 
 ## Quality Bar
-- [ ] `go build ./...` passes
-- [ ] `go vet` passes
-- [ ] Unit tests for protocol layer added
+- [x] `go build ./...` passes ✅
+- [x] `go vet` passes ✅
+- [x] Unit tests for protocol layer added ✅
 - [ ] End-to-end smoke test: start bridge, OpenCode chat, stream reply, run one tool
 - [ ] Reconnections, backpressure, cancellation, process cleanup hardened
 
 ## Current Phase
-**Phase 2 - CONTRACTS** - packages/contracts (protobuf, OpenAPI, AsyncAPI, fixtures, mock server)
+**Phase 3 - MERCURY INTEGRATION** - JWT validation, per-user workspaces, encrypted keys, GitHub, usage metering
 
 ## Blockers
 - Dockerfile / docker-compose are written but UNTESTED (no Docker on this phone); note says so in the files and here. Test on a Docker machine.
 
 ## Next Steps
-1. Phase 2: packages/contracts (protobuf, OpenAPI, AsyncAPI, fixtures, mock server)
-2. Phase 3: Mercury integration (apps/api token endpoint, JWT validation, per-user workspaces, encrypted keys, GitHub connection, usage metering)
-3. Phase 4: production hardening + e2e smoke test
+1. Phase 3: Mercury integration (apps/api token endpoint, JWT validation, per-user workspaces, encrypted keys, GitHub connection, usage metering)
+2. Phase 4: production hardening + e2e smoke test

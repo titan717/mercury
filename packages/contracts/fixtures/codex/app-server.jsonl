@@ -1,0 +1,11 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"clientInfo":{"name":"mercury-bridge","version":"1.0.0"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"threads":{},"models":{}}}}
+{"jsonrpc":"2.0","id":2,"method":"thread/start","params":{"cwd":"/home/mercury/projects/demo","model":"gpt-5-codex","approvalPolicy":"on-request"}}
+{"jsonrpc":"2.0","id":2,"result":{"thread":{"id":"thr_01"}}}
+{"jsonrpc":"2.0","method":"thread/event","params":{"threadId":"thr_01","event":{"type":"turn.started"}}}
+{"jsonrpc":"2.0","method":"thread/event","params":{"threadId":"thr_01","event":{"type":"item.started","item":{"id":"it_1","type":"commandExecution","command":"git status --short"}}}}
+{"jsonrpc":"2.0","method":"approval/request","params":{"threadId":"thr_01","requestId":"ap_1","kind":"commandExecution","command":"git status --short"}}
+{"jsonrpc":"2.0","id":3,"method":"approval/respond","params":{"requestId":"ap_1","decision":"approve"}}
+{"jsonrpc":"2.0","method":"thread/event","params":{"threadId":"thr_01","event":{"type":"item.completed","item":{"id":"it_1","type":"commandExecution","exitCode":0,"output":" M src/app.ts"}}}}
+{"jsonrpc":"2.0","method":"thread/event","params":{"threadId":"thr_01","event":{"type":"item.completed","item":{"id":"it_2","type":"agentMessage","text":"One file is modified: `src/app.ts`."}}}}
+{"jsonrpc":"2.0","method":"thread/event","params":{"threadId":"thr_01","event":{"type":"turn.completed","usage":{"inputTokens":540,"outputTokens":88}}}}

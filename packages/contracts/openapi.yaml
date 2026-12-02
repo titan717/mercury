@@ -1,0 +1,553 @@
+openapi: 3.1.0
+info:
+  title: Mercury AI bridge
+  version: 1.0.0
+  summary: The REST surface of the Mercury AI bridge (apps/ai).
+  description: |
+    Every request must be authenticated with the bridge token, either as
+    `Authorization: Bearer <token>` or as the token-derived framed header
+    (see the `bridgeToken` security scheme; the framed header name is derived
+    from the token at bridge start-up).
+
+    Agent surfaces:
+    - `/api/claude/...` — Claude Code (one process per chat, NDJSON stream).
+    - `/api/opencode/x/...` — relayed to the single `opencode serve` (v2 API + SSE).
+    - `/api/codex/...` — relayed to the single `codex app-server` (JSON-RPC).
+
+    WebSocket events live in asyncapi.yaml (`/ws`).
+  license:
+    name: GPL-3.0
+servers:
+  - url: http://127.0.0.1:1234
+    description: Local bridge (default port)
+
+security:
+  - bridgeToken: []
+
+tags:
+  - name: system
+  - name: agents
+  - name: conversations
+  - name: projects
+  - name: files
+  - name: git
+  - name: hub
+
+paths:
+  /api/health:
+    get:
+      tags: [system]
+      operationId: health
+      summary: Liveness probe.
+      responses:
+        "200":
+          description: Bridge is up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: Bridge is up but an agent runtime is degraded.
+  /api/status:
+    get:
+      tags: [system]
+      operationId: getStatus
+      summary: Bridge status: version, sessions, disabled agents, hub state.
+      responses:
+        "200":
+          description: Status document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+  /api/shutdown:
+    post:
+      tags: [system]
+      operationId: shutdown
+      summary: Ask the bridge to exit gracefully.
+      responses:
+        "200": { description: Shutdown accepted. }
+  /api/server/info:
+    get:
+      tags: [system]
+      operationId: serverInfo
+      summary: Server mode info (paths, ports, versions).
+      responses:
+        "200":
+          description: Server info document.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /api/debug/report:
+    get:
+      tags: [system]
+      operationId: debugReport
+      summary: Bundled diagnostics (logs, sessions, environment).
+      responses:
+        "200":
+          description: Debug report.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /api/models:
+    get:
+      tags: [agents]
+      operationId: listModels
+      summary: Models of every enabled agent.
+      responses:
+        "200":
+          description: Model list.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  models:
+                    type: array
+                    items: { $ref: "#/components/schemas/ModelInfo" }
+  /api/models/refresh:
+    post:
+      tags: [agents]
+      operationId: refreshModels
+      summary: Re-fetch model lists from the running agents.
+      responses:
+        "200": { $ref: "#/components/responses/Models" }
+  /api/quotas:
+    get:
+      tags: [agents]
+      operationId: getQuotas
+      summary: Plan usage / quotas (Antigravity, Claude, Codex windows).
+      responses:
+        "200":
+          description: Quota summary per agent.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /api/quotas/refresh:
+    post:
+      tags: [agents]
+      operationId: refreshQuotas
+      summary: Re-fetch quotas.
+      responses:
+        "200": { description: Quota summary per agent. }
+  /api/instances:
+    get:
+      tags: [agents]
+      operationId: listInstances
+      summary: Active agent instances (Antigravity conversations).
+      responses:
+        "200":
+          description: Instance list.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instances:
+                    type: array
+                    items: { $ref: "#/components/schemas/Instance" }
+  /api/instances/{id}:
+    delete:
+      tags: [agents]
+      operationId: terminateInstance
+      summary: Terminate one agent instance.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Terminated. }
+        "404": { description: Unknown instance. }
+  /api/abort:
+    post:
+      tags: [agents]
+      operationId: abort
+      summary: Abort the running turn of a conversation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversationId: { type: string }
+      responses:
+        "200": { description: Abort signalled. }
+
+  /api/conversations:
+    get:
+      tags: [conversations]
+      operationId: listConversations
+      summary: Claude Code conversations (incl. subagent chats).
+      responses:
+        "200":
+          description: Conversation summaries.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items: { $ref: "#/components/schemas/ConversationSummary" }
+  /api/conversations/import:
+    post:
+      tags: [conversations]
+      operationId: importConversation
+      summary: Import a conversation from exported history.
+      responses:
+        "200": { description: Imported. }
+  /api/conversations/restore:
+    post:
+      tags: [conversations]
+      operationId: restoreConversation
+      summary: Restore a conversation from a backup.
+      responses:
+        "200": { description: Restored. }
+
+  /api/system-prompt:
+    get:
+      tags: [conversations]
+      operationId: getSystemPrompt
+      summary: The bridge's global context / system prompt.
+      responses:
+        "200":
+          description: System prompt document.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  prompt: { type: string }
+    post:
+      tags: [conversations]
+      operationId: setSystemPrompt
+      summary: Update the global context / system prompt.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt: { type: string }
+      responses:
+        "200": { description: Updated. }
+
+  /api/projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      summary: Known project directories.
+      responses:
+        "200":
+          description: Projects.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projects:
+                    type: array
+                    items: { $ref: "#/components/schemas/Project" }
+  /api/projects/add:
+    post:
+      tags: [projects]
+      operationId: addProject
+      summary: Add an existing directory as a project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+      responses:
+        "200": { description: Added. }
+  /api/projects/remove:
+    post:
+      tags: [projects]
+      operationId: removeProject
+      summary: Forget a project (files are not touched).
+      responses:
+        "200": { description: Removed. }
+  /api/projects/create:
+    post:
+      tags: [projects]
+      operationId: createProject
+      summary: Create a new project directory.
+      responses:
+        "200": { description: Created. }
+
+  /api/fs/roots:
+    get: { tags: [files], operationId: fsRoots, summary: Browsable roots., responses: { "200": { description: Root list. } } }
+  /api/fs/browse:
+    get: { tags: [files], operationId: fsBrowse, summary: List a directory., responses: { "200": { description: Directory entries. } } }
+  /api/fs/stat:
+    get: { tags: [files], operationId: fsStat, summary: Stat one path., responses: { "200": { description: File details. } } }
+  /api/fs/new:
+    post: { tags: [files], operationId: fsNew, summary: Create a file or folder., responses: { "200": { description: Created. } } }
+  /api/fs/mkdir:
+    post: { tags: [files], operationId: fsMkdir, summary: Create a directory., responses: { "200": { description: Created. } } }
+  /api/fs/rename:
+    post: { tags: [files], operationId: fsRename, summary: Rename a path., responses: { "200": { description: Renamed. } } }
+  /api/fs/chmod:
+    post: { tags: [files], operationId: fsChmod, summary: Change permissions., responses: { "200": { description: Updated. } } }
+  /api/fs/transfer:
+    post: { tags: [files], operationId: fsTransfer, summary: Batch copy / move., responses: { "200": { description: Transfer report. } } }
+  /api/fs/delete:
+    post: { tags: [files], operationId: fsDelete, summary: Batch delete., responses: { "200": { description: Deletion report. } } }
+  /api/fs/compress:
+    post: { tags: [files], operationId: fsCompress, summary: Zip paths., responses: { "200": { description: Archive created. } } }
+  /api/fs/extract:
+    post: { tags: [files], operationId: fsExtract, summary: Unzip an archive., responses: { "200": { description: Extracted. } } }
+  /api/fs/archive/list:
+    post: { tags: [files], operationId: fsArchiveList, summary: List archive contents., responses: { "200": { description: Entries. } } }
+  /api/fs/search:
+    get: { tags: [files], operationId: fsSearch, summary: Search files by name/content., responses: { "200": { description: Results. } } }
+  /api/fs/raw:
+    get: { tags: [files], operationId: fsRaw, summary: Serve one file raw (attachments, images)., responses: { "200": { description: File bytes. } } }
+  /api/fs/site:
+    get: { tags: [files], operationId: fsSite, summary: Serve an html_app page inside its folder., responses: { "200": { description: Page bytes. } } }
+  /api/fs/upload:
+    post: { tags: [files], operationId: fsUpload, summary: Upload a file (multipart)., responses: { "200": { description: Stored. } } }
+  /api/tree:
+    get: { tags: [files], operationId: fileTree, summary: Project file tree., responses: { "200": { description: Tree document. } } }
+  /api/search:
+    get: { tags: [files], operationId: fileSearch, summary: Content search across a project., responses: { "200": { description: Matches. } } }
+  /api/upload:
+    post: { tags: [files], operationId: upload, summary: Upload a chat attachment., responses: { "200": { description: Stored. } } }
+  /api/file/read:
+    get: { tags: [files], operationId: fileRead, summary: Read a text file., responses: { "200": { description: File content. } } }
+  /api/file/save:
+    post: { tags: [files], operationId: fileSave, summary: Save a text file., responses: { "200": { description: Saved. } } }
+  /api/file/patch:
+    post: { tags: [files], operationId: filePatch, summary: Apply a diff patch to a file., responses: { "200": { description: Patched. } } }
+  /api/file/create:
+    post: { tags: [files], operationId: fileCreate, summary: Create a file with content., responses: { "200": { description: Created. } } }
+  /api/file/copy:
+    post: { tags: [files], operationId: fileCopy, summary: Copy a file., responses: { "200": { description: Copied. } } }
+  /api/file/rename:
+    post: { tags: [files], operationId: fileRename, summary: Rename a file., responses: { "200": { description: Renamed. } } }
+  /api/file/delete:
+    post: { tags: [files], operationId: fileDelete, summary: Delete a file., responses: { "200": { description: Deleted. } } }
+  /artifacts/{path}:
+    get:
+      tags: [files]
+      operationId: artifact
+      summary: Chat artifacts (generated files).
+      parameters:
+        - { name: path, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Artifact bytes. }
+  /attachments/{path}:
+    get:
+      tags: [files]
+      operationId: attachment
+      summary: Chat attachments (uploads and saved media).
+      parameters:
+        - { name: path, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Attachment bytes. }
+
+  /api/git/status:
+    get: { tags: [git], operationId: gitStatus, summary: Working tree status., responses: { "200": { description: Status document. } } }
+  /api/git/log:
+    get: { tags: [git], operationId: gitLog, summary: Commit log., responses: { "200": { description: Log entries. } } }
+  /api/git/diff:
+    get: { tags: [git], operationId: gitDiff, summary: Uncommitted diff., responses: { "200": { description: Diff text. } } }
+  /api/git/branches:
+    get: { tags: [git], operationId: gitBranches, summary: Branch list., responses: { "200": { description: Branches. } } }
+  /api/git/init:
+    post: { tags: [git], operationId: gitInit, summary: git init a project., responses: { "200": { description: Initialized. } } }
+  /api/git/clone:
+    post: { tags: [git], operationId: gitClone, summary: Clone a repository (streamed progress)., responses: { "200": { description: Cloned. } } }
+  /api/git/stage:
+    post: { tags: [git], operationId: gitStage, summary: Stage paths., responses: { "200": { description: Staged. } } }
+  /api/git/unstage:
+    post: { tags: [git], operationId: gitUnstage, summary: Unstage paths., responses: { "200": { description: Unstaged. } } }
+  /api/git/discard:
+    post: { tags: [git], operationId: gitDiscard, summary: Discard working tree changes., responses: { "200": { description: Discarded. } } }
+  /api/git/commit:
+    post: { tags: [git], operationId: gitCommit, summary: Commit staged changes., responses: { "200": { description: Committed. } } }
+  /api/git/commit/details:
+    get: { tags: [git], operationId: gitCommitDetails, summary: One commit's details., responses: { "200": { description: Commit document. } } }
+  /api/git/commit/diff:
+    get: { tags: [git], operationId: gitCommitDiff, summary: One file's diff in a commit., responses: { "200": { description: Diff text. } } }
+  /api/git/commit/content:
+    get: { tags: [git], operationId: gitCommitContent, summary: A file's content at a commit., responses: { "200": { description: File content. } } }
+  /api/git/checkout:
+    post: { tags: [git], operationId: gitCheckout, summary: Checkout a branch., responses: { "200": { description: Checked out. } } }
+  /api/git/branch/create:
+    post: { tags: [git], operationId: gitBranchCreate, summary: Create + switch to a branch., responses: { "200": { description: Branch created. } } }
+  /api/git/pull:
+    post: { tags: [git], operationId: gitPull, summary: Pull with rebase., responses: { "200": { description: Pulled. } } }
+  /api/git/push:
+    post: { tags: [git], operationId: gitPush, summary: Push to origin., responses: { "200": { description: Pushed. } } }
+  /api/git/stash:
+    post: { tags: [git], operationId: gitStash, summary: Stash changes., responses: { "200": { description: Stashed. } } }
+  /api/git/stash/pop:
+    post: { tags: [git], operationId: gitStashPop, summary: Pop the stash., responses: { "200": { description: Popped. } } }
+  /api/mcp/config:
+    get: { tags: [hub], operationId: mcpConfig, summary: MCP server presets configuration., responses: { "200": { description: MCP config. } } }
+
+  # ---- passthrough agent surfaces -------------------------------------
+  /api/claude/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [agents]
+      operationId: claudeGet
+      summary: Claude Code sessions API (list, history, settings, usage, fork, rename, delete...).
+      responses:
+        "200": { description: Claude Code response (agent-specific JSON). }
+    post:
+      tags: [agents]
+      operationId: claudePost
+      summary: Claude Code actions (prompt, control responses, model/effort/permission switching).
+      responses:
+        "200": { description: Claude Code response. }
+  /api/opencode/x/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [agents]
+      operationId: opencodeGet
+      summary: Relay to the OpenCode v2 HTTP API (incl. SSE streams).
+      responses:
+        "200": { description: OpenCode response / SSE stream. }
+    post:
+      tags: [agents]
+      operationId: opencodePost
+      summary: Relay to the OpenCode v2 HTTP API (prompt, abort, providers, skills).
+      responses:
+        "200": { description: OpenCode response / SSE stream. }
+  /api/codex/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [agents]
+      operationId: codexPost
+      summary: Relay to the Codex app-server (JSON-RPC: chats, approvals, plan, compact, fork).
+      responses:
+        "200": { description: Codex response. }
+
+  # ---- storage surfaces -------------------------------------------------
+  /api/checkpoints/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get: { tags: [conversations], operationId: checkpoints, summary: Project checkpoints (list/preview/restore)., responses: { "200": { description: Checkpoint API response. } } }
+  /api/memory/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get: { tags: [conversations], operationId: memory, summary: Agent memory + chat history store., responses: { "200": { description: Memory API response. } } }
+  /api/custom-plugins/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get: { tags: [system], operationId: customPlugins, summary: Custom plugins (list/install/update/remove/export)., responses: { "200": { description: Plugin API response. } } }
+  /api/agent-skills/{path}:
+    parameters:
+      - { name: path, in: path, required: true, schema: { type: string } }
+    get: { tags: [system], operationId: agentSkills, summary: Agent skills (add/update/remove/toggle)., responses: { "200": { description: Skills API response. } } }
+
+  # ---- Antigravity ------------------------------------------------------
+  /api/agy/step:
+    post: { tags: [agents], operationId: agyStep, summary: Send a prompt step to an Antigravity conversation (streams over /ws)., responses: { "200": { description: Step accepted. } } }
+  /api/agy/accounts:
+    get: { tags: [agents], operationId: agyAccounts, summary: Antigravity accounts., responses: { "200": { description: Accounts. } } }
+  /api/agy/cli:
+    get: { tags: [agents], operationId: agyCli, summary: Antigravity CLI info (version, install state)., responses: { "200": { description: CLI info. } } }
+  /api/agy/cli/install:
+    post: { tags: [agents], operationId: agyCliInstall, summary: Install the agy CLI., responses: { "200": { description: Install started. } } }
+  /api/agy/cli/update:
+    post: { tags: [agents], operationId: agyCliUpdate, summary: Update the agy CLI., responses: { "200": { description: Update started. } } }
+  /api/agy/hub/diag:
+    get: { tags: [hub], operationId: agyHubDiag, summary: Antigravity hub diagnostics., responses: { "200": { description: Diagnostics. } } }
+  /api/auth/login-url:
+    get: { tags: [hub], operationId: loginUrl, summary: OAuth login URL (Antigravity sign-in)., responses: { "200": { description: URL. } } }
+  /api/auth/start-login:
+    post: { tags: [hub], operationId: startLogin, summary: Start an OAuth login flow., responses: { "200": { description: Flow started. } } }
+  /api/auth/forward-callback:
+    post: { tags: [hub], operationId: forwardCallback, summary: Forward an OAuth callback to the hub., responses: { "200": { description: Callback accepted. } } }
+
+components:
+  securitySchemes:
+    bridgeToken:
+      type: http
+      scheme: bearer
+      description: >
+        The 12-char bridge token. Also accepted as the token-derived framed
+        header. When an agent is disabled the route answers
+        `{"success":false,"disabled":true,...}` with 503.
+  responses:
+    Models:
+      description: Model list.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              models:
+                type: array
+                items: { $ref: "#/components/schemas/ModelInfo" }
+  schemas:
+    Health:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+        version: { type: string }
+        hub: { type: string, enum: [idle, starting, online, error, stopped] }
+    Status:
+      type: object
+      properties:
+        health: { $ref: "#/components/schemas/Health" }
+        sessions:
+          type: array
+          items: { $ref: "#/components/schemas/SessionState" }
+        agents_off: { type: array, items: { type: string } }
+        run_log: { type: string }
+    SessionState:
+      type: object
+      properties:
+        sessionId: { type: string }
+        conversationId: { type: string }
+        status: { type: string }
+        model: { type: string }
+        workspaceDir: { type: string }
+        pid: { type: string }
+        startedAtMs: { type: integer, format: int64 }
+        lastActivityAtMs: { type: integer, format: int64 }
+        seq: { type: integer, format: int64 }
+    ModelInfo:
+      type: object
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        provider: { type: string }
+        supportsThinking: { type: boolean }
+        efforts: { type: array, items: { type: string } }
+    Instance:
+      type: object
+      properties:
+        conversationId: { type: string }
+        model: { type: string }
+        workspaceDir: { type: string }
+        pid: { type: integer }
+        uptimeSeconds: { type: integer }
+        isBusy: { type: boolean }
+    ConversationSummary:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        createdAt: { type: string }
+        lastActivity: { type: string }
+        isRunning: { type: boolean }
+        isSidechain: { type: boolean }
+        parentId: { type: string }
+        agentType: { type: string }
+    Project:
+      type: object
+      properties:
+        name: { type: string }
+        path: { type: string }

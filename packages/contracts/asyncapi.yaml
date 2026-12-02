@@ -1,0 +1,193 @@
+asyncapi: 2.6.0
+info:
+  title: Mercury AI bridge — WebSocket hub
+  version: 1.0.0
+  description: |
+    The bridge exposes one WebSocket at `/ws`. After the upgrade the server
+    sends the current `hub_status` immediately. Clients send small control
+    messages (`ping`, `attach_session`, `abort`) and receive agent output as
+    `bridge_line` frames (one per NDJSON line of the Claude Code stream) plus
+    `bridge_state` lifecycle frames.
+
+    Auth: the same bridge token as the REST API, sent as
+    `Authorization: Bearer <token>` (or the framed header) on the upgrade
+    request. `?hub_csrf=1` additionally asks for the hub CSRF token in
+    `hub_status` (only for trusted local clients).
+
+    OpenCode and Codex do not stream through this hub: OpenCode streams SSE
+    from `/api/opencode/x/...` and Codex answers JSON-RPC on
+    `/api/codex/...`.
+  license:
+    name: GPL-3.0
+servers:
+  local:
+    url: ws://127.0.0.1:1234/ws
+    protocol: ws
+    description: Local bridge (default port), token required.
+channels:
+  /ws:
+    description: The single hub connection. All chats share it; filter by `state.sessionId`.
+    publish:
+      summary: Client → bridge control messages.
+      message:
+        $ref: "#/components/messages/ClientMessage"
+    subscribe:
+      summary: Bridge → client stream, state and hub status.
+      message:
+        oneOf:
+          - $ref: "#/components/messages/HubStatus"
+          - $ref: "#/components/messages/BridgeState"
+          - $ref: "#/components/messages/BridgeLine"
+          - $ref: "#/components/messages/Pong"
+components:
+  messages:
+    ClientMessage:
+      name: clientMessage
+      contentType: application/json
+      payload:
+        type: object
+        required: [type]
+        properties:
+          type:
+            type: string
+            enum: [ping, attach_session, abort]
+          conversationId: { type: string }
+          model: { type: string }
+          prompt: { type: string }
+          workspaceDir: { type: string }
+      examples:
+        - name: attach
+          payload: { type: attach_session, conversationId: conv_123, model: claude-sonnet-4-5 }
+        - name: abort
+          payload: { type: abort, conversationId: conv_123 }
+    HubStatus:
+      name: hubStatus
+      contentType: application/json
+      payload:
+        type: object
+        required: [type, status, port]
+        properties:
+          type: { const: hub_status }
+          status: { type: string, enum: [idle, starting, online, error, stopped] }
+          port: { type: string }
+          csrf_token: { type: string, description: Only when ?hub_csrf=1. }
+          error: { type: string }
+          logs: { type: array, items: { type: string } }
+      examples:
+        - name: online
+          payload: { type: hub_status, status: online, port: "1235", logs: [] }
+    BridgeState:
+      name: bridgeState
+      contentType: application/json
+      payload:
+        type: object
+        required: [type, event, state]
+        properties:
+          type: { const: bridge_state }
+          event: { type: string, enum: [spawned, exited, killed, error] }
+          state:
+            type: object
+            required: [sessionId, status]
+            properties:
+              sessionId: { type: string }
+              conversationId: { type: string }
+              status: { type: string, enum: [spawning, running, idle, exited, error] }
+              model: { type: string }
+              workspaceDir: { type: string }
+              pid: { type: string }
+              startedAtMs: { type: integer, format: int64 }
+              lastActivityAtMs: { type: integer, format: int64 }
+              seq: { type: integer, format: int64 }
+          exit_code: { type: integer }
+          error: { type: string }
+      examples:
+        - name: running
+          payload:
+            type: bridge_state
+            event: spawned
+            state: { sessionId: s1, conversationId: conv_123, status: running, model: claude-sonnet-4-5, pid: "4242", seq: 0 }
+    BridgeLine:
+      name: bridgeLine
+      contentType: application/json
+      payload:
+        type: object
+        required: [type, seq, data]
+        properties:
+          type: { const: bridge_line }
+          seq: { type: integer, format: int64 }
+          data:
+            type: object
+            description: One Claude Code stream-json line (see fixtures/claude/*.ndjson).
+            properties:
+              type: { type: string, enum: [assistant, user, system, result, stream_event] }
+              uuid: { type: string }
+              parentUuid: { type: string }
+              isSidechain: { type: boolean }
+              sessionId: { type: string }
+              message:
+                type: object
+                properties:
+                  role: { type: string }
+                  model: { type: string }
+                  usage:
+                    type: object
+                    additionalProperties: true
+                  content:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type: { type: string, enum: [text, thinking, tool_use, tool_result, image] }
+                        text: { type: string }
+                        thinking: { type: string }
+                        id: { type: string }
+                        name: { type: string }
+                        input: { type: object, additionalProperties: true }
+                        tool_use_id: { type: string }
+              result: { type: string }
+              subtype: { type: string }
+              is_error: { type: boolean }
+            additionalProperties: true
+      examples:
+        - name: assistant text
+          payload:
+            type: bridge_line
+            seq: 3
+            data:
+              type: assistant
+              uuid: a1
+              sessionId: s1
+              message:
+                role: assistant
+                content: [{ type: text, text: "Hello!" }]
+        - name: tool use
+          payload:
+            type: bridge_line
+            seq: 4
+            data:
+              type: assistant
+              uuid: a2
+              message:
+                role: assistant
+                content:
+                  - type: tool_use
+                    id: t1
+                    name: Bash
+                    input: { command: "ls" }
+    Pong:
+      name: pong
+      contentType: application/json
+      payload:
+        type: object
+        required: [type]
+        properties:
+          type: { const: pong }
+      examples:
+        - name: pong
+          payload: { type: pong }
+  securitySchemes:
+    bridgeToken:
+      type: httpApiKey
+      description: Bridge token as `Authorization: Bearer <token>` on the upgrade request.
+      in: header
+      name: Authorization
