@@ -15,7 +15,8 @@ import {
   Wand2,
 } from "lucide-react";
 import { ease, useMotionOK } from "../lib/motion";
-import { dockRoom, dockSettingsTip } from "./mockData";
+import { dockRoom, dockSettingsTip, mercuryProfile } from "./mockData";
+import { MercuryProfileSheet } from "./Profile";
 import { Pressable } from "./components/Pressable";
 import "./tokens.css";
 import "./mercury.css";
@@ -83,6 +84,7 @@ export function MercuryDockRoom() {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<DockMessage[]>([]);
   const [showTip, setShowTip] = useState(true);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const hasDraft = draft.trim().length > 0;
 
@@ -133,9 +135,19 @@ export function MercuryDockRoom() {
             <ChevronLeft size={30} strokeWidth={2.2} aria-hidden />
           </Pressable>
 
-          <span className="mercury-dock-avatar" aria-hidden>
+          <Pressable
+            className="mercury-dock-avatar"
+            aria-label={`View ${mercuryProfile.name}'s profile`}
+            aria-haspopup="dialog"
+            aria-expanded={profileOpen}
+            onClick={() => {
+              setShowTip(false);
+              setProfileOpen(true);
+            }}
+            hapticFeedback={false}
+          >
             {dockRoom.initials}
-          </span>
+          </Pressable>
 
           <div className="mercury-dock-identity">
             <h1 className="mercury-dock-name">{dockRoom.name}</h1>
@@ -280,6 +292,12 @@ export function MercuryDockRoom() {
             )}
           </form>
         </div>
+
+        <AnimatePresence>
+          {profileOpen && (
+            <MercuryProfileSheet onClose={() => setProfileOpen(false)} />
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

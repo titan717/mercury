@@ -23,6 +23,7 @@ import { MercuryHome } from "./mercury/MercuryHome";
 import { MercuryMeetings } from "./mercury/Meetings";
 import { MercuryNotifications } from "./mercury/Notifications";
 import { MercuryDockRoom } from "./mercury/DockRoom";
+import { MercuryProfile } from "./mercury/Profile";
 
 const MomentsPage = lazy(() => import("./routes/moments"));
 const NotesPage = lazy(() => import("./routes/notes"));
@@ -84,7 +85,7 @@ export function App() {
   const token = useSession((s) => s.token);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isMercury = /^\/(?:mercury(?:\/(?:meetings|notifications|docks(?:\/test-ui)?))?|chats|meetings)?\/?$/.test(pathname);
+  const isMercury = /^\/(?:mercury(?:\/(?:meetings|notifications|docks(?:\/test-ui)?|profile(?:\/[a-z0-9_]+)?))?|chats|meetings)?\/?$/.test(pathname);
   const flags = useFlags((s) => s.flags);
   const loadFlags = useFlags((s) => s.load);
   const restore = useSession((s) => s.restore);
@@ -133,6 +134,8 @@ export function App() {
           <Route path="/mercury/notifications" element={<MercuryNotifications />} />
           <Route path="/mercury/docks" element={<Navigate to="/mercury/docks/test-ui" replace />} />
           <Route path="/mercury/docks/test-ui" element={<MercuryDockRoom />} />
+          <Route path="/mercury/profile" element={<Navigate to="/mercury/profile/aryankaushik" replace />} />
+          <Route path="/mercury/profile/:handle" element={<MercuryProfile />} />
           <Route path="/welcome" element={token ? <Navigate to="/chats" replace /> : <Welcome />} />
           <Route path="/login" element={token ? <Navigate to="/chats" replace /> : <Login />} />
           <Route path="/login/classic" element={<Navigate to="/login" replace />} />

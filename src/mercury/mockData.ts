@@ -134,3 +134,14 @@ export const dockSettingsTip = {
   title: "Dock settings",
   body: "Manage your dock here: immersive videos, who can join, moderation and more.",
 } as const;
+
+/** Demo public profile opened from the dock and the preview sheet. */
+export const mercuryProfile = {
+  name: "Aryan Kaushik",
+  handle: "aryankaushik",
+  initials: "AK",
+  verified: true,
+  bio: "Lord is the only truth",
+  location: "India",
+  joined: "Sep 2025",
+} as const;

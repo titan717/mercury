@@ -1,0 +1,538 @@
+/* ---------- profile ---------- */
+
+.mercury-profile-column {
+  background: var(--m-bg);
+}
+
+.mercury-profile-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--m-bg);
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+
+.mercury-profile-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mercury-profile-hero {
+  position: relative;
+  min-height: 100%;
+}
+
+/* CSS-only cover art: a dark cosmos with a warm central glow. */
+.mercury-profile-banner {
+  position: relative;
+  width: 100%;
+  height: 286px;
+  overflow: hidden;
+  background:
+    radial-gradient(48% 46% at 50% 13%, rgba(255, 232, 181, 0.5), transparent 62%),
+    radial-gradient(56% 55% at 50% 23%, rgba(255, 255, 255, 0.13), transparent 66%),
+    radial-gradient(78% 64% at 6% 62%, rgba(51, 74, 190, 0.56), transparent 68%),
+    radial-gradient(84% 70% at 100% 48%, rgba(114, 45, 177, 0.44), transparent 70%),
+    linear-gradient(180deg, #030305 0%, #080713 48%, #040406 100%);
+}
+
+.mercury-profile-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 26%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 72% 18%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 36% 74%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 86% 64%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.4px);
+  background-size: 120px 100px, 170px 130px, 150px 120px, 210px 160px;
+  opacity: 0.55;
+}
+
+.mercury-profile-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, transparent 32%, rgba(0, 0, 0, 0.58) 100%);
+}
+
+.mercury-profile-banner-glow {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  width: 220px;
+  height: 250px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, rgba(255, 244, 214, 0.55), rgba(255, 196, 96, 0.18) 42%, transparent 72%);
+  filter: blur(16px);
+}
+
+.mercury-profile-banner-figure {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 172px;
+  height: 224px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse at 50% 11%, rgba(255, 244, 215, 0.82) 0 10%, transparent 19%),
+    radial-gradient(ellipse at 50% 33%, rgba(255, 235, 190, 0.34) 0 20%, transparent 42%),
+    radial-gradient(ellipse at 50% 78%, rgba(255, 208, 115, 0.22) 0 28%, transparent 62%);
+  filter: blur(9px);
+  opacity: 0.9;
+}
+
+.mercury-profile-banner-streak {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 58%;
+  height: 18px;
+  background: linear-gradient(90deg, transparent, rgba(82, 120, 255, 0.45), rgba(220, 230, 255, 0.26), transparent);
+  filter: blur(7px);
+  transform: rotate(-2deg);
+}
+
+.mercury-profile-actions {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mercury-profile-fab {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--m-white);
+  background: transparent;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+  transition: background var(--m-dur-fast) var(--m-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-profile-sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: -104px;
+  padding-top: 116px;
+  border-radius: 32px 32px 0 0;
+  background: var(--m-bg);
+}
+
+.mercury-profile-avatar {
+  position: absolute;
+  top: -104px;
+  left: 50%;
+  width: 208px;
+  height: 208px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0a0a0c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.mercury-profile-avatar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(255, 255, 255, 0.16), transparent 40%),
+    radial-gradient(ellipse at 50% 100%, #25252b 0 40%, transparent 62%),
+    radial-gradient(ellipse at 50% 44%, #1b1b20 0 32%, transparent 46%),
+    linear-gradient(160deg, #3a3a44 0%, #111114 52%, #050507 100%);
+}
+
+.mercury-profile-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.2px),
+    radial-gradient(circle at 68% 62%, rgba(255, 255, 255, 0.1) 0 1px, transparent 1.2px);
+  background-size: 14px 13px, 19px 17px;
+  opacity: 0.35;
+}
+
+.mercury-profile-avatar-face {
+  position: relative;
+  z-index: 1;
+  font-family: var(--m-font-display);
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.85);
+}
+
+.mercury-profile-body {
+  padding: 0 var(--m-space-6) calc(56px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+
+.mercury-profile-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--m-font-display);
+  font-size: clamp(32px, 9vw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-align: center;
+  color: #ff8f99;
+}
+
+.mercury-profile-name .mercury-verified {
+  width: 22px;
+  height: 22px;
+}
+
+.mercury-profile-name .mercury-verified svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mercury-profile-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 11px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #d2d2da;
+}
+
+.mercury-profile-mark {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #0a0a0c;
+  color: var(--m-white);
+}
+
+.mercury-profile-bio {
+  margin: 18px 0 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.36;
+  letter-spacing: -0.01em;
+  color: #f0f0f4;
+}
+
+.mercury-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #b6b6bf;
+}
+
+.mercury-profile-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mercury-profile-meta svg {
+  color: #d8d8df;
+}
+
+.mercury-profile-dot {
+  padding: 0 2px;
+  color: #72727b;
+}
+
+.mercury-profile-primary {
+  width: 100%;
+  height: 58px;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: var(--m-radius-pill);
+  background: var(--m-white);
+  color: #050507;
+  font-family: var(--m-font-ui);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    filter var(--m-dur-fast) var(--m-ease-out),
+    transform var(--m-dur-fast) var(--m-ease-out);
+}
+
+.mercury-profile-rule {
+  height: 1px;
+  margin-top: 28px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mercury-profile-row {
+  width: 100%;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--m-white);
+  font-family: var(--m-font-ui);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-profile-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.mercury-profile-row > svg:last-child {
+  flex: none;
+  color: var(--m-text-2);
+}
+
+@media (hover: hover) {
+  .mercury-profile-fab:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .mercury-profile-primary:hover {
+    filter: brightness(0.94);
+  }
+
+  .mercury-profile-row:hover {
+    color: #dcdce3;
+  }
+}
+
+/* ---------- profile preview sheet ---------- */
+
+.mercury-profile-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.mercury-profile-preview {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 30px 30px 0 0;
+  background: var(--m-bg);
+  box-shadow: 0 -26px 80px rgba(0, 0, 0, 0.72);
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.mercury-profile-preview::-webkit-scrollbar {
+  display: none;
+}
+
+.mercury-profile-grabber {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 6;
+  width: 42px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: var(--m-radius-pill);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.mercury-profile-preview-hero {
+  position: relative;
+  height: 250px;
+  flex: none;
+}
+
+.mercury-profile-preview-hero .mercury-profile-banner {
+  height: 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+}
+
+.mercury-profile-preview-hero .mercury-profile-avatar {
+  top: auto;
+  bottom: -84px;
+  width: 168px;
+  height: 168px;
+}
+
+.mercury-profile-preview-hero .mercury-profile-avatar-face {
+  font-size: 48px;
+}
+
+.mercury-profile-preview-body {
+  position: relative;
+  z-index: 1;
+  padding: 92px var(--m-space-6) 0;
+  text-align: center;
+}
+
+.mercury-profile-preview-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--m-font-display);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: #ff8f99;
+}
+
+.mercury-profile-preview-name .mercury-verified {
+  width: 20px;
+  height: 20px;
+}
+
+.mercury-profile-preview-name .mercury-verified svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mercury-profile-preview-body .mercury-profile-handle {
+  margin-top: 9px;
+  font-size: 16px;
+}
+
+.mercury-profile-preview-bio {
+  margin: 13px 0 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #f0f0f4;
+}
+
+.mercury-profile-primary.is-preview {
+  height: 56px;
+  margin-top: 20px;
+}
+
+@media (max-width: 380px) {
+  .mercury-profile-banner {
+    height: 258px;
+  }
+
+  .mercury-profile-sheet {
+    margin-top: -92px;
+    padding-top: 104px;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .mercury-profile-avatar {
+    top: -92px;
+    width: 184px;
+    height: 184px;
+  }
+
+  .mercury-profile-avatar-face {
+    font-size: 50px;
+  }
+
+  .mercury-profile-body {
+    padding-left: var(--m-space-5);
+    padding-right: var(--m-space-5);
+  }
+
+  .mercury-profile-name {
+    font-size: 31px;
+  }
+
+  .mercury-profile-handle {
+    font-size: 16px;
+  }
+
+  .mercury-profile-bio {
+    font-size: 17px;
+  }
+
+  .mercury-profile-meta {
+    font-size: 15px;
+  }
+
+  .mercury-profile-primary {
+    height: 54px;
+    font-size: 17px;
+  }
+
+  .mercury-profile-row {
+    height: 70px;
+    font-size: 17px;
+  }
+
+  .mercury-profile-preview-hero {
+    height: 218px;
+  }
+
+  .mercury-profile-preview-hero .mercury-profile-avatar {
+    bottom: -76px;
+    width: 150px;
+    height: 150px;
+  }
+
+  .mercury-profile-preview-hero .mercury-profile-avatar-face {
+    font-size: 42px;
+  }
+
+  .mercury-profile-preview-body {
+    padding-top: 82px;
+    padding-left: var(--m-space-5);
+    padding-right: var(--m-space-5);
+  }
+
+  .mercury-profile-preview-name {
+    font-size: 30px;
+  }
+}

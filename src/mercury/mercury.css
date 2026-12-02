@@ -1450,12 +1450,15 @@
   flex: none;
   display: grid;
   place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: #252529;
   color: #d9d9df;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .mercury-dock-identity {

@@ -10,16 +10,9 @@ import {
   type MercuryNotification,
 } from "./mockData";
 import { Pressable } from "./components/Pressable";
+import { VerifiedBadge } from "./components/VerifiedBadge";
 import "./tokens.css";
 import "./mercury.css";
-
-function VerifiedBadge() {
-  return (
-    <span className="mercury-verified" role="img" aria-label="Verified">
-      <Check size={11} strokeWidth={3.5} aria-hidden />
-    </span>
-  );
-}
 
 function NotifAvatar({ item }: { item: MercuryNotification }) {
   return (
