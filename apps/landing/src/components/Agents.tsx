@@ -12,9 +12,9 @@ const EFFORT = ["low", "medium", "high"] as const;
 
 type Line = { k: "you" | "think" | "tool" | "ok" | "ask" | "diff+" | "diff-" | "sub" | "done" | "dim"; t: string };
 
-const SCRIPT = (effort: string): Line[] => [
+const SCRIPT = (agent: string, effort: string): Line[] => [
   { k: "you", t: "fix the failing date test and open a diff" },
-  { k: "think", t: `thinking · effort ${effort}` },
+  { k: "think", t: `${agent} · thinking · effort ${effort}` },
   { k: "tool", t: "read  src/lib/time.test.ts" },
   { k: "tool", t: "read  src/lib/time.ts" },
   { k: "dim", t: "expected '20:41', got '8:41 PM' — locale leaks into the formatter" },
@@ -54,11 +54,11 @@ export function Agents() {
     );
     timers.current.push(window.setTimeout(then, (ls.length + 1) * gap));
   };
-  const run = () => {
+  const run = (a = agent, e = effort) => {
     clear();
     setLines([]);
     setState("run");
-    play(SCRIPT(EFFORT[effort]), () => setState("ask"));
+    play(SCRIPT(AGENTS[a].label.toLowerCase(), EFFORT[e]), () => setState("ask"));
   };
   const approve = (yes: boolean) => {
     if (state !== "ask") return;
@@ -119,7 +119,7 @@ export function Agents() {
           <div className="term-top">
             <div className="term-tabs" role="tablist" aria-label="Agent">
               {AGENTS.map((a, i) => (
-                <button key={a.id} type="button" role="tab" aria-selected={agent === i} className={agent === i ? "is-on" : ""} onClick={() => { setAgent(i); sound.blip(1300, 0.02); }}>
+                <button key={a.id} type="button" role="tab" aria-selected={agent === i} className={agent === i ? "is-on" : ""} onClick={() => { if (i !== agent) { setAgent(i); sound.blip(1300, 0.02); run(i, effort); } }}>
                   {a.label}
                 </button>
               ))}
@@ -152,14 +152,14 @@ export function Agents() {
               <span className="mono">EFFORT</span>
               <div className="effort-steps" role="radiogroup" aria-label="Reasoning effort">
                 {EFFORT.map((e, i) => (
-                  <button key={e} type="button" role="radio" aria-checked={effort === i} className={i <= effort ? "is-on" : ""} onClick={() => setEffort(i)}>
+                  <button key={e} type="button" role="radio" aria-checked={effort === i} className={i <= effort ? "is-on" : ""} onClick={() => { setEffort(i); sound.blip(700 + i * 300, 0.02); }}>
                     <span className="sr-only">{e}</span>
                   </button>
                 ))}
               </div>
               <span className="mono effort-v">{EFFORT[effort]}</span>
             </div>
-            <button type="button" className="btn btn-line term-run" onClick={run} data-magnetic>
+            <button type="button" className="btn btn-line term-run" onClick={() => run()} data-magnetic>
               <span className="btn-roll" data-label={state === "idle" ? "Run" : "Run again"}>
                 <span>{state === "idle" ? "Run" : "Run again"}</span>
               </span>

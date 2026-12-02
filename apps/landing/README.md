@@ -50,5 +50,6 @@ If WebAssembly can't load, `src/lib/engine.ts` falls back to a TypeScript copy o
 | `C D V O W K` | Open a folder in the index |
 | `R` | Run the agent demo again |
 | `Y` / `N` | Approve or deny the agent's edit |
+| `?` | Show every shortcut |
 
 Motion respects `prefers-reduced-motion`.

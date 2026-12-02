@@ -437,6 +437,7 @@ export function Footer() {
           <span className="mono">KEYS</span>
           <span><kbd>P</kbd> phosphor</span>
           <span><kbd>M</kbd> sound</span>
+          <span><kbd>?</kbd> all keys</span>
           <span><kbd>⌘K</kbd> in the app</span>
         </div>
       </div>

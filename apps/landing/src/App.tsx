@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Agents } from "./components/Agents";
-import { Boot, Cursor, Nav, Rail } from "./components/Chrome";
+import { Boot, Cursor, Keys, Nav, Rail } from "./components/Chrome";
 import { Hero } from "./components/Hero";
 import { Index } from "./components/Index";
 import { Faq, Footer, Open, Plug, Spec, Ticker } from "./components/Rest";
@@ -54,6 +54,7 @@ export function App() {
       <Nav />
       <Rail />
       <Cursor />
+      <Keys />
       <main id="main">
         <Hero phosphor={phosphor} setPhosphor={setPhosphor} ready={booted} />
         <Ticker />

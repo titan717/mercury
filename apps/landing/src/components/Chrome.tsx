@@ -259,3 +259,61 @@ export function Boot({ onDone }: { onDone(): void }) {
     </div>
   );
 }
+
+const KEYMAP: [string, string][] = [
+  ["P", "Next phosphor"],
+  ["1 – 4", "Ember · Amber · Pearl · Signal"],
+  ["M", "Sound on / off"],
+  ["C D V O W K", "Open a folder in the index"],
+  ["R", "Run the agent demo"],
+  ["Y / N", "Approve or deny an edit"],
+  ["?", "This panel"],
+  ["ESC", "Close"],
+];
+
+/** Keyboard map, opened with "?". */
+export function Keys() {
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  useKey("?", () => setOpen((v) => !v));
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    const on = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", on);
+    sound.blip(880, 0.03);
+    return () => {
+      removeEventListener("keydown", on);
+      prev?.focus?.();
+    };
+  }, [open]);
+  return (
+    <>
+      <button type="button" className="keys-fab mono" onClick={() => setOpen(true)} aria-label="Keyboard shortcuts">
+        <kbd>?</kbd>
+        <span>KEYS</span>
+      </button>
+      {open && (
+        <div className="keys" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={() => setOpen(false)}>
+          <div ref={panel} className="keys-panel" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+            <div className="keys-top mono">
+              <span>KEYMAP</span>
+              <span className="leader" />
+              <button type="button" onClick={() => setOpen(false)}>[ ESC ]</button>
+            </div>
+            <dl>
+              {KEYMAP.map(([k, v]) => (
+                <div key={k}>
+                  <dt><kbd>{k}</kbd></dt>
+                  <span className="leader" aria-hidden="true" />
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
