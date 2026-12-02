@@ -1,12 +1,31 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { PHOSPHORS } from "../lib/crt";
-import { useKey } from "../lib/hooks";
+import { prefersReducedMotion, useKey } from "../lib/hooks";
+import { gsap } from "../lib/scroll";
 import { sound } from "../lib/sound";
 import { Btn, Cur, scrollToId } from "./Chrome";
 import { Crt, type CrtHandle } from "./Crt";
 
 export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPhosphor(id: string): void; ready: boolean }) {
   const crt = useRef<CrtHandle>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  // CRT power-off as the hero scrolls away: the picture squeezes to a line, then a dot.
+  useEffect(() => {
+    const el = stage.current?.querySelector<HTMLElement>(".crt-glass");
+    if (!el || prefersReducedMotion() || matchMedia("(max-width: 900px)").matches) return;
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: "#top", start: "30% top", end: "72% top", scrub: 0.4 },
+    });
+    tl.fromTo(el, { clipPath: "inset(0% 0% 0% 0%)", filter: "brightness(1)" }, { clipPath: "inset(49.5% 0% 49.5% 0%)", filter: "brightness(2.4)", ease: "power2.in", duration: 0.6, immediateRender: false })
+      .to(el, { clipPath: "inset(49.5% 49.5% 49.5% 49.5%)", ease: "power1.in", duration: 0.3 })
+      .to(el, { opacity: 0, duration: 0.1 });
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+      gsap.set(el, { clearProps: "all" });
+    };
+  }, []);
   const cycle = () => {
     const i = PHOSPHORS.findIndex((p) => p.id === phosphor);
     const next = PHOSPHORS[(i + 1) % PHOSPHORS.length];
@@ -52,7 +71,7 @@ export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPh
           </ul>
         </div>
 
-        <div className="hero-stage">
+        <div ref={stage} className="hero-stage">
           <div className="monitor">
             <div className="monitor-top mono" aria-hidden="true">
               <span>ORBIT-1</span>
