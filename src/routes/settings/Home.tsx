@@ -12,6 +12,7 @@ import { StyledName } from "../profile/NameStyle";
 
 const ITEMS = [
   { to: "/settings/account", label: "Account", icon: <UserIcon />, keys: "profile username email password devices" },
+  { to: "/friends/add", label: "Add friends", icon: <UserPlus />, keys: "friends add people invite username search" },
   { to: "/settings/privacy", label: "Privacy", icon: <ShieldCheck />, keys: "read receipts typing online" },
   { to: "/settings/notifications", label: "Notifications", icon: <Bell />, keys: "alerts sounds" },
   { to: "/settings/appearance", label: "Appearance", icon: <Palette />, keys: "theme colors accent clock haptics icon wallpaper" },

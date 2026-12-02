@@ -29,6 +29,10 @@ export interface Routes {
   "GET /v1/users/search": { query: { q: string }; res: User[] };
   "GET /v1/users/:username": { res: User };
 
+  "GET /v1/friends": { res: User[] };
+  "POST /v1/friends": { body: { user_id: string }; res: { ok: true } };
+  "DELETE /v1/friends/:id": { res: { ok: true } };
+
   "GET /v1/conversations": { res: Conversation[] };
   "POST /v1/conversations/dm": { body: { user_id: string }; res: Conversation };
   "POST /v1/conversations/group": { body: { title: string; member_ids: string[] }; res: Conversation };

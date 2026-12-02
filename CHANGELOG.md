@@ -4,6 +4,9 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 
 ## [Unreleased]
 
+### Added
+- **Add friends screen (`/friends/add`)**: search friends by name and anyone by @username, "Add by username" shortcut, a People card with Add buttons, and the friends list with a live count badge and a "No friends match" empty state. Backed by new `GET/POST/DELETE /v1/friends` endpoints in the mock API (demo db bumped to v3) and a `useFriends` store. Reachable from Profile → "Add friends".
+
 ### Polish (P9)
 - Removed the last glass blurs (`backdrop-filter`) from headers, the day separator, modal scrims, the vault viewer, call labels and moments chips. Surfaces are solid now.
 - Removed gradient text. `.grad-text` is solid accent, and the Grace "live" label pulses its opacity instead of using a shimmering gradient clip.

@@ -378,7 +378,7 @@ export function Shell() {
   const atChatList = /^\/chats\/?$/.test(loc.pathname);
   const atChats = /^\/(chats|home)\/?$/.test(loc.pathname);
   // Settings subpages, share and what's-new are full-screen on phones.
-  const fullScreen = narrow && (/^\/settings\/.+/.test(loc.pathname) || /^\/(share|whats-new)/.test(loc.pathname));
+  const fullScreen = narrow && (/^\/settings\/.+/.test(loc.pathname) || /^\/(share|whats-new|friends\/add)/.test(loc.pathname));
   const showBottom = mode === "bottom" && !fullScreen;
   // What's new opens once after an update; brand-new accounts start on the current version.
   const seen = useSettings((s) => s.whatsNewSeen);

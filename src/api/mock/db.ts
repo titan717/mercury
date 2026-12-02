@@ -77,6 +77,8 @@ export interface MockDB {
   attachments: Record<string, Attachment>;
   invites: Record<string, string>;
   blocked: string[];
+  /** User ids that accepted each other as friends. */
+  friends: string[];
   seeded_at: string;
 }
 
@@ -126,6 +128,7 @@ function seed(): MockDB {
   const leo = "u_leo";
   const sofia = "u_sofia";
   const dev = "u_dev";
+  const athul = "u_athul";
 
   const user = (id: string, username: string, display_name: string, about: string, status: string, email: string): User => ({
     id,
@@ -149,6 +152,7 @@ function seed(): MockDB {
     user(leo, "leo", "Leo Martins", "Music + pixels.", "Making noise", "leo@secrets.demo"),
     user(sofia, "sofia", "Sofia Reyes", "Founder at Indie Makers.", "Shipping", "sofia@secrets.demo"),
     user(dev, "dev", "Dev Sharma", "Backend gremlin. Ask me about queues.", "Deep work", "dev@secrets.demo"),
+    user(athul, "ogathul", "Athul Sudheesh", "Tinkering with radios and Rust.", "On air", "athul@secrets.demo"),
   ];
 
   const conversations: MockConversation[] = [
@@ -296,7 +300,7 @@ function seed(): MockDB {
   ];
 
   return {
-    v: 2,
+    v: 3,
     session: false,
     me,
     users,
@@ -310,6 +314,7 @@ function seed(): MockDB {
     attachments: { [photo.id]: photo, [photo2.id]: photo2 },
     invites: { d_night: "OWLS-9F2K", d_indie: "MAKERS-4Q", d_design: "LAB-7X" },
     blocked: [],
+    friends: [],
     seeded_at: nowIso(),
   };
 }
@@ -322,7 +327,7 @@ export function getDB(): MockDB {
     const raw = localStorage.getItem(MOCK_DB_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as MockDB;
-      if (parsed?.v === 2) {
+      if (parsed?.v === 3) {
         cache = parsed;
         return cache;
       }

@@ -34,6 +34,14 @@ Auth: `Authorization: Bearer <token>`. Errors: `{ "error": string, "message": st
 | GET | `/v1/users/search` | `?q=` | `User[]` |
 | GET | `/v1/users/:username` | — | `User` |
 
+## Friends
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| GET | `/v1/friends` | — | `User[]` |
+| POST | `/v1/friends` | `{ user_id }` | `{ ok: true }` |
+| DELETE | `/v1/friends/:id` | — | `{ ok: true }` |
+
 ## Conversations and messages
 
 | Method | Path | Body / query | Response |

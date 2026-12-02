@@ -211,6 +211,30 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
     }
   }
 
+  /* ----------------------------------------------------------------- friends */
+
+  if (seg[1] === "friends") {
+    const { db, me } = requireSession();
+    if (m === "GET" && !seg[2]) {
+      return db.friends.map((id) => db.users.find((u) => u.id === id)).filter((u): u is User => !!u);
+    }
+    if (m === "POST") {
+      const { user_id } = bodyOf<{ user_id?: string }>(opts);
+      if (!user_id || user_id === me.id) throw bad("Pick someone else to add.");
+      if (db.friends.includes(user_id)) throw bad("You’re already friends.", "already_friends");
+      const u = db.users.find((x) => x.id === user_id);
+      if (!u) throw notFound("User not found");
+      db.friends.push(user_id);
+      saveDB();
+      return { ok: true };
+    }
+    if (m === "DELETE" && seg[2]) {
+      db.friends = db.friends.filter((id) => id !== seg[2]);
+      saveDB();
+      return { ok: true };
+    }
+  }
+
   if (m === "GET" && seg[1] === "presence") {
     requireSession();
     const ids = (q("ids") ?? "").split(",").filter(Boolean);

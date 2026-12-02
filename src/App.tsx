@@ -34,6 +34,7 @@ const NotificationsPage = lazy(() => import("./routes/notifications/Notification
 const WhatsNewPage = lazy(() => import("./routes/WhatsNew").then((m) => ({ default: m.WhatsNewPage })));
 const SettingsPage = lazy(() => import("./routes/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const CallOverlay = lazy(() => import("./routes/calls/CallOverlay").then((m) => ({ default: m.CallOverlay })));
+const AddFriendsPage = lazy(() => import("./routes/friends/AddFriendsPage").then((m) => ({ default: m.AddFriendsPage })));
 
 function useAppearance() {
   const v = useSettings(
@@ -149,6 +150,8 @@ export function App() {
             <Route path="/docks/:id/:channelId" element={flags.docks ? <DocksPage /> : <Navigate to="/chats" replace />} />
             <Route path="/ai/*" element={flags.ai ? <AiPage /> : <Navigate to="/chats" replace />} />
             <Route path="/share" element={<ShareProfilePage />} />
+            <Route path="/friends" element={<Navigate to="/friends/add" replace />} />
+            <Route path="/friends/add" element={<AddFriendsPage />} />
             <Route path="/whats-new" element={<WhatsNewPage />} />
             <Route path="/profile" element={<SettingsPage />} />
             <Route path="/settings/*" element={<SettingsPage />} />
