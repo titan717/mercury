@@ -87,7 +87,7 @@ export const Crt = forwardRef<CrtHandle, Props>(function Crt({ phosphor, onPhosp
         const msg = arg || "ship the beta tonight?";
         push(`PLAIN  "${msg.slice(0, 40)}"`, "dim");
         push(`SEALED ${sealText(msg).slice(0, 40)}`);
-        push("ONLY THE PEOPLE IN THIS CHAT CAN OPEN IT.", "dim");
+        push("ONE ENVELOPE. E2EE ROLLING OUT.", "dim");
         s.spin += 2.2;
         break;
       }
@@ -281,8 +281,11 @@ export const Crt = forwardRef<CrtHandle, Props>(function Crt({ phosphor, onPhosp
       c.fillStyle = "rgba(255,255,255,0.95)";
       c.fillText("MERCURY", padX, top);
       c.fillStyle = "rgba(255,255,255,0.5)";
-      const mid = `ORBIT VIEW · ${eng?.kind === "wasm" ? "RUST/WASM" : "JS"} · ${cols}x${rows}`;
-      c.fillText(mid, (W - c.measureText(mid).width) / 2, top);
+      const kind = eng?.kind === "wasm" ? "RUST/WASM" : "JS";
+      let mid = `ORBIT VIEW · ${kind} · ${cols}x${rows}`;
+      const room = W - padX * 2 - c.measureText("MERCURY").width - c.measureText(clock).width - cw * 4;
+      if (c.measureText(mid).width > room) mid = kind;
+      if (c.measureText(mid).width <= room) c.fillText(mid, (W - c.measureText(mid).width) / 2, top);
       c.fillText(clock, W - padX - c.measureText(clock).width, top);
       c.fillStyle = "rgba(255,255,255,0.18)";
       c.fillRect(padX, top + ch * 1.25, W - padX * 2, 1);
@@ -322,13 +325,16 @@ export const Crt = forwardRef<CrtHandle, Props>(function Crt({ phosphor, onPhosp
         c.fillStyle = "rgba(255,255,255,0.95)";
         c.fillRect(curX + 1, py, cw * 0.95, ch * 0.92);
       }
+      const hint = W < 520 ? "[P]" : "[P] PHOSPHOR";
+      const hintW = c.measureText(hint).width;
       if (!typed) {
         c.fillStyle = "rgba(255,255,255,0.32)";
-        c.fillText(s.focused ? "type help" : "click to type · drag to rotate", curX + cw * 2, py);
+        let ph = s.focused ? "type help" : W < 520 ? "tap to type" : "click to type · drag to rotate";
+        if (curX + cw * 2 + c.measureText(ph).width > W - padX - hintW - cw * 2) ph = "type help";
+        c.fillText(ph, curX + cw * 2, py);
       }
-      const hint = "[P] PHOSPHOR";
       c.fillStyle = "rgba(255,255,255,0.4)";
-      c.fillText(hint, W - padX - c.measureText(hint).width, py);
+      c.fillText(hint, W - padX - hintW, py);
 
       if (crt.webgl) crt.present(t);
     };

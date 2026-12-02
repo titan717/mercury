@@ -5,7 +5,7 @@ import { gsap, ScrollTrigger } from "../lib/scroll";
 import { APP_URL, Btn, Cur, Mark, scrollToId } from "./Chrome";
 
 /* ---------------- Ticker ---------------- */
-const TICK = ["SEALED BY DEFAULT", "DOCKS FOR YOUR PEOPLE", "AGENTS ON CALL", "ANY MODEL, YOUR KEY", "VOICE + VIDEO", "NOTES · TASKS · VAULT", "⌘K TO ANYWHERE"];
+const TICK = ["END-TO-END BY DESIGN", "DOCKS FOR YOUR PEOPLE", "AGENTS ON CALL", "ANY MODEL, YOUR KEY", "VOICE + VIDEO", "NOTES · TASKS · VAULT", "⌘K TO ANYWHERE"];
 
 export function Ticker() {
   const row = useRef<HTMLDivElement>(null);
@@ -255,7 +255,7 @@ export function Spec() {
 
 /* ---------------- FAQ ---------------- */
 const FAQ = [
-  ["Is it end-to-end encrypted?", "Every message body goes through one sealing envelope before it is sent, so the relay only handles sealed data. Full end-to-end encryption is rolling out now, and the code is public for you to check."],
+  ["Is it end-to-end encrypted?", "It is built for it. Every message body passes through one sealing envelope, the only code in the app that reads or writes your words, and end-to-end encryption is being built into that envelope now. Until it ships, treat Mercury as a preview. The code is public, so you can check."],
   ["Which AI agents can I use?", "OpenCode, Claude Code and Codex, through a small Go bridge. You see their thinking as it streams, approve tool calls, answer their questions and review diffs."],
   ["Do I have to pay for a model?", "No. Use a free local model through Ollama, or bring a key from Gemini, OpenRouter, or any OpenAI- or Anthropic-compatible provider. Keys are saved on your device."],
   ["What are Docks?", "Docks are communities: a space with channels, roles and invites. Run one for a team, a class or a group of friends."],

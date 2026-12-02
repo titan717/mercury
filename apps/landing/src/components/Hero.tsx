@@ -46,7 +46,7 @@ export function Hero({ phosphor, setPhosphor, ready }: { phosphor: string; setPh
             </Btn>
           </div>
           <ul className="hero-checks mono" aria-label="Highlights">
-            <li>Sealed by default</li>
+            <li>Built for end-to-end encryption</li>
             <li>OpenCode, Claude Code, Codex</li>
             <li>Your keys, any provider</li>
           </ul>

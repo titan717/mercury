@@ -70,7 +70,21 @@ export function Nav() {
   const [active, setActive] = useState<string>("");
   const [snd, setSnd] = useState(sound.enabled);
   const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
   useEffect(() => sound.subscribe(setSnd), []);
+  useEffect(() => {
+    if (!menu) return;
+    const lenis = (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
+    lenis?.stop();
+    document.body.style.overflow = "hidden";
+    const on = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    addEventListener("keydown", on);
+    return () => {
+      lenis?.start();
+      document.body.style.overflow = "";
+      removeEventListener("keydown", on);
+    };
+  }, [menu]);
   useKey("m", () => sound.toggle());
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
@@ -121,7 +135,52 @@ export function Nav() {
         <Btn href="#open" onClick={() => scrollToId("open")} kbd="↵">
           Open Mercury
         </Btn>
+        <button type="button" className="nav-menu mono" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu((v) => !v)}>
+          {menu ? "[ CLOSE ]" : "[ MENU ]"}
+        </button>
       </div>
+      {menu && (
+        <nav id="menu" className="menu" aria-label="Sections">
+          <div className="menu-top mono">
+            <span>~/MERCURY</span>
+            <span className="leader" />
+            <span>{SECTIONS.length} ENTRIES</span>
+          </div>
+          <ul>
+            {SECTIONS.map((x, i) => (
+              <li key={x.id} style={{ ["--i" as string]: i }}>
+                <a
+                  href={`#${x.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenu(false);
+                    setTimeout(() => scrollToId(x.id), 60);
+                  }}
+                >
+                  <span className="mono">{x.n}</span>
+                  <span className="menu-l">{x.label}</span>
+                  <span className="leader" />
+                  <span className="mono">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="menu-cta">
+            <Btn
+              onClick={() => {
+                setMenu(false);
+                setTimeout(() => scrollToId("open"), 60);
+              }}
+              kbd="↵"
+            >
+              Open Mercury
+            </Btn>
+          </div>
+          <button type="button" className="menu-sound mono" onClick={() => sound.toggle()} aria-pressed={snd}>
+            <span className={`led ${snd ? "is-on" : ""}`} /> SOUND {snd ? "ON" : "OFF"}
+          </button>
+        </nav>
+      )}
     </header>
   );
 }

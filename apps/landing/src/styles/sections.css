@@ -2110,3 +2110,50 @@ kbd {
 .st-w.em {
   text-shadow: none;
 }
+.seal-try {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line-2);
+  padding: 0 12px;
+  height: 44px;
+  color: var(--ember);
+  transition: border-color var(--t-fast);
+}
+.seal-try:focus-within {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px var(--ember-tint);
+}
+.seal-try input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font: inherit;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.8125rem;
+}
+.seal-note {
+  margin: -10px 0 0;
+  color: var(--ink-4);
+  font-size: 0.625rem;
+}
+@media (max-width: 900px) {
+  .seal-try {
+    height: 38px;
+  }
+  .seal-note {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .relay-box {
+    grid-template-columns: 1fr;
+  }
+  .relay-key {
+    text-align: left;
+  }
+}
