@@ -121,3 +121,16 @@ export const weekNotifications: MercuryNotification[] = [
     action: "Message",
   },
 ];
+
+/** Demo dock room shown from the Docks tab. */
+export const dockRoom = {
+  name: "Test ui",
+  initials: "TU",
+  memberLabel: "1 member",
+  sentAt: "7:16 AM",
+} as const;
+
+export const dockSettingsTip = {
+  title: "Dock settings",
+  body: "Manage your dock here: immersive videos, who can join, moderation and more.",
+} as const;

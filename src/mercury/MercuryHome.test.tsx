@@ -40,11 +40,11 @@ describe("Mercury home", () => {
     );
 
     const chats = screen.getByRole("button", { name: "Chats" });
-    const docks = screen.getByRole("button", { name: "Docks" });
+    const workspace = screen.getByRole("button", { name: "Workspace" });
 
-    await user.click(docks);
+    await user.click(workspace);
 
-    expect(docks).toHaveAttribute("aria-current", "page");
+    expect(workspace).toHaveAttribute("aria-current", "page");
     expect(chats).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("heading", { name: "Mercury" })).toBeInTheDocument();
   });
