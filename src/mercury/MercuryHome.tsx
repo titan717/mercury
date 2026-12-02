@@ -9,13 +9,14 @@ import { EmptyChats } from "./components/EmptyChats";
 import { ChatList } from "./components/ChatList";
 import { AskPill } from "./components/AskPill";
 import { Fab } from "./components/Fab";
-import { BottomNav, type TabId } from "./components/BottomNav";
+import { BottomNav } from "./components/BottomNav";
+import { useMercuryTab } from "./useMercuryTab";
 import "./tokens.css";
 import "./mercury.css";
 
 export function MercuryHome() {
   const motionOK = useMotionOK();
-  const [activeTab, setActiveTab] = useState<TabId>("chats");
+  const { active: activeTab, select: handleTab } = useMercuryTab("chats");
   const [askHidden, setAskHidden] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
@@ -95,7 +96,7 @@ export function MercuryHome() {
           <Fab />
         </div>
 
-        <BottomNav active={activeTab} onChange={setActiveTab} />
+        <BottomNav active={activeTab} onChange={handleTab} />
       </div>
     </div>
   );

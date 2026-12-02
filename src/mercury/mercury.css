@@ -7,7 +7,7 @@
   justify-content: center;
   background: var(--m-bg);
   color: var(--m-text);
-  font-family: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--m-font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -71,11 +71,11 @@
 
 .mercury-wordmark {
   margin: 0;
-  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--m-font-display);
   font-size: var(--m-font-2xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.05em;
   color: var(--m-text);
   white-space: nowrap;
 }
@@ -310,11 +310,11 @@
 
 .mercury-empty-title {
   margin: var(--m-space-6) 0 0;
-  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--m-font-display);
   font-size: var(--m-font-xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
   color: var(--m-text);
 }
 
@@ -604,5 +604,431 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- meetings ---------- */
+
+.mercury-meetings-scroll {
+  padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+}
+
+.mercury-meetings-header {
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+}
+
+.mercury-meetings-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--m-space-3);
+  margin-bottom: 16px;
+}
+
+.mercury-meetings-mark,
+.mercury-meetings-date {
+  font-family: var(--m-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-text-3);
+}
+
+.mercury-meetings-date {
+  letter-spacing: 0.08em;
+}
+
+.mercury-meetings-title {
+  margin: 0;
+  font-family: var(--m-font-display);
+  font-size: var(--m-font-3xl);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: var(--m-text);
+  font-optical-sizing: auto;
+}
+
+/* ---------- action tiles ---------- */
+
+.mercury-meeting-actions {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--m-space-3);
+}
+
+.mercury-tile {
+  position: relative;
+  width: 100%;
+  min-height: 164px;
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--m-space-5);
+  text-align: left;
+  border-radius: 26px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--m-dur-fast) var(--m-ease-out),
+    border-color var(--m-dur-fast) var(--m-ease-out),
+    box-shadow var(--m-dur-base) var(--m-ease-out);
+}
+
+.mercury-tile-new {
+  background: var(--m-white);
+  color: var(--m-black);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 22px 46px rgba(0, 0, 0, 0.42);
+}
+
+.mercury-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--m-space-3);
+}
+
+.mercury-tile-icon {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--m-text);
+}
+
+.mercury-tile-icon-dark {
+  background: var(--m-black);
+  color: var(--m-white);
+}
+
+.mercury-tile-icon-join {
+  background: var(--m-accent-soft);
+  color: var(--m-accent);
+}
+
+.mercury-tile-arrow {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.mercury-tile-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mercury-tile-title {
+  font-family: var(--m-font-display);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.mercury-tile-sub {
+  font-size: var(--m-font-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: rgba(0, 0, 0, 0.52);
+}
+
+.mercury-tile-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--m-space-3);
+}
+
+.mercury-tile-dark {
+  min-height: 158px;
+  background: var(--m-surface-1);
+  border: 1px solid var(--m-border);
+  color: var(--m-text);
+}
+
+.mercury-tile-dark .mercury-tile-title {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+
+.mercury-tile-dark .mercury-tile-sub {
+  font-size: 13px;
+  color: var(--m-text-2);
+}
+
+@media (hover: hover) {
+  .mercury-tile-new:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 26px 56px rgba(0, 0, 0, 0.5);
+  }
+
+  .mercury-tile-dark:hover {
+    background: #1b1b21;
+    border-color: var(--m-border-strong);
+  }
+}
+
+/* ---------- recent ---------- */
+
+.mercury-recent {
+  margin-top: 42px;
+}
+
+.mercury-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--m-space-4);
+}
+
+.mercury-recent-title {
+  margin: 0;
+  font-family: var(--m-font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--m-text);
+}
+
+.mercury-segment {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--m-radius-pill);
+  background: var(--m-surface-1);
+  border: 1px solid var(--m-border);
+}
+
+.mercury-segment-btn {
+  position: relative;
+  min-width: 60px;
+  height: 32px;
+  padding: 0 14px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--m-radius-pill);
+  background: transparent;
+  color: var(--m-text-2);
+  font-family: var(--m-font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  transition: color var(--m-dur-fast) var(--m-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mercury-segment-btn.is-active {
+  color: var(--m-black);
+}
+
+.mercury-segment-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--m-radius-pill);
+  background: var(--m-white);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.mercury-segment-label {
+  position: relative;
+  z-index: 1;
+}
+
+.mercury-day-label {
+  margin: 24px 0 10px;
+  font-family: var(--m-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--m-text-3);
+}
+
+.mercury-meeting-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mercury-meeting-row {
+  width: 100%;
+  min-height: 78px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  border-radius: 20px;
+  background: var(--m-surface-1);
+  border: 1px solid var(--m-border);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--m-dur-fast) var(--m-ease-out),
+    border-color var(--m-dur-fast) var(--m-ease-out);
+}
+
+.mercury-meeting-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--m-accent-soft);
+  color: var(--m-accent);
+}
+
+.mercury-meeting-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mercury-meeting-name {
+  font-size: var(--m-font-md);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--m-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mercury-meeting-meta {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--m-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mercury-meeting-call {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--m-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--m-text);
+}
+
+@media (hover: hover) {
+  .mercury-meeting-row:hover {
+    background: #1b1b21;
+    border-color: var(--m-border-strong);
+  }
+}
+
+.mercury-history-link {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: var(--m-radius-md);
+  color: var(--m-text-2);
+  font-size: var(--m-font-sm);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--m-dur-fast) var(--m-ease-out);
+}
+
+.mercury-history-link:hover {
+  color: var(--m-text);
+}
+
+/* ---------- recent empty state ---------- */
+
+.mercury-meetings-empty {
+  margin-top: 24px;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: 20px;
+  background: var(--m-surface-1);
+  border: 1px dashed var(--m-border-strong);
+}
+
+.mercury-meetings-empty-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--m-text-2);
+}
+
+.mercury-meetings-empty-title {
+  margin: 14px 0 0;
+  font-family: var(--m-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--m-text);
+}
+
+.mercury-meetings-empty-sub {
+  margin: 4px 0 0;
+  font-size: var(--m-font-sm);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--m-text-2);
+}
+
+@media (max-width: 359px) {
+  .mercury-meetings-title {
+    font-size: 46px;
+  }
+
+  .mercury-tile {
+    padding: 17px;
+  }
+
+  .mercury-tile-dark .mercury-tile-title {
+    font-size: 20px;
+  }
+
+  .mercury-segment-btn {
+    min-width: 56px;
+    padding: 0 12px;
   }
 }

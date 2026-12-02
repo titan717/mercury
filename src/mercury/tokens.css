@@ -42,6 +42,12 @@
   --m-font-lg: 20px;
   --m-font-xl: 24px;
   --m-font-2xl: 40px;
+  --m-font-3xl: 54px;
+
+  /* Mercury's type system: a characterful display face, a quiet UI face and a mono for metadata. */
+  --m-font-display: "Bricolage Grotesque Variable", "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --m-font-ui: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --m-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Layout + motion */
   --m-tap: 44px;
