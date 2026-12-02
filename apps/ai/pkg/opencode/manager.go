@@ -29,6 +29,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -565,4 +566,29 @@ func writeJSON(w http.ResponseWriter, code int, v interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)
+}
+// installJob tracks an installation job.
+type installJob struct {
+	Status   string `json:"status"`
+	Progress int    `json:"progress"`
+	Message  string `json:"message"`
+}
+
+// writeConfig writes the OpenCode config file.
+func (m *Manager) writeConfig() error {
+	dir := m.dataDir()
+	_ = os.MkdirAll(dir, 0755)
+	configPath := m.configPath()
+	
+	// Generate basic OpenCode config
+	config := map[string]interface{}{
+		"schema": "https://opencode.ai/config.json",
+	}
+	
+	data, err := json.MarshalIndent(config, "", "  ")
+	if err != nil {
+		return err
+	}
+	
+	return os.WriteFile(configPath, data, 0644)
 }

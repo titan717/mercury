@@ -6,12 +6,12 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/json"
 	"fmt"
-	"gemini-server/pkg/buildinfo"
+	"mercury.ai/bridge/pkg/buildinfo"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -105,11 +105,12 @@ func (h *Handler) StatusHandler(w http.ResponseWriter, r *http.Request) {
 	hubStatus := "stopped"
 	hubCsrfToken := ""
 	var hubLogs []string
+	var hubErr string
 
 	if h.HubManager != nil {
 		hubActive = h.HubManager.IsRunning()
 		hubPort = h.HubManager.HubPort
-		hubStatus, hubCsrfToken, hubError, hubLogs = h.HubManager.GetStatusInfo()
+		hubStatus, hubCsrfToken, hubErr, hubLogs = h.HubManager.GetStatusInfo()
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"status":    "ok",
@@ -122,7 +123,7 @@ func (h *Handler) StatusHandler(w http.ResponseWriter, r *http.Request) {
 			"port":       hubPort,
 			"csrf_token": hubCsrfToken,
 			"address":    fmt.Sprintf("http://127.0.0.1:%s", hubPort),
-			"error":      hubError,
+			"error":      hubErr,
 			"logs":       hubLogs,
 		},
 		"pool": map[string]interface{}{
@@ -1799,12 +1800,6 @@ func (h *Handler) FileCreateHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) FileReadHandler(w http.ResponseWriter, r *http.Request) {
-	// This is deprecated; use FileReadHandler above
-	_ = r
-	writeJSON(w, http.StatusOK, map[string]interface{}{})
-}
-
 func (h *Handler) FileSearchHandler(w http.ResponseWriter, r *http.Request) {
 	pattern := r.URL.Query().Get("pattern")
 	dir := r.URL.Query().Get("dir")
@@ -2012,4 +2007,19 @@ func (h *Handler) ArtifactsFileServer() http.Handler {
 
 func (h *Handler) AttachmentsFileServer() http.Handler {
 	return http.StripPrefix("/attachments/", http.FileServer(http.Dir(".")))
+}
+
+func writeJSON(w http.ResponseWriter, code int, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+
+func fsCountChildren(dir string) int {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0
+	}
+	return len(entries)
 }

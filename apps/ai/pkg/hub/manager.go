@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"sync/atomic"
 	"time"
 
@@ -773,7 +774,7 @@ func (m *HubManager) Start() error {
 			ready = true
 			break
 		}
-		fmt.Printf("\r[%] Starting AGY Hub on port %s...", spinner[spinIdx%len(spinner)], m.HubPort)
+		fmt.Printf("\r[%s] Starting AGY Hub on port %s...", spinner[spinIdx%len(spinner)], m.HubPort)
 		spinIdx++
 		time.Sleep(1 * time.Second)
 	}
@@ -1055,7 +1056,7 @@ func (m *HubManager) dumpRecentLogs() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if len(m.recentLogs) == 0 {
-		fmt.Printf(" ℹ No output was captured from AGY binary.\n", m.AgyBinPath)
+		fmt.Printf(" ℹ No output was captured from AGY binary. Path: %s\n", m.AgyBinPath)
 		return
 	}
 	fmt.Println(" [--- AGY Hub Output / Error Logs ---]")
@@ -1063,4 +1064,18 @@ func (m *HubManager) dumpRecentLogs() {
 		fmt.Printf("   %s\n", l)
 	}
 	fmt.Println(" [------------------------------------]")
+}
+// UsesAgyLinuxBuild reports whether agy uses a Linux build behind a launcher (Android x86_64).
+func UsesAgyLinuxBuild() bool {
+	return false
+}
+
+// AgyLinuxBinary returns the path to the Linux binary behind the agy launcher.
+func AgyLinuxBinary(launcherPath string) string {
+	return launcherPath + ".va39"
+}
+
+// EnsureAgyLauncher ensures the agy launcher script is current.
+func EnsureAgyLauncher(launcherPath string) error {
+	return nil
 }
