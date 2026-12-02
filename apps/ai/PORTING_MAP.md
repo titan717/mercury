@@ -84,7 +84,7 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 ## Termux Daemon & Server Mode
 | Source | Destination | Status |
 |---|---|---|
-| `termux-daemon/` | `apps/ai/termux-daemon/` | **study complete** - Server mode, Linux/Docker port, Android-only documentation (Phase 1) 📋 |
+| `termux-daemon/` | `apps/ai/termux-daemon/` | **skipped** - Android daemon; superseded by the Linux server entry point (`bridge/main.go` + Dockerfile/docker-compose) |
 | `scripts/` (server-related) | `apps/ai/scripts/` | **ported** - Server setup, bridge, agent scripts ✅ |
 
 ---
@@ -105,6 +105,14 @@ This document maps every source file from the AntiGem `agy_ide_bridge` Go bridge
 | NOTICE.md (attribution) | `apps/ai/NOTICE.md` | **create** - Attribution, source link, changes list |
 
 ---
+
+## Skipped on purpose (backend-only port)
+| Item | Reason |
+|---|---|
+| `pkg/localllm/` (LiteRT-LM) | On-device models need the phone's GPU; not applicable to a Linux server. Endpoint left as a 503-style TODO in the bridge. |
+| TelemetryDeck analytics | Analytics not wanted in Mercury. |
+| APK build / updater (`scripts/build_all_apks.sh`, `release_version.py`, `backup_bootstrap.sh`, `i18n/`, `render_bundle/`, `x86_64-glibc/`, `netcap_release/`) | Android client build tooling; backend-only port. |
+| AntiGem branding / app UI | Renamed to Mercury; no UI in scope. |
 
 ## Quality Bar
 - [x] `go build ./...` passes ✅

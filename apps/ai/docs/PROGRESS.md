@@ -15,12 +15,15 @@
 ## Phase 1 - FULL PORT (everything, nothing stubbed)
 - [x] Port Go bridge: WebSocket + gRPC hub, sessions and chats, NDJSON stream-json relay, file sync, PTY
 - [x] Port proto_generator and scripts
-- [x] Port termux-daemon pieces, adapted for Linux server
+- [x] Port termux-daemon pieces → superseded by Linux server entry point (bridge/main.go + Docker)
 - [x] Port extensions: plugins, skills, mini apps, MCP servers
 - [x] Port agent adapters behind one registry
 - [x] Port all client protocol features
-- [x] Get compiling and running
-- [x] Go feature by feature, committing each
+- [x] Get compiling and running (`go build` / `go vet` / `go test` green)
+- [x] Branding sweep: antigem → Mercury in code, scripts, logs; MERCURY_* env vars
+- [x] LICENSE (GPL-3.0 upstream) + NOTICE.md + README.md + bridge/README.md (GPL notice)
+- [x] Makefile (build/run/test/vet/proto/release + cross-compile) — Dockerfile, docker-compose, .env.example
+- [ ] localllm: SKIPPED (on-device LiteRT-LM needs the phone's GPU; documented in PORTING_MAP)
 
 ## Phase 2 - CONTRACTS
 - [ ] Publish packages/contracts at semver v1.0:
@@ -60,13 +63,12 @@
 - [ ] Reconnections, backpressure, cancellation, process cleanup hardened
 
 ## Current Phase
-**Phase 2 - CONTRACTS** - Publishing API contracts
+**Phase 2 - CONTRACTS** - packages/contracts (protobuf, OpenAPI, AsyncAPI, fixtures, mock server)
 
 ## Blockers
-- None yet
+- Dockerfile / docker-compose are written but UNTESTED (no Docker on this phone); note says so in the files and here. Test on a Docker machine.
 
 ## Next Steps
-1. Complete Phase 1 - Full Port ✅
-2. Begin Phase 2 - Contracts: publish protobuf, OpenAPI, AsyncAPI
-3. Begin Phase 3 - Mercury Integration: auth, user workspaces, encrypted keys
-4. Begin Phase 4 - Production: isolation, hardening, observability, cross-compile
+1. Phase 2: packages/contracts (protobuf, OpenAPI, AsyncAPI, fixtures, mock server)
+2. Phase 3: Mercury integration (apps/api token endpoint, JWT validation, per-user workspaces, encrypted keys, GitHub connection, usage metering)
+3. Phase 4: production hardening + e2e smoke test
