@@ -509,30 +509,54 @@ func UnpatchAgyHeader(binaryPath string) (string, time.Duration, error) {
 	return DefaultHeader, time.Since(t0), nil
 }
 
-// AuthMiddleware enforces the 20-byte framed token header on API endpoints.
+type contextKey string
+
+const contextKeyUserID contextKey = "mercury_user_id"
+
+// UserIDFromContext extracts the authenticated user ID from the request context.
+func UserIDFromContext(ctx context.Context) string {
+	if v, ok := ctx.Value(contextKeyUserID).(string); ok {
+		return v
+	}
+	return ""
+}
+
+// AuthMiddleware enforces authentication on API endpoints.
+// It accepts either the static bridge token (framed header) OR a valid Mercury JWT.
 func AuthMiddleware(token string, next http.Handler) http.Handler {
 	expectedHeaderName := http.CanonicalHeaderKey(BuildFramedHeader(token))
 	rawHeaderName := BuildFramedHeader(token)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Allow health/ping endpoints without auth: exact paths only, and never a WebSocket upgrade (a WebSocket on an
-		// exempt path would skip the token)
+		// Allow health/ping endpoints without auth: exact paths only, and never a WebSocket upgrade
 		path := r.URL.Path
 		if (path == "/api/health" || path == "/health" || path == "/ping") && r.Header.Get("Upgrade") == "" {
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		// 1. Check framed header presence (canonical or raw)
+		// 1. Check static bridge token via framed header (canonical or raw)
 		if r.Header.Get(expectedHeaderName) != "" || r.Header.Get(rawHeaderName) != "" {
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		// 2. Case-insensitive header loop fallback
+		// 2. Case-insensitive header loop fallback for static token
 		for k, v := range r.Header {
 			if strings.EqualFold(k, rawHeaderName) && len(v) > 0 && v[0] != "" {
 				next.ServeHTTP(w, r)
+				return
+			}
+		}
+
+		// 3. Check Mercury JWT via Authorization: Bearer <token>
+		authHeader := r.Header.Get("Authorization")
+		if strings.HasPrefix(authHeader, "Bearer ") {
+			jwtToken := strings.TrimPrefix(authHeader, "Bearer ")
+			userID, err := ValidateJWT(jwtToken)
+			if err == nil && userID != "" {
+				ctx := context.WithValue(r.Context(), contextKeyUserID, userID)
+				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}
 		}
@@ -551,7 +575,7 @@ func AuthMiddleware(token string, next http.Handler) http.Handler {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(`{"error":"unauthorized","message":"Missing or invalid Mercury security token header"}`))
+		w.Write([]byte(`{"error":"unauthorized","message":"Missing or invalid Mercury security token or JWT"}`))
 	})
 }
 
