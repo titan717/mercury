@@ -34,9 +34,18 @@ export function scrollToId(id: string) {
   else el.scrollIntoView({ behavior: "smooth" });
 }
 
-/** Mercury knot mark — the supplied logo file, never redrawn. */
+/** Mercury mark — three orbits around a core. Faceless by design: no mascots. */
 export function Mark({ size = 28 }: { size?: number }) {
-  return <img className="mark" src="./logo-mark.webp" width={size} height={size} alt="" aria-hidden="true" />;
+  return (
+    <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="#FE711D" strokeWidth="5" strokeLinecap="round">
+        <ellipse cx="32" cy="32" rx="27" ry="10.5" />
+        <ellipse cx="32" cy="32" rx="27" ry="10.5" transform="rotate(60 32 32)" />
+        <ellipse cx="32" cy="32" rx="27" ry="10.5" transform="rotate(120 32 32)" />
+      </g>
+      <circle cx="32" cy="32" r="6.5" fill="#FFB27A" />
+    </svg>
+  );
 }
 
 /** Ember block cursor: the page's single emphasis device. */
