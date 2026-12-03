@@ -1,0 +1,10 @@
+/* The pre-redesign stylesheets, layered so the Mercury app styles (src/m/m.css, unlayered) always win. */
+@import "./tokens.css" layer(legacy);
+@import "./base.css" layer(legacy);
+@import "./tailwind.css" layer(legacy);
+@import "./ui.css" layer(legacy);
+@import "./app.css" layer(legacy);
+@import "./chat.css" layer(legacy);
+@import "./bp.css" layer(legacy);
+@import "./motion.css" layer(legacy);
+@import "./integration.css" layer(legacy);

@@ -7,15 +7,7 @@ import { App } from "./App";
 import { queryClient } from "./lib/query";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/jetbrains-mono";
-import "./styles/tokens.css";
-import "./styles/base.css";
-import "./styles/tailwind.css";
-import "./styles/ui.css";
-import "./styles/app.css";
-import "./styles/chat.css";
-import "./styles/bp.css";
-import "./styles/motion.css";
-import "./styles/integration.css";
+import "./styles/legacy.css";
 
 // Remove the boot splash once React has mounted.
 requestAnimationFrame(() => {
