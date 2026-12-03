@@ -17,7 +17,7 @@ var p=location.pathname.replace(/\\/+$/,"")||"/";
 if(p!=="/"||navigator.webdriver||/[?&]app(=|&|$)/.test(location.search))return;
 var s=localStorage;if(s.getItem("mercury.welcomed"))return;
 for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf("secrets.")===0){s.setItem("mercury.welcomed","1");return;}}
-location.replace("/welcome/"+location.hash);
+location.replace("welcome/index.html"+location.hash);
 }catch(e){}})();`;
 
 export function welcome(): Plugin {
