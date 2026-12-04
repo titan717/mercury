@@ -1567,7 +1567,7 @@
   }
 
   /* ---------- Auth ---------- */
-  :scope.auth {
+  :scope.m-auth {
     overflow-y: auto;
     display: block;
   }
