@@ -1,3 +1,4 @@
+import { appUrl } from "../root";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Download, LogOut, Monitor, Smartphone } from "lucide-react";
@@ -349,9 +350,7 @@ function Account() {
               try {
                 await api("DELETE /v1/me", { body: { password: pw.old } });
                 useSession.getState().clear();
-                location.assign(
-                  `${location.pathname.split("/settings")[0]}/hello`,
-                );
+                location.assign(appUrl("/hello"));
               } catch (e2) {
                 setErr(authError(e2, "change-password"));
                 setBusy(false);
