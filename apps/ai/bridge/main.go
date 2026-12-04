@@ -26,8 +26,10 @@ import (
 	"mercury.ai/bridge/pkg/claude"
 	"mercury.ai/bridge/pkg/codex"
 	"mercury.ai/bridge/pkg/config"
+	"mercury.ai/bridge/pkg/githubauth"
 	"mercury.ai/bridge/pkg/handlers"
 	"mercury.ai/bridge/pkg/hub"
+	"mercury.ai/bridge/pkg/keystore"
 	"mercury.ai/bridge/pkg/memory"
 	"mercury.ai/bridge/pkg/opencode"
 	"mercury.ai/bridge/pkg/plugins"
@@ -374,6 +376,15 @@ func main() {
 	if runLogFile != nil {
 		h.RunLogPath = runLogFile.Path
 	}
+
+	// Encrypted per-user key store (provider API keys, GitHub tokens). Optional: only when
+	// MERCURY_KEYSTORE_SECRET is set; otherwise the GitHub auth endpoints report "not configured".
+	var keyStore *keystore.Store
+	if ks, err := keystore.NewStore("", ""); err != nil {
+		log.Printf("[keystore] disabled: %v", err)
+	} else {
+		keyStore = ks
+	}
 	for name, off := range map[string]bool{"antigravity": skipHub, "claude": noClaude, "opencode": noOpenCode, "codex": noCodex} {
 		if off {
 			h.AgentsOff = append(h.AgentsOff, name)
@@ -511,6 +522,18 @@ func main() {
 	mux.HandleFunc("/api/search", h.FileSearchHandler)
 	mux.HandleFunc("/api/upload", h.UploadHandler)
 	mux.HandleFunc("/api/mcp/config", h.McpConfigHandler)
+
+	// GitHub OAuth device flow for agentic tasks (clone/push/PR with the user's own account).
+	// POST starts the flow, GET polls for the token, DELETE disconnects.
+	if keyStore != nil {
+		mux.Handle("/api/github/auth", githubauth.NewHandler(keyStore))
+	} else {
+		mux.HandleFunc("/api/github/auth", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "key store not configured (set MERCURY_KEYSTORE_SECRET)"})
+		})
+	}
 
 	// Git Source Control Endpoints
 	mux.HandleFunc("/api/git/status", h.GitStatusHandler)

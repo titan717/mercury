@@ -1937,8 +1937,8 @@ func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
 
 	ensureLocalToolsScript(h.Cfg.HomeDir)
 
-	primaryConfigPath := filepath.Join(h.Cfg.HomeDir, ".gemini", "config", "mcp_config.json")
-	legacyConfigPath := filepath.Join(h.Cfg.HomeDir, ".gemini", "antigravity", "mcp_config.json")
+	primaryConfigPath := filepath.Join(h.Cfg.HomeDir, ".mercury", "config", "mcp_config.json")
+	legacyConfigPath := filepath.Join(h.Cfg.HomeDir, ".mercury_bridge", "mcp_config.json")
 
 	if r.Method == "GET" {
 		content, err := os.ReadFile(primaryConfigPath)
@@ -1969,7 +1969,7 @@ func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		saveContent := injectTermuxEnvIfNeeded(req.Content)
 
-		// Write to both primary (~/.gemini/config/mcp_config.json) and legacy (~/.gemini/antigravity/mcp_config.json).
+		// Write to both primary (~/.mercury/config/mcp_config.json) and legacy (~/.mercury_bridge/mcp_config.json).
 		// 0600: the entries carry secret headers (X-Device-Id = the phone tools key). WriteFile keeps the mode of a
 		// file that already exists, so chmod after.
 		_ = os.MkdirAll(filepath.Dir(primaryConfigPath), 0755)
