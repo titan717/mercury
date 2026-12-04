@@ -3,27 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B0A09" />
-    <title>Mercury — Private talk. Shared work. Agents on call.</title>
-    <meta name="description" content="Mercury puts encrypted messages, team Docks and AI coding agents in one quiet app. Bring your own model. Keep your own keys." />
+    <meta name="theme-color" content="#E4ECF3" />
+    <title>Mercury: quiet messages for people who build</title>
+    <meta name="description" content="Mercury is one calm place to talk, run a team in Docks and hand work to AI agents that ask before they write." />
     <meta property="og:title" content="Mercury" />
-    <meta property="og:description" content="Encrypted messages, team Docks and AI coding agents in one quiet app." />
+    <meta property="og:description" content="Quiet messages, team Docks and agents that ask before they write." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-    <link rel="preload" href="./fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./engine.wasm" as="fetch" type="application/wasm" crossorigin />
-    <style>
-      html,body{background:#0b0a09;margin:0}
-      #shell{position:fixed;inset:0;display:grid;place-items:center;background:#070605;font:500 13px/1.8 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#ff8a3d}
-      #shell div{width:min(460px,86vw);min-height:10em}
-      #shell b{display:inline-block;background:#ff8a3d;color:#120a05;padding:0 6px;font-weight:500}
-      .is-booted #shell{display:none}
-    </style>
-    <script>try{if(sessionStorage.getItem("mercury.booted")==="1")document.documentElement.className="is-booted"}catch(e){}</script>
+    <style>html,body{background:#e7eef3;margin:0}</style>
   </head>
   <body>
-    <noscript><p style="font-family:monospace;color:#ff8a3d;padding:2rem">MERCURY NEEDS JAVASCRIPT TO DRAW ITS SCREEN.</p></noscript>
-    <div id="root"><div id="shell" aria-hidden="true"><div><b>MERCURY BIOS 0.2 · (C) 2026 MERCURY LABS</b></div></div></div>
+    <noscript><p style="font-family:system-ui,sans-serif;color:#1a1e23;padding:2rem">Mercury needs JavaScript to draw its sky. The app lives at <a href="https://getmercury.pplx.app/">getmercury.pplx.app</a>.</p></noscript>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

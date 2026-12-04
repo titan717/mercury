@@ -1,58 +1,42 @@
 # Mercury landing page
 
-The marketing site for Mercury: encrypted messaging, team Docks and AI coding agents in one app.
-
-## Run it
+A calm, voxel landing page: a few floating islands in pale blue haze, linked by small
+ember messages. The page is served by the app at `/welcome/`.
 
 ```bash
 cd apps/landing
-npm install
-npm run dev       # http://localhost:5280
-npm run build     # type-checks, then builds to dist/
+npm ci
+npm run dev      # http://127.0.0.1:5280
+npm run build    # dist/
 ```
 
-The hero's 3D orbit is drawn by a small Rust module compiled to WebAssembly (`engine/`).
-The built file is committed as `public/engine.wasm`, so you only need Rust if you change it:
+## How it works
 
-```bash
-rustup target add wasm32-unknown-unknown
-npm run wasm
-```
+Every voxel is generated in code. There are no 3D model files.
 
-If WebAssembly can't load, `src/lib/engine.ts` falls back to a TypeScript copy of the same rasterizer.
-
-## How it is built
-
-| Part | What it does |
+| File | What it does |
 | --- | --- |
-| `engine/src/lib.rs` | `no_std` Rust ASCII rasterizer: three orbit rings and a core, shaded into a character grid |
-| `src/lib/crt.ts` | WebGL pass that bends the canvas into a CRT tube: barrel warp, scanlines, bloom, phosphor tint |
-| `src/components/Crt.tsx` | The hero terminal: HUD, boot log and a small shell (`help`, `seal`, `agents`, `phosphor`…) |
-| `src/components/Seal.tsx` | Pinned scroll story: a message is typed, sealed, relayed as ciphertext and opened |
-| `src/components/Index.tsx` | `ls ~/mercury`: each folder opens a live mini demo of the feature |
-| `src/components/Agents.tsx` | Agent terminal with streaming output, a tool approval prompt and a diff |
-| `src/components/Rest.tsx` | Ticker, BYO-model patch bay, spec sheet, FAQ, closer and footer |
-| `src/lib/scroll.ts` | Lenis smooth scroll wired to GSAP ScrollTrigger |
+| `src/world/volume.ts` | Sparse voxel volume and a mesher that emits only exposed faces, with per-corner ambient occlusion |
+| `src/world/build.ts` | Island generators: home (signal tower and lantern), cottages, the Dock village, the agent workshop |
+| `src/world/World.ts` | three.js scene: screen-space sky, haze, sun and shadows, soft clouds, message arcs, glow halos, the agent build loop and the scroll camera |
+| `src/Scene.tsx` | Mounts the canvas, maps scroll over the `[data-shot]` sections to camera progress, pauses when the tab is hidden |
+| `src/App.tsx` | Page sections and copy |
+| `src/site.css` | Type, spacing and buttons |
 
-## Design rules
+Each section has a camera shot and a mood (sky colours, sun, haze reach, glow). Scrolling
+glides between them. Messages fly from dock to dock and the lantern or windows they land on
+light up. In the agents section a house is first shown as a pale proposal, holds for a moment,
+then is built block by block.
 
-- One style: a warm-black stage, pearl type and one Ember phosphor (`#FF8A3D`), taken from the app's `docs/DESIGN.md`.
-- Retro comes from terminal grammar (mono caps labels, brackets, inverted slabs, dotted leaders, key hints), never from extra colours.
-- No mascot, no gradient text, no glass, no emoji UI.
-- Fonts: Bricolage Grotesque (display), General Sans (body), JetBrains Mono (labels and terminals).
+Fonts: Bricolage Grotesque (display) and General Sans (body). Ember `#FE711D` is used only for
+messages, lanterns and the main button.
 
-## Keys
+## Performance and access
 
-| Key | Action |
-| --- | --- |
-| `P` / `1`–`4` | Change the CRT phosphor |
-| `M` | Sound on or off |
-| `C D V O W K` | Open a folder in the index |
-| `R` | Run the agent demo again |
-| `Y` / `N` | Approve or deny the agent's edit |
-| `?` | Show every shortcut |
-
-Motion respects `prefers-reduced-motion`.
+- Pixel ratio is capped (1.5 on phones, 1.75 elsewhere) and phones get a smaller shadow map.
+- The render loop stops when the tab is hidden.
+- With `prefers-reduced-motion`, the scene is drawn as still frames that follow scroll.
+- Without WebGL, the page falls back to the CSS sky gradient and stays readable.
 
 ## First-visit welcome
 

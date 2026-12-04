@@ -354,37 +354,12 @@ export function useTitle(t: string) {
 
 /** Mercury mark: three orbits around a core. No face, no mascot. */
 export function Mark({ size = 20 }: { size?: number }) {
+  // One ember voxel seen from above: the same mark as the landing page.
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className="mark"
-    >
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="round"
-      >
-        <ellipse cx="32" cy="32" rx="27" ry="10.5" />
-        <ellipse
-          cx="32"
-          cy="32"
-          rx="27"
-          ry="10.5"
-          transform="rotate(60 32 32)"
-        />
-        <ellipse
-          cx="32"
-          cy="32"
-          rx="27"
-          ry="10.5"
-          transform="rotate(120 32 32)"
-        />
-      </g>
-      <circle cx="32" cy="32" r="6.5" fill="currentColor" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="mark">
+      <path d="M16 3 28 10 16 17 4 10Z" fill="#FE9A55" />
+      <path d="M4 10 16 17V30L4 23Z" fill="#FE711D" />
+      <path d="M28 10 16 17V30L28 23Z" fill="#D9550F" />
     </svg>
   );
 }
