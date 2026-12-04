@@ -1,64 +1,119 @@
-<p align="center"><img src="assets/logo-mark-512.png" width="96" alt="Secrets logo"></p>
+<p align="center"><img src="public/mark.svg" width="72" alt="Mercury mark"></p>
 
-# Secrets
+# Mercury
 
-**Your world. Your people. Your space.**
+Direct messages, team docks and coding agents in one quiet, keyboard-first app.
 
-The Secrets web client: chats, Docks, calls, stories and the Grace assistant, dark-first, for mobile
-and desktop. This repository is **frontend only**. It runs against a built-in mock API, so there is
-no server, database or account to set up.
-
-## Stack
-
-React 18, Vite, Tailwind, Zustand, React Router. Tests use Vitest and Testing Library; linting uses
-ESLint (flat config). Shared wire types are imported through the `@shared` alias.
+This repository is the **web client** (React app) plus the **marketing landing page**. It ships with a
+built-in mock API, so it runs with no server, database or account. Point it at
+[api.secrets](https://github.com/titan717/api.secrets) when you want real data.
 
 ## Run it
 
 ```bash
 pnpm install
-pnpm dev          # http://localhost:5173, mock API on by default
+pnpm dev                 # app on http://localhost:5173, mock API on
 ```
 
-Sign in with the demo account **ava / secrets123**, or tap "Continue with Google" and pick a demo
-account, or create a new account from the Welcome screen. Mock data lives in `localStorage`; clear
-site data to start fresh.
+Open the app and choose **Try the demo**, or sign in as **ava / secrets123**. Demo data lives in the
+browser tab and resets on reload.
 
-To point at a real API later, copy `.env.example` to `.env.local` and set `VITE_USE_MOCKS=false` plus the service URLs.
+Against the real backend:
+
+```bash
+cp .env.example .env.local   # set VITE_USE_MOCKS=false and the service URLs
+pnpm dev:real
+```
+
+## Deploy on Vercel
+
+The repo is ready to import as-is. `vercel.json` sets everything; there is nothing to configure in the
+dashboard beyond the optional environment variables.
+
+| Setting | Value (from `vercel.json`) |
+|---|---|
+| Framework | Vite |
+| Root directory | `/` (repo root) |
+| Install | `pnpm install --frozen-lockfile` |
+| Build | `pnpm build:site` (builds `apps/landing` into `dist/welcome`, then the app into `dist`) |
+| Output | `dist` |
+| Node | 20 or newer |
+
+Routing and caching:
+
+- `/welcome/` serves the landing page. First-time visitors to `/` are sent there once
+  (`scripts/welcome.ts`); add `?app` to skip it.
+- Every other path falls back to `index.html`, so deep links like `/chats/:id` or `/docks/:id` work on
+  refresh.
+- Hashed files under `/assets` and `/welcome/assets` are cached for a year; HTML is always revalidated
+  so a new deploy shows up immediately.
+
+Environment variables (Project → Settings → Environment Variables). With none set, the deploy runs
+the demo with the mock API.
+
+| Variable | Purpose |
+|---|---|
+| `VITE_USE_MOCKS` | `false` to use the real backend |
+| `VITE_API_URL` | Base URL of api.secrets, e.g. `https://api.example.com` |
+| `VITE_AI_URL` | Agents bridge URL (optional) |
+| `VITE_VOICE_URL` | Voice and video service URL (optional) |
+| `VITE_WS_URL` | WebSocket override; defaults to `${VITE_API_URL}/v1/ws` |
+
+`VITE_` variables are baked in at build time, so redeploy after changing them. The API must allow the
+Vercel domain in its CORS settings.
+
+Pushing to `main` deploys to production; other branches get preview URLs.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Dev server with hot reload |
-| `pnpm build` | Typecheck and production build to `dist/` |
+| `pnpm dev` | App dev server with hot reload, mock API |
+| `pnpm dev:real` | Dev server against the real services |
+| `pnpm build` | Typecheck and build the app to `dist/` |
+| `pnpm build:landing` | Build the landing page |
+| `pnpm build:site` | Landing and app together, as Vercel runs it |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm lint` | ESLint over `src/` |
 | `pnpm test` | Vitest (jsdom) |
 | `pnpm check` | Typecheck, lint, test and build |
 
+## App flows
+
+| Flow | Route |
+|---|---|
+| Entry, sign in, sign up, password reset | `/hello`, `/login`, `/signup`, `/forgot`, `/reset`, `/verify` |
+| First run | `/start` |
+| Chats | `/chats`, `/chats/:id` |
+| Docks (channels, members, roles, invites) | `/docks`, `/docks/:id/:channelId` |
+| Activity | `/activity` |
+| Calls | `/calls` |
+| Agents | `/ai`, `/ai/:id` |
+| Settings | `/settings/:section` |
+| Profiles | `/u/:username` |
+
+Keyboard: `Ctrl/⌘ K` command menu, `N` new message, `/` search, `G` then `C`/`D`/`A`/`S` to jump.
+
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/routes` | Screens: auth/onboarding, chats, docks, calls, ai (Grace chat, agent sessions, models, plugins, providers), profile, settings, What's new, workspace (notes, tasks, vault, moments) |
-| `src/ui` | UI kit (buttons, inputs, sheets, coachmarks, blueprint primitives in `bp.tsx`) |
-| `src/styles` | Design tokens (`tokens.css`, `bp.css`) for System, Light, Dark and Black themes |
-| `src/stores` | Zustand stores (session, settings, chat, ui, toast) |
-| `src/api/mock` | Mock API: router, seeded database, features (stories, notes, tasks, vault) |
+| `src/m` | The Mercury app: shell, screens, kit components, styles (`m.css`) |
+| `src/api/mock` | Mock API with seeded data |
 | `src/shared` | Wire contracts (REST, realtime, AI, voice) |
-| `src/lib` | API client, theme, flags, helpers |
-| `assets`, `public` | Logo, mascot and overview mockup, used as-is |
-| `docs` | Blueprint checklist and notes |
+| `src/lib`, `src/stores` | API client, flags, AI runtime, Zustand stores |
+| `src/styles` | Older styles, loaded in a low-priority cascade layer |
+| `apps/landing` | Landing page, served at `/welcome/` |
+| `docs/MERCURY-APP.md` | Design rules, tokens and every flow |
 
-## Design source
+## Design
 
-Every screen follows the Secrets blueprint. [docs/BLUEPRINT-CHECKLIST.md](docs/BLUEPRINT-CHECKLIST.md)
-maps each blueprint page to its route and component, and
-[docs/BLUEPRINT-NOTES.md](docs/BLUEPRINT-NOTES.md) records every assumption where the blueprint is
-silent.
+One reference style, Linear's app UI: hierarchy from text brightness and four surface steps, hairlines
+instead of cards, one ember accent reserved for the next action, keyboard-first. Retro ember palette,
+General Sans, Bricolage Grotesque and JetBrains Mono, dark only. No mascots. Details in
+[docs/MERCURY-APP.md](docs/MERCURY-APP.md).
 
 ## Security
 
-See [SECURITY.md](SECURITY.md). The mock API is for development and demos only; it stores data in the
-browser and does no real authentication.
+See [SECURITY.md](SECURITY.md). The mock API is for demos only: it keeps data in the browser and does
+no real authentication. Messages are not end-to-end encrypted yet.
