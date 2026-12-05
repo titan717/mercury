@@ -291,7 +291,7 @@ function AgentCard({ a, i, platform, on, onToggle }: { a: AgentSpec; i: number; 
         <p>{a.blurb}</p>
         {ok ? (
           <div className="agent-cmd">
-            <code title={cmd}>{cmd}</code>
+            <code>{cmd}</code>
             <button type="button" className="ib-mini" aria-label={`Copy ${a.name} install command`} onClick={() => copy(cmd!, `${a.name} command`)}>
               <Px name="copy" size={13} />
             </button>
