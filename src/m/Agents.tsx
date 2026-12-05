@@ -635,7 +635,6 @@ function AgentComposer({
                 type="button"
                 role="radio"
                 aria-checked={effort === lv}
-                aria-pressed={effort === lv}
                 title={EFFORT_META[lv].blurb}
                 onClick={() => set({ effort: lv })}
               >
@@ -731,7 +730,7 @@ function AgentSettings({ onClose, onBridge }: { onClose: () => void; onBridge: (
               type="button"
               role="radio"
               aria-checked={s.provider === p}
-              aria-pressed={s.provider === p}
+
               onClick={() => s.set({ provider: p })}
             >
               {p === "mock" ? "Demo" : PROVIDER_LABEL[p]}
@@ -746,9 +745,11 @@ function AgentSettings({ onClose, onBridge }: { onClose: () => void; onBridge: (
       </div>
       {s.provider !== "mock" && (
         <>
-          <label className="m-field">
-            <span>{PROVIDER_LABEL[s.provider]} API key</span>
+          <div className="m-field">
+            <label htmlFor="agent-provider-key">{PROVIDER_LABEL[s.provider]} API key</label>
             <input
+              id="agent-provider-key"
+              aria-describedby="agent-provider-key-hint"
               className="m-input m-mono"
               type="password"
               autoComplete="off"
@@ -758,12 +759,12 @@ function AgentSettings({ onClose, onBridge }: { onClose: () => void; onBridge: (
               }
               placeholder={stored ? "Using the key saved on your bridge" : "Stored only in this browser"}
             />
-            <span className="hint">
+            <span className="hint" id="agent-provider-key-hint">
               {stored
                 ? "Your bridge already has a key. Leave this empty to use it."
                 : "Sent only to your bridge with each request."}
             </span>
-          </label>
+          </div>
           <div className="br-actions" aria-live="polite">
             <Btn
               busy={checking}

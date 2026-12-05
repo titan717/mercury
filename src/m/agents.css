@@ -41,7 +41,8 @@
 .mx .br-chip:active { background: var(--s4); }
 .mx .br-chip:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 
-.mx .br-panel { display: grid; gap: 16px; }
+.mx .br-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.mx .br-panel > *, .mx .br-cmds > * { min-width: 0; }
 .mx .br-lede { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 
 .mx .br-status {
@@ -141,6 +142,7 @@
   white-space: pre;
 }
 .mx .ap-diff pre:focus-visible, .mx .ap-preview:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
+.mx .ap-diff pre, .mx .br-code pre { font-variant-ligatures: none; }
 .mx .ap-line { display: block; padding: 0 10px; color: var(--ink-2); }
 .mx .ap-line[data-kind="add"] { background: rgba(87, 211, 140, 0.09); color: #bff0d3; }
 .mx .ap-line[data-kind="del"] { background: rgba(244, 80, 94, 0.09); color: #ffc2c7; }
@@ -185,17 +187,23 @@
 
 .mx .cs-setup { display: grid; gap: 12px; margin-top: 20px; }
 .mx .cs-devices { margin: 0; }
-.mx .cs-row { align-items: flex-start; }
+.mx .set-row.cs-row { align-items: flex-start; }
 .mx .cs-ico { flex: none; display: inline-flex; margin-top: 2px; color: var(--ink-3); }
 .mx .cs-perm { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--ink-3); }
-.mx .cs-perm[data-tone="ok"] { color: var(--ok); }
-.mx .cs-perm[data-tone="warn"] { color: var(--warn); }
-.mx .cs-perm[data-tone="bad"] { color: #ff9aa3; }
+.mx .set-row .row-main .cs-perm[data-tone="ok"] { color: var(--ok); }
+.mx .set-row .row-main .cs-perm[data-tone="warn"] { color: var(--warn); }
+.mx .set-row .row-main .cs-perm[data-tone="bad"] { color: #ff9aa3; }
 .mx .cs-steps { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
 .mx .cs-select { width: auto; max-width: 220px; height: 32px; padding: 0 8px; font-size: 13px; }
 @media (max-width: 560px) {
-  .mx .cs-row { flex-wrap: wrap; }
+  .mx .cs-row { flex-wrap: wrap; gap: 8px 10px; }
+  .mx .set-row.cs-row .row-main { flex: 1 1 calc(100% - 36px); }
   .mx .cs-row .m-btn, .mx .cs-row .cs-select { margin-left: 26px; max-width: calc(100% - 26px); }
 }
 .mx .set-row .row-main b .cs-perm { display: inline; margin-top: 0; }
 .mx .cs-row .row-main { flex: 1; min-width: 0; }
+.mx .m-field > label { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.mx .m-field > .hint { font-weight: 400; }
+/* Segmented radios and tabs mark the current option with aria-checked / aria-selected. */
+.mx .seg button[aria-checked="true"],
+.mx .seg button[aria-selected="true"] { background: var(--s4); color: var(--ink); }

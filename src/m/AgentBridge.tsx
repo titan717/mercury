@@ -107,15 +107,15 @@ export function BridgePanel() {
       >
         <label className="m-field">
           <span>Bridge address</span>
-          <input className="m-input m-mono" id={`${ids}-url`} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoComplete="off" spellCheck={false} placeholder={DEFAULT_BRIDGE_URL} />
+          <input className="m-input m-mono" value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoComplete="off" spellCheck={false} placeholder={DEFAULT_BRIDGE_URL} />
         </label>
-        <label className="m-field">
-          <span>Bridge token</span>
-          <input className="m-input m-mono" type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} placeholder="sai_..." aria-describedby={`${ids}-tok`} />
+        <div className="m-field">
+          <label htmlFor={`${ids}-token`}>Bridge token</label>
+          <input id={`${ids}-token`} className="m-input m-mono" type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} placeholder="sai_..." aria-describedby={`${ids}-tok`} />
           <span className="hint" id={`${ids}-tok`}>
             Stays in this browser. It is sent only to the bridge address above, never to Mercury.
           </span>
-        </label>
+        </div>
         <div className="br-actions">
           <Btn type="submit" tone={b.status === "connected" && !dirty ? "secondary" : "primary"} busy={testing}>
             <Plug /> {testing ? "Testing" : "Test connection"}
@@ -138,7 +138,7 @@ export function BridgePanel() {
         <h3 id={`${ids}-cmds`}>Start the bridge</h3>
         <div className="seg" role="tablist" aria-label="Where the bridge runs">
           {cmds.map((x) => (
-            <button key={x.id} type="button" role="tab" id={`${ids}-tab-${x.id}`} aria-selected={tab === x.id} aria-controls={`${ids}-pane`} aria-pressed={tab === x.id} onClick={() => setTab(x.id)}>
+            <button key={x.id} type="button" role="tab" id={`${ids}-tab-${x.id}`} aria-selected={tab === x.id} aria-controls={`${ids}-pane`} onClick={() => setTab(x.id)}>
               {x.label}
             </button>
           ))}

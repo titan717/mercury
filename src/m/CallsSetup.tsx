@@ -56,7 +56,7 @@ export function CallsSetup() {
         <DeviceRow kind="mic" icon={<Mic size={16} />} title="Microphone" perm={md.perm.mic} options={md.devices.mic} value={prefs.mic} onPick={(mic) => prefs.set({ mic })} asking={md.asking === "mic"} onAsk={() => void md.request("mic")} family={family} />
         <DeviceRow kind="camera" icon={<Camera size={16} />} title="Camera" perm={md.perm.camera} options={md.devices.camera} value={prefs.camera} onPick={(camera) => prefs.set({ camera })} asking={md.asking === "camera"} onAsk={() => void md.request("camera")} family={family} />
         {md.devices.speaker.length > 0 && md.perm.mic === "granted" && (
-          <div className="set-row">
+          <div className="set-row cs-row">
             <Volume2 size={16} aria-hidden className="cs-ico" />
             <div className="row-main">
               <b>Speaker</b>
