@@ -75,7 +75,11 @@ describe("chat store over the real socket", () => {
 
     useChat.setState({ messages: { c1: [] } });
     ws().open();
-    const [sync, ...rest] = ws().sent;
+    // Auth goes first; resume and the outbox wait for `ready`.
+    expect(ws().sent).toEqual([{ t: "auth", token: "t" }]);
+    ws().frame({ t: "ready", user_id: "u1" });
+    const [auth, sync, ...rest] = ws().sent;
+    expect(auth).toEqual({ t: "auth", token: "t" });
     expect(sync).toEqual({ t: "sync", since: "2026-11-30T09:00:00.000Z" });
     expect(rest.map((f) => f.t)).toEqual(["msg.send", "msg.send"]);
     expect(rest[0].client_msg_id).toBe("cm1");

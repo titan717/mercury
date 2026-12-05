@@ -62,8 +62,19 @@ export class Realtime {
     this.statusHandlers.forEach((h) => h(s));
   }
 
+  /** Open and authenticated: the server answered the auth frame with `ready`. */
   get isOpen() {
-    return this.ws?.readyState === WebSocket.OPEN;
+    return this.authed && this.ws?.readyState === WebSocket.OPEN;
+  }
+
+  private authed = false;
+
+  /** `ready` arrived: the connection is usable, so resume (sync) and flush queued sends. */
+  private onReady() {
+    this.authed = true;
+    this.attempt = 0;
+    this.setStatus("online");
+    this.onOpenHooks.forEach((h) => h());
   }
 
   start(token: string) {
@@ -112,15 +123,15 @@ export class Realtime {
       // The mock bus is local, synchronous and never drops: no retry loop needed.
       const ws = createMockSocket();
       this.ws = ws;
+      this.authed = false;
       ws.onopen = () => {
         this.lastFrameAt = Date.now();
         if (this.token) ws.send(JSON.stringify({ t: "auth", token: this.token }));
-        this.setStatus("online");
-        this.onOpenHooks.forEach((h) => h());
       };
       ws.onmessage = (ev) => this.receive(ev.data as string);
       ws.onclose = () => {
         if (this.ws === ws) this.ws = null;
+        this.authed = false;
         this.setStatus("idle");
       };
       return;
@@ -134,18 +145,16 @@ export class Realtime {
       return;
     }
     this.ws = ws;
+    this.authed = false;
     ws.onopen = () => {
-      this.attempt = 0;
       this.lastFrameAt = Date.now();
-      // First frame authenticates the socket; nothing else is sent before it.
+      // First frame authenticates the socket; nothing else is sent until `ready` comes back.
       if (this.token) ws.send(JSON.stringify({ t: "auth", token: this.token }));
-      this.setStatus("online");
       clearInterval(this.watchdog);
       // Server pings every 25s; if we hear nothing for 65s, assume a dead socket.
       this.watchdog = window.setInterval(() => {
         if (Date.now() - this.lastFrameAt > 65_000) ws.close();
       }, 10_000);
-      this.onOpenHooks.forEach((h) => h());
     };
     ws.onmessage = (ev) => {
       this.lastFrameAt = Date.now();
@@ -154,6 +163,7 @@ export class Realtime {
     ws.onclose = (ev) => {
       clearInterval(this.watchdog);
       if (this.ws === ws) this.ws = null;
+      this.authed = false;
       if (ev.code === 4001) {
         this.token = null;
         this.setStatus("idle");
@@ -178,6 +188,7 @@ export class Realtime {
       this.send({ t: "pong" });
       return;
     }
+    if (f.t === "ready") this.onReady();
     this.handlers.forEach((h) => h(f));
   }
 

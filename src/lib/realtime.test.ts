@@ -59,18 +59,23 @@ describe("Realtime (real mode)", () => {
     const opened = vi.fn();
     rt.onOpen(opened);
     rt.start("tok en");
-    // wsUrl() reads config internally, so this is the real default API URL.
-    expect(last().url).toBe("ws://localhost:8080/v1/ws?token=tok%20en");
+    // No token in the URL: the first frame authenticates.
+    expect(last().url).toBe("ws://localhost:8080/v1/ws");
     last().open();
-    expect(opened).toHaveBeenCalledTimes(1);
-    expect(rt.status).toBe("online");
+    expect(last().sent).toEqual([{ t: "auth", token: "tok en" }]);
+    // Nothing else goes out, and the socket isn't "online", until the server says ready.
+    expect(opened).not.toHaveBeenCalled();
+    expect(rt.status).toBe("connecting");
+    expect(rt.send({ t: "pong" })).toBe(false);
     const got = vi.fn();
     rt.on(got);
-    last().frame({ t: "ping" });
-    expect(last().sent).toEqual([{ t: "pong" }]);
-    expect(got).not.toHaveBeenCalled();
     last().frame({ t: "ready", user_id: "u1" });
     expect(got).toHaveBeenCalledWith({ t: "ready", user_id: "u1" });
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(rt.status).toBe("online");
+    last().frame({ t: "ping" });
+    expect(last().sent).toEqual([{ t: "auth", token: "tok en" }, { t: "pong" }]);
+    expect(got).toHaveBeenCalledTimes(1);
     expect(statuses).toEqual(["connecting", "online"]);
     rt.stop();
   });
@@ -80,6 +85,7 @@ describe("Realtime (real mode)", () => {
     const rt = new Realtime();
     rt.start("t");
     last().open();
+    last().frame({ t: "ready", user_id: "u1" });
     last().drop();
     expect(rt.status).toBe("offline");
     expect(rt.send({ t: "pong" })).toBe(false);
@@ -93,6 +99,7 @@ describe("Realtime (real mode)", () => {
     vi.advanceTimersByTime(800);
     expect(FakeWS.all).toHaveLength(3);
     last().open();
+    last().frame({ t: "ready", user_id: "u1" });
     expect(rt.status).toBe("online");
     expect(rt.send({ t: "pong" })).toBe(true);
     rt.stop();
