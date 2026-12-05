@@ -448,7 +448,7 @@ export function Start() {
   const user = useSession((s) => s.user);
   const { openCompose, openJoinDock, openCreateDock } = useMx();
   const go = (fn: () => void) => {
-    nav("/chats", { replace: true });
+    nav("/home", { replace: true });
     setTimeout(fn, 0);
   };
   return (
@@ -502,7 +502,7 @@ export function Start() {
           </button>
         </div>
         <div style={{ marginTop: 20 }}>
-          <Btn tone="ghost" onClick={() => nav("/chats", { replace: true })}>
+          <Btn tone="ghost" onClick={() => nav("/home", { replace: true })}>
             Skip for now
           </Btn>
         </div>

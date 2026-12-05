@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -92,30 +92,20 @@ describe("settings migration v4", () => {
   });
 });
 
-describe("palette purge", () => {
-  const PURPLE = /purple|violet|lavender|orchid|periwinkle|magenta|indigo|#8f86ff|#d56fff|#b417c0|aurora/i;
-  const walk = (dir: string): string[] =>
-    readdirSync(dir).flatMap((f) => {
-      const p = join(dir, f);
-      return statSync(p).isDirectory() ? walk(p) : p.endsWith(".css") ? [p] : [];
-    });
-  it("leaves no purple names or hex in src/styles and route CSS", () => {
-    for (const f of walk(join(__dirname, ".."))) expect(PURPLE.test(readFileSync(f, "utf8")), f).toBe(false);
+describe("voxel serenity palette", () => {
+  // The app moved from Ember (orange on near-black) to Voxel Serenity (violet on lavender).
+  // These guard against the old palette creeping back into the app screens.
+  const app = join(__dirname, "..", "m");
+  const css = readdirSync(app)
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => [f, readFileSync(join(app, f), "utf8")] as const);
+  it("keeps the violet accent tokens", () => {
+    const m = readFileSync(join(app, "m.css"), "utf8");
+    expect(m).toMatch(/--ember: #6a4cf0/);
+    expect(m).toMatch(/color-scheme: light/);
   });
-  it("leaves no purple-hued hex in stylesheets", () => {
-    const hue = (hex: string) => {
-      const n = parseInt(hex, 16);
-      const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
-      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-      if (d < 0.15) return -1;
-      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      return (h * 60 + 360) % 360;
-    };
-    for (const f of walk(join(__dirname, ".."))) {
-      for (const m of readFileSync(f, "utf8").matchAll(/#([0-9a-f]{6})\b/gi)) {
-        const h = hue(m[1]);
-        expect(h >= 250 && h <= 320, `${f} ${m[0]}`).toBe(false);
-      }
-    }
+  it("leaves no ember orange or near-black surfaces in the app stylesheets", () => {
+    const EMBER = /#fe711d|#ff8a3d|#0b0a09|rgba\(254, 113, 29|rgba\(244, 237, 232/i;
+    for (const [f, s] of css) expect(EMBER.test(s), f).toBe(false);
   });
 });

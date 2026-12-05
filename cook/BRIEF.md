@@ -1,28 +1,56 @@
-# Cook brief: Mercury voxel landing
+# Brief: Voxel Serenity (started 2026-12-05)
 
-Started: 2026-12-04 07:40 IST. Time: no cap ("take as long as you want"); floor set to several rounds with critics.
-Target: replace apps/landing (served at /welcome/) with a calm, atmospheric, voxel landing page with lots of whitespace.
-Deliverable: apps/landing source, built into dist/welcome by `pnpm build:site`; pushed to main (Vercel) and republished to getmercury.pplx.app (user authorized both earlier).
+Mercury puts messages, communities (Docks) and coding agents in one place. This run
+replaces the Ember theme (orange on near-black) with Voxel Serenity, following the
+owner's reference deck (Drive, "Mercury reference", 10 pages; crops in `cook/refs`).
+The Ember run is archived in `cook-archive/2026-12-05/`.
 
-## References
-- R01 abeto Messenger (messenger.abeto.co): tiny voxel planet in a vast flat colour field. Take: scale (world is small, field is huge), calm.
-- R02 Tiny Glade: soft painterly light, haze, cozy diorama.
-- R03 Townscaper: block-by-block building, quiet copy.
-- R04 Playdate: product storytelling, one idea per screen, big whitespace.
-- R05 Poolside: restrained off-white product layout, small type, generous margins.
-- R06 UI Capsule Voxel Landing: ground-laid isometric voxel world as landing.
-- T01-T03: generated targets for the scene (island with signal tower, islands linked by ember message arcs, lit dock village).
+## The feel
 
-## Bar (eyeballed by fresh critics, 0-100 vs targets; UI dims mapped)
-composition/layout 90, light 88, color 90, materials (voxel read, AO) 88, detail 85, motion 9/10, typography & spacing 90.
+Calm, airy and spatial. A pale lavender sky sits behind floating frosted-white panels.
+Ink is a deep violet-black. Small tactile blocks (icon cubes, buttons with a pressed
+bottom edge, segmented progress) carry the voxel idea. Nothing shouts and nothing rushes
+the user: copy is plain, empty states explain the next step, and motion is soft and short.
+
+## Tokens (src/m/m.css `.mx`, src/m/voxel.css)
+
+| Role | Value |
+| --- | --- |
+| Sky background | gradient #e8e3fb to #f6eef6, with white and pink cloud radials |
+| Panel | rgba(255,255,255,.66), blur 22px, 1px white edge, 24px radius |
+| Ink | #1e1b2e, #57526b, #6c6682 |
+| Accent | violet #6a4cf0, hover #7a5ff6, text #5b3fd6, deep #4a35b0 |
+| Tints | lilac #e9e2fd, sky #dfe9fd, mint #d8f5e9, peach #fde6cf, rose #fbe0ea |
+| Type | Plus Jakarta Sans (UI and display), JetBrains Mono for times and versions |
+| Radius | 10 / 14 / 20, panels 24, pills 999 |
+| Motion | 150 to 250ms for state, springs for press and hover, 600ms staggered entrances |
 
 ## Rules
-- Zero external 3D assets; every voxel generated in code (three.js).
-- One style: calm voxel diorama in pale haze. Ember (#FE711D) only for messages, lanterns and the primary CTA.
-- Slop bans: eyebrow labels, mono uppercase text, serif fonts, purple, beige, 01/02/03 counters, glowing orbs, shockwave rings, decorative particles, long thin decorative lines, em dashes, mascots.
-- Reduced motion: static scene. Mobile: capped pixel ratio, cheaper shadows. Pause when hidden.
 
-## Decisions
-- No intake questions: user said take as long as needed; defaults chosen and logged here.
-- Light, cool off-white haze (not beige) to deliver "lots of whitespace"; app itself stays dark.
-- Old CRT/ASCII retro landing and its Rust wasm engine are retired; voxel direction replaces it.
+- One identity on every screen: sky, glass panels, violet accent, pixel icons.
+- Icons come from `src/m/px.tsx` (7x7 grid, rounded cells, top bevel). No new lucide
+  icons on Voxel screens. Swap lucide out screen by screen.
+- Every number on screen comes from a store. No sample text in components.
+- Press feedback on every control: buttons sink 1px, tiles lift 3px on hover.
+- `prefers-reduced-motion` turns off float, parallax and segment animation.
+- Violet is the accent by the owner's request; the old "no purple" rule is retired.
+- Still banned: eyebrow labels in uppercase, serif headlines, glowing orbs, decorative
+  particles, numbered section counters, em dashes in copy.
+
+## Screen order
+
+1. Home (shell, sidebar, tab bar)
+2. Messages list
+3. Thread (agent suggestion card, composer)
+4. Agents (run list, run detail with steps)
+5. Docks
+6. Activity
+7. Settings
+8. Sign in and onboarding
+9. Landing page
+
+## Scoring
+
+Each section starts at 1.3/10. A round may add 0.5, and every gain is docked 0.2, so a
+good round nets +0.3. Rounds are logged in `cook/ROUNDS.md` with what changed and what
+still falls short. The run is not done until every section reads 10/10.

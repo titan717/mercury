@@ -20,7 +20,6 @@ import {
   SquarePen,
   Users,
   Link2,
-  CircleUser,
   Newspaper,
 } from "lucide-react";
 import { useChangelog } from "../lib/changelog";
@@ -31,11 +30,13 @@ import { useDocks } from "../stores/docks";
 import { useNotifications } from "../stores/notifications";
 import { useFlags } from "../lib/flags";
 import { USE_MOCKS } from "../config";
-import { Avatar, Dialog, Kbd, MOD, Mark, Toasts } from "./kit";
+import { Avatar, Dialog, Kbd, MOD, Toasts } from "./kit";
 import { ComposeDialog } from "./Chats";
 import { CreateDockDialog, DockGlyph, JoinDockDialog } from "./Docks";
 import { useSignOut } from "./Settings";
 import { useMx } from "./state";
+import { Px } from "./px";
+import { useAiRuns } from "../lib/ai/runner";
 
 const CallOverlay = lazy(() =>
   import("../routes/calls/CallOverlay").then((m) => ({
@@ -82,6 +83,7 @@ export function MxShell() {
     useShallow((s) => ({ mine: s.mine, docks: s.docks })),
   );
   const conversations = useChat((s) => s.conversations);
+  const liveRuns = useAiRuns((s) => Object.keys(s.live).length);
 
   useEffect(() => {
     void useDocks.getState().loadMine();
@@ -110,6 +112,7 @@ export function MxShell() {
       if (g && Date.now() - g < 900) {
         g = 0;
         const to = {
+          h: "/home",
           c: "/chats",
           d: "/docks",
           a: "/ai",
@@ -144,40 +147,41 @@ export function MxShell() {
     <div className="mx" data-detail={detail}>
       <aside className="side" aria-label="Navigation">
         <div className="side-top">
-          <Link to="/chats" className="brand">
-            <Mark size={18} />
+          <Link to="/home" className="brand">
+            <span className="brand-cube" aria-hidden>
+              <Px name="logo" size={16} />
+            </span>
             Mercury
           </Link>
-          <button
-            type="button"
-            className="ib"
-            aria-label="New message (N)"
-            title="New message  N"
-            onClick={mx.openCompose}
-          >
-            <SquarePen />
-          </button>
         </div>
+        <button type="button" className="side-new" onClick={mx.openCompose} title="New message  N">
+          <Px name="plus" size={14} />
+          <span>New message</span>
+        </button>
         <button type="button" className="side-search" onClick={mx.openPalette}>
-          <Search />
+          <Px name="search" size={15} />
           <span>Search</span>
           <Kbd>{MOD} K</Kbd>
         </button>
         <div className="side-scroll">
           <div className="side-group">
+            <NavLink to="/home" className="nav">
+              <Px name="home" />
+              <span className="label">Home</span>
+            </NavLink>
             <NavLink
               to="/chats"
               className="nav"
               aria-current={pathname.startsWith("/chats") ? "page" : undefined}
             >
-              <MessageSquare />
-              <span className="label">Chats</span>
+              <Px name="chat" />
+              <span className="label">Messages</span>
               {unread > 0 && (
                 <span className="count">{unread > 99 ? "99+" : unread}</span>
               )}
             </NavLink>
             <NavLink to="/activity" className="nav">
-              <Bell />
+              <Px name="bell" />
               <span className="label">Activity</span>
               {notifUnread > 0 && (
                 <span className="count" data-quiet="true">
@@ -185,29 +189,47 @@ export function MxShell() {
                 </span>
               )}
             </NavLink>
-            {flags.ai && (
-              <NavLink to="/ai" className="nav">
-                <Bot />
-                <span className="label">Agents</span>
+            {flags.docks && (
+              <NavLink to="/docks" end className="nav">
+                <Px name="people" />
+                <span className="label">Docks</span>
               </NavLink>
             )}
-            {flags.calls && (
-              <NavLink to="/calls" className="nav">
-                <Phone />
-                <span className="label">Calls</span>
-              </NavLink>
-            )}
-            <NavLink to="/changelog" className="nav">
-              <Newspaper />
-              <span className="label">Changelog</span>
-              {clUnseen > 0 && <span className="live-dot cl-dot" aria-label="New changes" />}
-            </NavLink>
           </div>
-          {flags.docks && (
+          {(flags.ai || flags.calls) && (
+            <div className="side-group">
+              <div className="side-label">
+                <span>Build</span>
+              </div>
+              {flags.ai && (
+                <NavLink to="/ai" className="nav">
+                  <Px name="spark" />
+                  <span className="label">Agents</span>
+                  {liveRuns > 0 && (
+                    <span className="count" data-tone="live">
+                      {liveRuns}
+                    </span>
+                  )}
+                </NavLink>
+              )}
+              {flags.calls && (
+                <NavLink to="/calls" className="nav">
+                  <Px name="phone" />
+                  <span className="label">Calls</span>
+                </NavLink>
+              )}
+              <NavLink to="/changelog" className="nav">
+                <Px name="doc" />
+                <span className="label">Changelog</span>
+                {clUnseen > 0 && <span className="live-dot cl-dot" aria-label="New changes" />}
+              </NavLink>
+            </div>
+          )}
+          {flags.docks && mine.length > 0 && (
             <div className="side-group">
               <div className="side-label">
                 <Link to="/docks" style={{ flex: 1 }}>
-                  Docks
+                  Your docks
                 </Link>
                 <button
                   type="button"
@@ -216,7 +238,7 @@ export function MxShell() {
                   title="New dock"
                   onClick={mx.openCreateDock}
                 >
-                  <Plus />
+                  <Px name="plus" size={12} />
                 </button>
               </div>
               {mine.map((id) => {
@@ -233,7 +255,7 @@ export function MxShell() {
                     aria-current={activeDock === id ? "page" : undefined}
                     data-unread={dUnread}
                   >
-                    <DockGlyph dock={d} size={18} />
+                    <DockGlyph dock={d} size={20} />
                     <span className="label">{d.name}</span>
                     {dUnread && (
                       <span className="live-dot" aria-label="Unread" />
@@ -241,12 +263,6 @@ export function MxShell() {
                   </NavLink>
                 );
               })}
-              {!mine.length && (
-                <NavLink to="/docks" end className="nav">
-                  <Hash />
-                  <span className="label">Browse docks</span>
-                </NavLink>
-              )}
             </div>
           )}
         </div>
@@ -256,7 +272,7 @@ export function MxShell() {
           </div>
         )}
         <div className="side-me">
-          {user && <Avatar user={user} size={26} online />}
+          {user && <Avatar user={user} size={30} online />}
           <Link to="/settings" className="who">
             <b>{user?.display_name ?? "You"}</b>
             <span className="m-mono m-faint">@{user?.username}</span>
@@ -267,7 +283,7 @@ export function MxShell() {
             aria-label="Settings"
             title="Settings"
           >
-            <Settings />
+            <Px name="settings" size={15} />
           </NavLink>
         </div>
       </aside>
@@ -275,42 +291,47 @@ export function MxShell() {
       <Outlet />
 
       <nav className="m-tabs" aria-label="Sections">
+        <NavLink to="/home" className="m-tab">
+          <Px name="home" size={20} />
+          Home
+        </NavLink>
         <NavLink
           to="/chats"
           className="m-tab"
           aria-current={pathname.startsWith("/chats") ? "page" : undefined}
         >
-          <MessageSquare />
-          Chats
+          <Px name="chat" size={20} />
+          Messages
           {unread > 0 && (
             <span className="count">{unread > 99 ? "99+" : unread}</span>
           )}
         </NavLink>
-        {flags.docks && (
+        <button
+          type="button"
+          className="m-tab m-tab-new"
+          aria-label="New message"
+          onClick={mx.openCompose}
+        >
+          <span className="m-tab-cube">
+            <Px name="plus" size={18} />
+          </span>
+        </button>
+        {flags.ai ? (
+          <NavLink to="/ai" className="m-tab">
+            <Px name="spark" size={20} />
+            Agents
+            {liveRuns > 0 && <span className="count">{liveRuns}</span>}
+          </NavLink>
+        ) : (
           <NavLink to="/docks" className="m-tab">
-            <Users />
+            <Px name="people" size={20} />
             Docks
           </NavLink>
         )}
-        {flags.ai && (
-          <NavLink to="/ai" className="m-tab">
-            <Bot />
-            Agents
-          </NavLink>
-        )}
         <NavLink to="/activity" className="m-tab">
-          <Bell />
+          <Px name="bell" size={20} />
           Activity
           {notifUnread > 0 && <span className="count">{notifUnread}</span>}
-        </NavLink>
-        <NavLink
-          to="/settings"
-          className="m-tab"
-          aria-current={pathname.startsWith("/settings") ? "page" : undefined}
-        >
-          <CircleUser />
-          You
-          {clUnseen > 0 && <span className="cl-dot" aria-label="New changes" />}
         </NavLink>
       </nav>
 

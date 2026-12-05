@@ -1,32 +1,37 @@
 /* Mercury app. One style (Linear's app UI) in Mercury's ember. See docs/MERCURY-APP.md. */
 .mx {
-  --bg: #0b0a09;
-  --s1: #100e0d;
-  --s2: #161413;
-  --s3: #1d1a18;
-  --s4: #26221f;
-  --line: rgba(244, 237, 232, 0.07);
-  --line-2: rgba(244, 237, 232, 0.12);
-  --line-3: rgba(244, 237, 232, 0.2);
-  --ink: #f4ede8;
-  --ink-2: #a39b94;
-  --ink-3: #8c847d;
-  --ember: #fe711d;
-  --ember-hi: #ff8a3d;
-  --ember-ink: #ff8a3d;
-  --ember-tint: rgba(254, 113, 29, 0.12);
-  --on-ember: #120a05;
-  --ok: #57d38c;
-  --warn: #f2c14e;
-  --bad: #f4505e;
-  --r1: 6px;
-  --r2: 8px;
-  --r3: 12px;
-  --ui: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --display: "Bricolage Grotesque Variable", "General Sans", sans-serif;
+  --bg: #f1eefb;
+  --s1: rgba(255, 255, 255, 0.72);
+  --s2: #f8f6fe;
+  --s3: #efebfb;
+  --s4: #e5dff8;
+  --line: rgba(30, 27, 46, 0.07);
+  --line-2: rgba(30, 27, 46, 0.11);
+  --line-3: rgba(30, 27, 46, 0.18);
+  --ink: #1e1b2e;
+  --ink-2: #57526b;
+  --ink-3: #6c6682;
+  --ember: #6a4cf0;
+  --ember-hi: #7a5ff6;
+  --ember-ink: #5b3fd6;
+  --ember-tint: rgba(106, 76, 240, 0.11);
+  --on-ember: #ffffff;
+  --ok: #23a072;
+  --warn: #c97a1f;
+  --bad: #dc3f56;
+  --mint: #d8f5e9;
+  --peach: #fde6cf;
+  --rose: #fbe0ea;
+  --sky: #dfe9fd;
+  --lilac: #e9e2fd;
+  --r1: 10px;
+  --r2: 14px;
+  --r3: 20px;
+  --ui: "Plus Jakarta Sans Variable", "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: "Plus Jakarta Sans Variable", "General Sans", sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --side: 232px;
+  --side: 248px;
   --list: 340px;
 
   position: fixed;
@@ -37,7 +42,7 @@
   font: 400 14px/1.45 var(--ui);
   letter-spacing: -0.003em;
   -webkit-font-smoothing: antialiased;
-  color-scheme: dark;
+  color-scheme: light;
   overflow: hidden;
 }
 
@@ -48,7 +53,7 @@
 }
 @keyframes mx-live {
   70% {
-    box-shadow: 0 0 0 6px rgba(87, 211, 140, 0);
+    box-shadow: 0 0 0 6px rgba(35, 160, 114, 0);
   }
 }
 @keyframes mx-bounce {
@@ -105,7 +110,7 @@
     border-radius: var(--r1);
   }
   :scope ::selection {
-    background: rgba(254, 113, 29, 0.35);
+    background: rgba(106, 76, 240, 0.35);
   }
   :scope .m-mono {
     font-family: var(--mono);
@@ -173,10 +178,10 @@
   }
   :scope .m-btn-danger {
     color: var(--bad);
-    border: 1px solid rgba(244, 80, 94, 0.3);
+    border: 1px solid rgba(220, 63, 86, 0.3);
   }
   :scope .m-btn-danger:hover {
-    background: rgba(244, 80, 94, 0.1);
+    background: rgba(220, 63, 86, 0.1);
   }
   :scope .m-btn-lg {
     height: 40px;
@@ -271,7 +276,7 @@
     background: var(--s2);
   }
   :scope .m-input[aria-invalid="true"] {
-    border-color: rgba(244, 80, 94, 0.6);
+    border-color: rgba(220, 63, 86, 0.6);
   }
   :scope .m-input-wrap {
     position: relative;
@@ -313,11 +318,11 @@
     gap: 8px;
     align-items: flex-start;
     padding: 10px 12px;
-    border: 1px solid rgba(244, 80, 94, 0.28);
-    background: rgba(244, 80, 94, 0.07);
+    border: 1px solid rgba(220, 63, 86, 0.28);
+    background: rgba(220, 63, 86, 0.07);
     border-radius: var(--r2);
     font-size: 13px;
-    color: #ffc2c7;
+    color: #b4283e;
   }
 
   /* ---------- Avatar ---------- */
@@ -780,7 +785,7 @@
     height: 6px;
     border-radius: 50%;
     background: var(--ok);
-    box-shadow: 0 0 0 0 rgba(87, 211, 140, 0.5);
+    box-shadow: 0 0 0 0 rgba(35, 160, 114, 0.5);
     animation: mx-live 2.4s var(--ease) infinite;
   }
 
@@ -834,7 +839,7 @@
     margin-top: 12px;
   }
   :scope .msg:hover {
-    background: rgba(244, 237, 232, 0.025);
+    background: rgba(30, 27, 46, 0.025);
   }
   :scope .msg .gutter {
     grid-row: span 2;
@@ -928,7 +933,7 @@
     color: var(--ink-2);
   }
   :scope .react[aria-pressed="true"] {
-    border-color: rgba(254, 113, 29, 0.55);
+    border-color: rgba(106, 76, 240, 0.55);
     background: var(--ember-tint);
   }
   :scope .react[aria-pressed="true"] .m-mono {
@@ -944,7 +949,7 @@
     background: var(--s3);
     border: 1px solid var(--line-2);
     border-radius: var(--r2);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 28px -12px rgba(76, 56, 160, 0.28);
     z-index: 2;
   }
   :scope .msg:hover .msg-tools,
@@ -1168,7 +1173,7 @@
   }
   :scope .pill[data-tone="ember"] {
     color: var(--ember-ink);
-    border-color: rgba(254, 113, 29, 0.4);
+    border-color: rgba(106, 76, 240, 0.4);
   }
 
   /* ---------- Dialog / palette ---------- */
@@ -1179,7 +1184,8 @@
     display: grid;
     place-items: start center;
     padding: 12vh 16px 16px;
-    background: rgba(5, 4, 4, 0.6);
+    background: rgba(64, 52, 120, 0.22);
+    backdrop-filter: blur(6px);
     animation: mx-fade 0.14s ease-out;
   }
 
@@ -1192,8 +1198,8 @@
     border: 1px solid var(--line-2);
     border-radius: var(--r3);
     box-shadow:
-      0 24px 80px rgba(0, 0, 0, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      0 30px 80px -30px rgba(76, 56, 160, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
     animation: mx-pop 0.18s var(--ease);
     overflow: hidden;
   }
@@ -1342,7 +1348,7 @@
     background: var(--s3);
     border: 1px solid var(--line-2);
     border-radius: var(--r2);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 16px 40px -18px rgba(76, 56, 160, 0.35);
     animation: mx-pop 0.14s var(--ease);
   }
   :scope .menu .opt {
@@ -1377,32 +1383,32 @@
     gap: 10px;
     max-width: min(440px, calc(100vw - 32px));
     padding: 9px 14px;
-    background: #26221f;
-    border: 1px solid rgba(244, 237, 232, 0.12);
+    background: #ffffff;
+    border: 1px solid rgba(30, 27, 46, 0.12);
     border-radius: 8px;
-    color: #f4ede8;
+    color: #1e1b2e;
     font:
       500 13px/1.35 "General Sans",
       system-ui,
       sans-serif;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 16px 40px -18px rgba(76, 56, 160, 0.35);
     animation: mx-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .mx-toast i {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #8c847d;
+    background: #8a84a0;
     flex: none;
   }
   .mx-toast[data-kind="success"] i {
-    background: #57d38c;
+    background: #23a072;
   }
   .mx-toast[data-kind="warning"] i {
-    background: #f2c14e;
+    background: #e0952f;
   }
   .mx-toast[data-kind="error"] i {
-    background: #f4505e;
+    background: #dc3f56;
   }
 
   /* ---------- Settings ---------- */
@@ -2093,7 +2099,7 @@
     background: var(--s1);
   }
   :scope .tool[data-state="pending"] {
-    border-color: rgba(254, 113, 29, 0.4);
+    border-color: rgba(106, 76, 240, 0.4);
   }
   :scope .tool-head {
     display: flex;
@@ -2209,11 +2215,11 @@
 }
 @keyframes cl-ping {
   0% {
-    box-shadow: 0 0 0 0 rgba(254, 113, 29, 0.45);
+    box-shadow: 0 0 0 0 rgba(106, 76, 240, 0.45);
   }
   80%,
   100% {
-    box-shadow: 0 0 0 10px rgba(254, 113, 29, 0);
+    box-shadow: 0 0 0 10px rgba(106, 76, 240, 0);
   }
 }
 @scope (.mx) to (.legacy) {
@@ -2347,7 +2353,7 @@
   }
   :scope .cl-kind[data-kind="fixed"] {
     color: var(--ok);
-    background: rgba(87, 211, 140, 0.1);
+    background: rgba(35, 160, 114, 0.1);
   }
   :scope .cl-text {
     display: flex;
@@ -2467,7 +2473,7 @@
     transition-duration: 0.06s;
   }
   :scope .m-btn-primary:hover:not(:disabled) {
-    box-shadow: 0 6px 18px -10px rgba(254, 113, 29, 0.8);
+    box-shadow: 0 6px 18px -10px rgba(106, 76, 240, 0.8);
   }
   :scope .m-btn svg {
     transition: transform 0.3s var(--ease);
@@ -2496,7 +2502,7 @@
   }
   :scope .m-dock-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 18px 40px -24px rgba(76, 56, 160, 0.45);
   }
   :scope .m-dock-card:active {
     transform: translateY(0) scale(0.99);

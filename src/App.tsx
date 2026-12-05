@@ -17,6 +17,7 @@ import { Spinner } from "./ui";
 import { MxShell } from "./m/Shell";
 import { AgentsScreen } from "./m/Agents";
 import { ChatsScreen } from "./m/Chats";
+import { HomeScreen } from "./m/Home";
 import { DocksIndex, DockScreen } from "./m/Docks";
 import { ActivityScreen, CallsScreen } from "./m/Activity";
 import { SettingsScreen } from "./m/Settings";
@@ -24,6 +25,7 @@ import { PersonScreen } from "./m/Person";
 import { ChangelogScreen } from "./m/Changelog";
 import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
 import "./m/m.css";
+import "./m/voxel.css";
 
 const MomentsPage = lazy(() => import("./routes/moments"));
 const NotesPage = lazy(() => import("./routes/notes"));
@@ -114,7 +116,7 @@ export function App() {
   );
 
   const authed = (el: JSX.Element) =>
-    token ? <Navigate to="/chats" replace /> : el;
+    token ? <Navigate to="/home" replace /> : el;
   const exp = (el: JSX.Element) =>
     flags.experimental ? (
       <div className="legacy">{el}</div>
@@ -127,12 +129,12 @@ export function App() {
       <Routes>
         <Route
           path="/"
-          element={<Navigate to={token ? "/chats" : "/hello"} replace />}
+          element={<Navigate to={token ? "/home" : "/hello"} replace />}
         />
         <Route path="/hello" element={authed(<Hello />)} />
         <Route
           path="/welcome"
-          element={<Navigate to={token ? "/chats" : "/hello"} replace />}
+          element={<Navigate to={token ? "/home" : "/hello"} replace />}
         />
         <Route path="/login/*" element={authed(<SignIn />)} />
         <Route path="/signup/*" element={authed(<SignUp />)} />
@@ -147,6 +149,7 @@ export function App() {
           }
         >
           <Route path="/start" element={<Start />} />
+          <Route path="/home" element={<HomeScreen />} />
           <Route path="/chats" element={<ChatsScreen />} />
           <Route path="/chats/:id" element={<ChatsScreen />} />
           <Route path="/activity" element={<ActivityScreen />} />
@@ -193,12 +196,11 @@ export function App() {
           path="/profile"
           element={<Navigate to="/settings/profile" replace />}
         />
-        <Route path="/home" element={<Navigate to="/chats" replace />} />
-        <Route path="/mercury/*" element={<Navigate to="/chats" replace />} />
+        <Route path="/mercury/*" element={<Navigate to="/home" replace />} />
         <Route path="/meetings" element={<Navigate to="/calls" replace />} />
         <Route
           path="*"
-          element={<Navigate to={token ? "/chats" : "/hello"} replace />}
+          element={<Navigate to={token ? "/home" : "/hello"} replace />}
         />
       </Routes>
     </Suspense>

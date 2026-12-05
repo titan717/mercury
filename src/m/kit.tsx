@@ -83,13 +83,13 @@ export const MOD =
 /* ---------- Avatar ---------- */
 
 const TONES = [
-  "#3b2a20",
-  "#2e2925",
-  "#3a2f27",
-  "#2a2623",
-  "#3f2e26",
-  "#33291f",
-  "#2b2a26",
+  "#dcd3fb",
+  "#d6e4fd",
+  "#d3f1e3",
+  "#fde2cc",
+  "#fbd9e6",
+  "#e6e0f8",
+  "#d6edf4",
 ];
 
 function hash(s: string) {
@@ -354,12 +354,12 @@ export function useTitle(t: string) {
 
 /** Mercury mark: three orbits around a core. No face, no mascot. */
 export function Mark({ size = 20 }: { size?: number }) {
-  // One ember voxel seen from above: the same mark as the landing page.
+  // One violet voxel seen from above: the same mark as the landing page.
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="mark">
-      <path d="M16 3 28 10 16 17 4 10Z" fill="#FE9A55" />
-      <path d="M4 10 16 17V30L4 23Z" fill="#FE711D" />
-      <path d="M28 10 16 17V30L28 23Z" fill="#D9550F" />
+      <path d="M16 3 28 10 16 17 4 10Z" fill="#A99BFA" />
+      <path d="M4 10 16 17V30L4 23Z" fill="#6A4CF0" />
+      <path d="M28 10 16 17V30L28 23Z" fill="#4A35B0" />
     </svg>
   );
 }
