@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(../src/fonts/bricolage-display.woff2);font-weight:200 800}
+@font-face{font-family:G;src:url(../src/fonts/general-sans-400.woff2);font-weight:400}
+@font-face{font-family:G;src:url(../src/fonts/general-sans-500.woff2);font-weight:500}
+@font-face{font-family:M;src:url(../src/fonts/jetbrains-mono-latin.woff2);font-weight:100 800}
+*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;background:#0B0A09;color:#F4EDE8;overflow:hidden;font-family:G}
+.light{position:absolute;right:-220px;top:120px;width:1100px;height:700px;background:radial-gradient(50% 50% at 50% 50%,rgba(254,113,29,.2),rgba(254,113,29,.05) 45%,rgba(11,10,9,0) 70%)}
+.brand{position:absolute;left:72px;top:64px;display:flex;gap:14px;align-items:center;font:600 30px/1 B;letter-spacing:-.02em}
+h1{position:absolute;left:72px;top:150px;margin:0;font:600 96px/.92 B;letter-spacing:-.045em;width:580px}
+.sub{position:absolute;left:74px;bottom:64px;font-size:24px;color:#A39B94;width:520px;line-height:1.4}
+.win{position:absolute;left:680px;top:96px;width:460px;height:438px;border-radius:14px;background:#0B0A09;border:1px solid rgba(244,237,232,.12);border-top-color:rgba(255,170,120,.3);box-shadow:0 40px 100px -20px rgba(0,0,0,.9);overflow:hidden;font-size:15px}
+.bar{height:40px;background:#100E0D;border-bottom:1px solid rgba(244,237,232,.07);display:flex;align-items:center;padding:0 16px;gap:8px;color:#A39B94;font-size:13px}
+.head{height:54px;border-bottom:1px solid rgba(244,237,232,.07);display:flex;align-items:center;padding:0 20px;gap:10px}
+.head b{font-weight:500}.mono{font:400 12px/1 M;color:#8C847D}
+.body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.ask{align-self:flex-end;background:#161413;border:1px solid rgba(244,237,232,.07);border-radius:10px;padding:9px 13px}
+.tool{border:1px solid rgba(254,113,29,.42);background:#100E0D;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px}.row em{margin-left:auto;font:normal 12px M;color:#FF8A3D}
+pre{margin:0;background:#0B0A09;border:1px solid rgba(244,237,232,.07);border-radius:6px;padding:10px 12px;font:13px/1.6 M}
+.del{color:#f08a92}.add{color:#57D38C}
+.perm{display:flex;gap:8px;align-items:center;border-top:1px solid rgba(244,237,232,.07);padding-top:10px}
+.perm span{flex:1}.b{height:30px;padding:0 12px;border-radius:6px;border:1px solid rgba(244,237,232,.12);background:#161413;display:flex;align-items:center;font-size:13px;font-weight:500}
+.e{background:#FE711D;border-color:#FE711D;color:#120A05}
+</style></head><body>
+<div class="light"></div>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 3 28 10 16 17 4 10Z" fill="#FE9A55"/><path d="M4 10 16 17V30L4 23Z" fill="#FE711D"/><path d="M28 10 16 17V30L28 23Z" fill="#D9550F"/></svg>Mercury</div>
+<h1>Talk to your team and its agents</h1>
+<div class="sub">Direct messages, team docks and coding agents in one quiet, keyboard-first app.</div>
+<div class="win">
+ <div class="bar"><svg width="14" height="14" viewBox="0 0 32 32"><path d="M16 3 28 10 16 17 4 10Z" fill="#FE9A55"/><path d="M4 10 16 17V30L4 23Z" fill="#FE711D"/><path d="M28 10 16 17V30L28 23Z" fill="#D9550F"/></svg>Mercury</div>
+ <div class="head"><div><b>Fix the flaky sign-in test</b><div class="mono" style="margin-top:4px">OpenCode · Think</div></div></div>
+ <div class="body">
+  <div class="ask">It fails one run in five on CI</div>
+  <div class="tool">
+   <div class="row">Edit file <span class="mono">src/auth/login.test.ts</span><em>Needs approval</em></div>
+   <pre><span class="del">- await sleep(200)</span>
+<span class="add">+ await session.ready()</span></pre>
+   <div class="perm"><span>Allow this edit?</span><div class="b">Deny</div><div class="b e">Allow</div></div>
+  </div>
+ </div>
+</div>
+</body></html>

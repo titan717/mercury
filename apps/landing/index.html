@@ -3,17 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#E4ECF3" />
-    <title>Mercury: quiet messages for people who build</title>
-    <meta name="description" content="Mercury is one calm place to talk, run a team in Docks and hand work to AI agents that ask before they write." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0A09" />
+    <title>Mercury: messages, docks and coding agents in one quiet app</title>
+    <meta name="description" content="Direct messages, team docks and coding agents in one quiet, keyboard-first app. Agents run on your machine and ask before they change a file." />
+    <!--canonical-->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mercury" />
     <meta property="og:title" content="Mercury" />
-    <meta property="og:description" content="Quiet messages, team Docks and agents that ask before they write." />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <style>html,body{background:#e7eef3;margin:0}</style>
+    <meta property="og:description" content="Direct messages, team docks and coding agents in one quiet, keyboard-first app." />
+    <meta property="og:image" content="__BASE__og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mercury: talk to your team and its agents" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" href="/src/fonts/bricolage-display.woff2" crossorigin />
+    <style>html,body{background:#0b0a09;color:#f4ede8;margin:0}</style>
   </head>
   <body>
-    <noscript><p style="font-family:system-ui,sans-serif;color:#1a1e23;padding:2rem">Mercury needs JavaScript to draw its sky. The app lives at <a href="https://getmercury.pplx.app/">getmercury.pplx.app</a>.</p></noscript>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
