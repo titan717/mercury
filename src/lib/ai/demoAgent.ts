@@ -2,7 +2,7 @@
  * The /ai demo sandbox: a scripted coding run on a sample project, entirely in this browser.
  * It exercises the same event stream as a real bridge run (reasoning, steps, a read, an edit with a
  * diff and a command, both behind approval cards) so the flow can be tried without keys.
- * Nothing here touches a real file or runs a real command.
+ * Nothing here touches a real file or runs a real command. Both write steps always ask, as on a real bridge.
  */
 import type { AiChatRequest, AiStreamEvent } from "@shared";
 import { uuid } from "../id";
@@ -91,7 +91,7 @@ export async function* demoAgentStream(body: AiChatRequest, signal: AbortSignal)
   const editArgs = { path: FILE, diff: DIFF };
   yield { type: "tool_call", call_id: editId, name: "edit_file", args: editArgs, writes: true };
   yield { type: "confirm_required", call_id: editId, name: "edit_file", args: editArgs };
-  const edited = body.auto_approve ? true : await waitForApproval(runId, editId, signal);
+  const edited = await waitForApproval(runId, editId, signal);
   if (signal.aborted) return yield stopped();
   yield { type: "tool_result", call_id: editId, name: "edit_file", result: edited ? { path: FILE, added: 2, removed: 1 } : { skipped: true }, denied: !edited };
   if (!edited) {
@@ -104,7 +104,7 @@ export async function* demoAgentStream(body: AiChatRequest, signal: AbortSignal)
   const cmdArgs = { command: COMMAND, cwd: DEMO_WORKSPACE };
   yield { type: "tool_call", call_id: runIdTool, name: "bash", args: cmdArgs, writes: true };
   yield { type: "confirm_required", call_id: runIdTool, name: "bash", args: cmdArgs };
-  const ran = body.auto_approve ? true : await waitForApproval(runId, runIdTool, signal);
+  const ran = await waitForApproval(runId, runIdTool, signal);
   if (signal.aborted) return yield stopped();
   if (!ran) {
     yield { type: "tool_result", call_id: runIdTool, name: "bash", result: { skipped: true }, denied: true };

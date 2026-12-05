@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowUp,
-  Check,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -12,7 +11,6 @@ import {
   SquarePen,
   Trash2,
   Wrench,
-  X,
 } from "lucide-react";
 import type { AiProvider, EffortPreset } from "@shared";
 import {
@@ -39,7 +37,11 @@ import { EFFORT_META } from "../lib/ai/effort";
 import { toolLabel } from "../lib/ai/tools";
 import { Markdown } from "../lib/ai/markdown";
 import { toast } from "../stores/toast";
+import { useBridge, statusCopy } from "../lib/ai/connection";
+import { testProvider } from "../lib/ai/client";
 import { Btn, Dialog, Ib, Kbd, MOD, Toggle, shortWhen, useTitle } from "./kit";
+import { BridgeChip, BridgeDialog, BridgeDot, useBridgeAutoTest } from "./AgentBridge";
+import { ApprovalCard } from "./AgentApproval";
 
 const EFFORTS: EffortPreset[] = ["instant", "medium", "high"];
 
@@ -62,7 +64,9 @@ export function AgentsScreen() {
   const chats = useAiChats((s) => s.chats);
   const live = useAiRuns((s) => s.live);
   const [settings, setSettings] = useState(false);
+  const [bridge, setBridge] = useState(false);
   const chat = chats.find((c) => c.id === id);
+  useBridgeAutoTest();
   useTitle(chat ? `${chat.title} · Agents` : "Agents");
 
   const newChat = () => {
@@ -90,6 +94,7 @@ export function AgentsScreen() {
       <section className="pane pane-list" aria-label="Agent runs">
         <header className="pane-head">
           <h1>Agents</h1>
+          <BridgeChip onOpen={() => setBridge(true)} />
           <Ib label="Agent settings" onClick={() => setSettings(true)}>
             <Settings2 />
           </Ib>
@@ -153,9 +158,11 @@ export function AgentsScreen() {
             key={chat.id}
             chatId={chat.id}
             onSettings={() => setSettings(true)}
+            onBridge={() => setBridge(true)}
           />
         ) : (
           <Lobby
+            onBridge={() => setBridge(true)}
             onStart={(text) => {
               const nid = useAiChats.getState().create();
               nav(`/ai/${nid}`);
@@ -164,7 +171,16 @@ export function AgentsScreen() {
           />
         )}
       </section>
-      {settings && <AgentSettings onClose={() => setSettings(false)} />}
+      {settings && (
+        <AgentSettings
+          onClose={() => setSettings(false)}
+          onBridge={() => {
+            setSettings(false);
+            setBridge(true);
+          }}
+        />
+      )}
+      {bridge && <BridgeDialog onClose={() => setBridge(false)} />}
     </div>
   );
 }
@@ -178,8 +194,10 @@ function statusText(it: AssistantItem) {
 
 /* ---------- Lobby (no run selected) ---------- */
 
-function Lobby({ onStart }: { onStart: (text: string) => void }) {
+function Lobby({ onStart, onBridge }: { onStart: (text: string) => void; onBridge: () => void }) {
   const [text, setText] = useState("");
+  const provider = useAiSettings((s) => s.provider);
+  const status = useBridge((s) => s.status);
   const ref = useRef<HTMLTextAreaElement>(null);
   return (
     <div className="m-page" style={{ display: "grid", alignContent: "center" }}>
@@ -192,6 +210,28 @@ function Lobby({ onStart }: { onStart: (text: string) => void }) {
           Agents read, reason in steps and call tools. Anything that writes asks
           you first.
         </p>
+        {provider === "mock" ? (
+          <div className="br-banner">
+            <span>
+              Demo mode: a scripted agent fixes a bug in a sample project, right in this browser. Nothing on your machine changes.
+            </span>
+            <Btn tone="ghost" onClick={onBridge}>
+              Connect bridge
+            </Btn>
+          </div>
+        ) : (
+          status !== "connected" && (
+            <div className="br-banner" role="status">
+              <BridgeDot status={status} />
+              <span>
+                {PROVIDER_LABEL[provider]} runs go through your bridge. {statusCopy(status, window.location.origin).title}
+              </span>
+              <Btn tone="primary" onClick={onBridge}>
+                Connect bridge
+              </Btn>
+            </div>
+          )
+        )}
         <div style={{ marginTop: 24 }}>
           <AgentComposer
             ref_={ref}
@@ -231,9 +271,11 @@ function Lobby({ onStart }: { onStart: (text: string) => void }) {
 function Run({
   chatId,
   onSettings,
+  onBridge,
 }: {
   chatId: string;
   onSettings: () => void;
+  onBridge: () => void;
 }) {
   const nav = useNavigate();
   const chat = useAiChats((s) => s.chats.find((c) => c.id === chatId));
@@ -311,6 +353,7 @@ function Run({
                 it={it}
                 chatId={chatId}
                 onSettings={onSettings}
+                onBridge={onBridge}
               />
             ),
           )}
@@ -350,10 +393,12 @@ function AgentTurn({
   it,
   chatId,
   onSettings,
+  onBridge,
 }: {
   it: AssistantItem;
   chatId: string;
   onSettings: () => void;
+  onBridge: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const reasoning = it.parts
@@ -419,7 +464,11 @@ function AgentTurn({
           <span style={{ flex: 1 }}>
             {it.error ?? "The agent hit an error."}
           </span>
-          {/API key|provider/i.test(it.error ?? "") && (
+          {/bridge/i.test(it.error ?? "") ? (
+            <Btn tone="ghost" onClick={onBridge}>
+              Connect bridge
+            </Btn>
+          ) : /API key|provider/i.test(it.error ?? "") && (
             <Btn tone="ghost" onClick={onSettings}>
               Settings
             </Btn>
@@ -498,33 +547,18 @@ function ToolRow({
         <span className="m-mono m-faint">{state}</span>
       </button>
       {pending && (
-        <div className="tool-ask">
-          <span>
-            This step{" "}
-            {part.writes ? "changes something" : "reaches outside Mercury"}.
-            Allow it?
-          </span>
-          <Btn
-            tone="ghost"
-            onClick={() =>
-              answerConfirm(chatId, part.call_id, false).catch((e) =>
-                toast.error(String(e.message ?? e)),
-              )
-            }
-          >
-            <X /> Deny
-          </Btn>
-          <Btn
-            tone="primary"
-            onClick={() =>
-              answerConfirm(chatId, part.call_id, true).catch((e) =>
-                toast.error(String(e.message ?? e)),
-              )
-            }
-          >
-            <Check /> Allow
-          </Btn>
-        </div>
+        <ApprovalCard
+          name={part.name}
+          args={part.args}
+          onDecide={(d) =>
+            answerConfirm(chatId, part.call_id, d).catch((e: Error) => {
+              toast.error(String(e.message ?? e));
+            })
+          }
+        />
+      )}
+      {part.allowedBy === "session" && (
+        <p className="tool-note">Allowed for this session. Start a new run to be asked again.</p>
       )}
       {open && (
         <pre className="tool-body">
@@ -650,8 +684,13 @@ function AgentComposer({
 
 /* ---------- Settings ---------- */
 
-function AgentSettings({ onClose }: { onClose: () => void }) {
+function AgentSettings({ onClose, onBridge }: { onClose: () => void; onBridge: () => void }) {
   const s = useAiSettings();
+  const bridge = useBridge();
+  const bc = statusCopy(bridge.status, window.location.origin);
+  const [checking, setChecking] = useState(false);
+  const [check, setCheck] = useState<{ ok: boolean; message: string } | null>(null);
+  const stored = s.provider !== "mock" && bridge.info?.providers[s.provider === "gemini" ? "google" : "openrouter"];
   const [keys, setKeys] = useState(s.keys);
   const [models, setModels] = useState(s.models);
   const providers: AiProvider[] = ["mock", "gemini", "openrouter"];
@@ -701,8 +740,8 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
         </div>
         <span className="hint">
           {s.provider === "mock"
-            ? "Scripted replies for trying the flow. No key needed."
-            : "Requests go through your agent service with your own key."}
+            ? "A scripted run on a sample project, in this browser. No key or bridge needed."
+            : "Runs go to the bridge on your machine, with your own key."}
         </span>
       </div>
       {s.provider !== "mock" && (
@@ -717,9 +756,36 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
               onChange={(e) =>
                 setKeys({ ...keys, [s.provider]: e.target.value })
               }
-              placeholder="Stored only in this browser"
+              placeholder={stored ? "Using the key saved on your bridge" : "Stored only in this browser"}
             />
+            <span className="hint">
+              {stored
+                ? "Your bridge already has a key. Leave this empty to use it."
+                : "Sent only to your bridge with each request."}
+            </span>
           </label>
+          <div className="br-actions" aria-live="polite">
+            <Btn
+              busy={checking}
+              disabled={bridge.status !== "connected"}
+              title={bridge.status !== "connected" ? "Connect your bridge first" : undefined}
+              onClick={() => {
+                setChecking(true);
+                setCheck(null);
+                testProvider(s.provider, keys[s.provider as "gemini" | "openrouter"])
+                  .then((r) => setCheck({ ok: r.ok, message: r.message }))
+                  .catch((e: Error) => setCheck({ ok: false, message: e.message }))
+                  .finally(() => setChecking(false));
+              }}
+            >
+              {checking ? "Testing key" : "Test key"}
+            </Btn>
+            {check && (
+              <span className="hint" style={{ color: check.ok ? "var(--ok)" : "#ff9aa3", alignSelf: "center" }}>
+                {check.message}
+              </span>
+            )}
+          </div>
           <label className="m-field">
             <span>Model</span>
             <input
@@ -736,6 +802,16 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
         </>
       )}
       <div className="set-card">
+        <div className="set-row">
+          <BridgeDot status={bridge.status} />
+          <div className="row-main">
+            <b>Bridge: {bc.label.toLowerCase()}</b>
+            <span>{bridge.status === "connected" ? bridge.url : bc.next}</span>
+          </div>
+          <Btn tone={s.provider !== "mock" && bridge.status !== "connected" ? "primary" : "secondary"} onClick={onBridge}>
+            {bridge.status === "connected" ? "Manage" : "Connect bridge"}
+          </Btn>
+        </div>
         <div className="set-row">
           <div className="row-main">
             <b>Ask before every tool call</b>

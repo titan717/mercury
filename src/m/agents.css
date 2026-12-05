@@ -1,0 +1,182 @@
+/* Agents: bridge connection and approval cards. Owned by ai_voice; tokens come from m.css (.mx). */
+
+.mx .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Bridge status ---------- */
+
+.mx .br-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.mx .br-dot[data-tone="ok"] { background: var(--ok); }
+.mx .br-dot[data-tone="warn"] { background: var(--warn); }
+.mx .br-dot[data-tone="bad"] { background: var(--bad); }
+.mx .br-dot[data-busy] { animation: br-pulse 1s ease-in-out infinite; }
+@keyframes br-pulse { 50% { opacity: 0.35; } }
+
+.mx .br-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: background-color 120ms, color 120ms;
+}
+.mx .br-chip:hover { background: var(--s3); color: var(--ink); }
+.mx .br-chip:active { background: var(--s4); }
+.mx .br-chip:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+.mx .br-panel { display: grid; gap: 16px; }
+.mx .br-lede { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+
+.mx .br-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--s1);
+}
+.mx .br-status .br-dot { margin-top: 5px; }
+.mx .br-status[data-tone="ok"] { border-color: rgba(87, 211, 140, 0.28); }
+.mx .br-status[data-tone="warn"] { border-color: rgba(242, 193, 78, 0.3); }
+.mx .br-status[data-tone="bad"] { border-color: rgba(244, 80, 94, 0.3); }
+.mx .br-status-main { display: grid; gap: 4px; flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; }
+.mx .br-status-main b { font-weight: 550; color: var(--ink); }
+.mx .br-status-main > span { color: var(--ink-2); }
+.mx .br-detail { font-size: 11.5px; color: var(--ink-3) !important; overflow-wrap: anywhere; }
+.mx .br-badge { flex: none; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.mx .br-status[data-tone="ok"] .br-badge { color: var(--ok); }
+.mx .br-status[data-tone="warn"] .br-badge { color: var(--warn); }
+.mx .br-status[data-tone="bad"] .br-badge { color: #ff9aa3; }
+
+.mx .br-form { display: grid; gap: 12px; }
+.mx .br-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.mx .br-cmds { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mx .br-cmds h3 { margin: 0; font-size: 13px; font-weight: 550; color: var(--ink); }
+.mx .br-cmds .seg { width: fit-content; }
+.mx .br-note { margin: 4px 0 8px; font-size: 12.5px; color: var(--ink-2); }
+.mx .br-code { position: relative; }
+.mx .br-code pre {
+  margin: 0;
+  padding: 12px 84px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre;
+  overflow-x: auto;
+}
+.mx .br-code pre:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.mx .br-copy { position: absolute; top: 6px; right: 6px; }
+
+.mx .br-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.mx .br-banner span { flex: 1; }
+
+/* ---------- Approval card ---------- */
+
+.mx .ap-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+  animation: ap-in 200ms ease-out;
+}
+@keyframes ap-in { from { opacity: 0; transform: translateY(-2px); } }
+.mx .ap-head { display: flex; align-items: center; gap: 8px; color: var(--ember-ink, var(--ember)); }
+.mx .ap-head b { flex: 1; font-weight: 550; color: var(--ink); }
+.mx .ap-tool { font-size: 11.5px; color: var(--ink-3); }
+
+.mx .ap-target {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.mx .ap-target dt { color: var(--ink-3); font-size: 12px; line-height: 20px; }
+.mx .ap-target dd { margin: 0; color: var(--ink); font-size: 12.5px; line-height: 20px; overflow-wrap: anywhere; }
+
+.mx .ap-diff { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
+.mx .ap-diff-stats { padding: 6px 10px; border-bottom: 1px solid var(--line); font-size: 11.5px; }
+.mx .ap-diff-stats .add { color: var(--ok); }
+.mx .ap-diff-stats .del { color: #ff9aa3; }
+.mx .ap-diff pre, .mx .ap-preview, .mx .ap-raw {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.55;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre;
+}
+.mx .ap-diff pre:focus-visible, .mx .ap-preview:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
+.mx .ap-line { display: block; padding: 0 10px; color: var(--ink-2); }
+.mx .ap-line[data-kind="add"] { background: rgba(87, 211, 140, 0.09); color: #bff0d3; }
+.mx .ap-line[data-kind="del"] { background: rgba(244, 80, 94, 0.09); color: #ffc2c7; }
+.mx .ap-line[data-kind="hunk"] { color: var(--ink-3); }
+.mx .ap-sign { display: inline-block; width: 14px; color: inherit; opacity: 0.8; }
+.mx .ap-preview, .mx .ap-raw {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mx .ap-risk { margin: 0; color: var(--ink-2); }
+.mx .ap-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: 12px;
+  color: var(--ink-3);
+  border-radius: 4px;
+}
+.mx .ap-more:hover { color: var(--ink); }
+.mx .ap-more:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.mx .ap-more svg { transition: transform 120ms; }
+.mx .ap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mx .ap-gap { flex: 1; }
+@media (max-width: 480px) {
+  .mx .ap-gap { display: none; }
+  .mx .ap-actions .m-btn { flex: 1 1 auto; justify-content: center; }
+}
+.mx .tool-note { padding: 0 12px 8px; font-size: 12px; color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mx .br-dot[data-busy], .mx .ap-card { animation: none; }
+  .mx .br-chip, .mx .ap-more svg { transition: none; }
+}
