@@ -140,9 +140,9 @@ export function getChat(id: string | null | undefined) {
 export function assistantText(it: AssistantItem): string {
   return it.parts
     .filter((p): p is Extract<AssistantPart, { type: "text" }> => p.type === "text")
-    .map((p) => p.text)
-    .join("")
-    .trim();
+    .map((p) => p.text.trim())
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 /** Seconds spent thinking, preferring the bridge's `thinking.summary`. */

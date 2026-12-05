@@ -118,7 +118,7 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
 
   const answer = greeting
     ? greetingReply()
-    : `${opener}\n\n${topic.endsWith("?") ? "Short answer: yes — and the details matter more than the headline." : "The short version: start with the smallest version that feels good, then let it grow."} I’d keep one clear goal, remove anything that doesn’t serve it, and give yourself a deadline you can actually keep.\n\n${closer}`;
+    : `${opener}\n\n${topic.endsWith("?") ? "Short answer: yes, and the details matter more than the headline." : "The short version: start with the smallest version that feels good, then let it grow."} I’d keep one clear goal, remove anything that doesn’t serve it, and give yourself a deadline you can actually keep.\n\n${closer}`;
 
   for (const word of answer.split(/(\s+)/)) {
     if (signal.aborted) {
@@ -183,7 +183,7 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
       };
       await sleep(220, signal);
       const tail = approved
-        ? "I put that draft in your notes — you can edit it before sending."
+        ? "I put that draft in your notes. You can edit it before sending."
         : "I didn’t send anything. The draft is ready whenever you want it.";
       for (const word of tail.split(/(\s+)/)) {
         if (signal.aborted) {

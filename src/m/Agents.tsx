@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Px } from "./px";
+import { Px, type PxName } from "./px";
 import { PluginsPanel } from "./Plugins";
 import { useGithub } from "../lib/agents/github";
 import { useAdb } from "../lib/agents/adb";
@@ -331,7 +331,10 @@ function Run({
             {PROVIDER_LABEL[provider]} ·{" "}
             {running
               ? "working"
-              : `${chat.items.filter((i) => i.kind === "user").length} turns`}
+              : (() => {
+                  const n = chat.items.filter((i) => i.kind === "user").length;
+                  return `${n} ${n === 1 ? "turn" : "turns"}`;
+                })()}
           </span>
         </div>
         <Ib
@@ -406,6 +409,43 @@ function UserTurn({ it }: { it: Extract<AiItem, { kind: "user" }> }) {
   );
 }
 
+type ToolPart = Extract<AssistantPart, { type: "tool" }>;
+
+/** Each tool family gets one tone and one glyph so a run reads at a glance. */
+function toolLook(name: string, writes: boolean): [PxName, string] {
+  if (/github/.test(name)) return ["branch", "sky"];
+  if (/adb|android/.test(name)) return ["android", "mint"];
+  if (/search|find|read|list|get/.test(name)) return ["search", "sky"];
+  if (/draft|message|send|post/.test(name)) return ["compose", "peach"];
+  if (/memory|note/.test(name)) return ["bookmark", "lilac"];
+  return writes ? ["bolt", "peach"] : ["eye", "lilac"];
+}
+
+function toolState(p: ToolPart) {
+  if (p.denied || p.confirm === "denied") return "denied";
+  if (p.result !== undefined) return "done";
+  if (p.confirm === "pending") return "pending";
+  return "run";
+}
+
+const STATE_WORD = {
+  done: "Done",
+  denied: "Skipped",
+  pending: "Waiting for you",
+  run: "Running",
+} as const;
+
+function StepMeter({ step, max }: { step: number; max: number }) {
+  const n = Math.max(1, Math.min(12, max));
+  return (
+    <span className="rt-meter" aria-hidden>
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} data-on={i < step || undefined} data-now={i === step - 1 || undefined} />
+      ))}
+    </span>
+  );
+}
+
 function AgentTurn({
   it,
   chatId,
@@ -431,76 +471,112 @@ function AgentTurn({
     () => it.parts.filter((p) => p.type !== "reasoning"),
     [it.parts],
   );
+  const tools = body.filter((p): p is ToolPart => p.type === "tool");
+  const waiting = tools.some((t) => t.confirm === "pending");
   const text = assistantText(it);
+  const phase =
+    it.status === "error"
+      ? "error"
+      : it.status === "stopped"
+        ? "stopped"
+        : waiting
+          ? "waiting"
+          : streaming
+            ? "working"
+            : "done";
+  const PHASE_WORD = {
+    error: "Hit a snag",
+    stopped: "Stopped",
+    waiting: "Needs you",
+    working: thinking ? "Thinking" : "Working",
+    done: "Finished",
+  } as const;
 
   return (
-    <div className="turn-agent">
+    <div className="turn-agent rt" data-phase={phase}>
+      <div className="rt-head">
+        <span className="rt-me" data-tone="lilac" aria-hidden>
+          <Px name="spark" size={14} />
+        </span>
+        <strong>Agent</strong>
+        <span className="rt-phase" data-phase={phase}>
+          <i aria-hidden />
+          {PHASE_WORD[phase]}
+        </span>
+        {it.step && (streaming || tools.length > 0) && (
+          <span className="rt-steps m-mono">
+            <StepMeter
+              step={it.step.step}
+              max={streaming ? it.step.max_steps : it.step.step}
+            />
+            {streaming
+              ? `Step ${it.step.step} of ${it.step.max_steps}`
+              : `${it.step.step} ${it.step.step === 1 ? "step" : "steps"}`}
+          </span>
+        )}
+      </div>
       {(reasoning || thinking) && (
         <button
           type="button"
-          className="think"
+          className="think rt-think"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
-          <Px name="arrow"
-            size={13}
-            style={{
-              transform: open ? "rotate(90deg)" : undefined,
-              transition: "transform .15s",
-            }}
-          />
+          <Px name="arrow" size={12} className="rt-caret" />
           {thinking ? (
-            <span className="shimmer">Thinking</span>
+            <span className="shimmer">Thinking it through</span>
           ) : (
             `Thought for ${secs ?? 1}s`
           )}
         </button>
       )}
       {open && reasoning && <div className="think-body">{reasoning}</div>}
-      {body.map((p, i) =>
-        p.type === "text" ? (
-          <Markdown key={i} text={p.text} className="agent-md" />
-        ) : p.type === "tool" ? (
-          <ToolRow key={p.call_id} part={p} chatId={chatId} />
-        ) : null,
-      )}
-      {streaming && !text && !thinking && (
-        <div className="status-line">
-          <span className="shimmer">
-            {activity ??
-              (it.step
-                ? `Step ${it.step.step} of ${it.step.max_steps}`
-                : "Working")}
+      <div className="rt-body">
+        {body.map((p, i) =>
+          p.type === "text" ? (
+            <Markdown key={i} text={p.text} className="agent-md" />
+          ) : p.type === "tool" ? (
+            <ToolRow key={p.call_id} part={p} chatId={chatId} />
+          ) : null,
+        )}
+      </div>
+      {streaming && !text && !thinking && !waiting && (
+        <div className="status-line rt-status">
+          <span className="rt-dots" aria-hidden>
+            <i /><i /><i />
           </span>
+          <span className="shimmer">{activity ?? "Working on it"}</span>
         </div>
       )}
       {it.status === "error" && (
-        <div className="error" role="alert" style={{ marginTop: 8 }}>
-          <span style={{ flex: 1 }}>
-            {it.error ?? "The agent hit an error."}
+        <div className="rt-error" role="alert">
+          <span className="cube" data-tone="rose" aria-hidden>
+            <Px name="info" size={14} />
           </span>
-          {/API key|provider/i.test(it.error ?? "") && (
-            <Btn tone="ghost" onClick={onSettings}>
-              Settings
+          <span className="rt-error-copy">
+            <strong>The run stopped early</strong>
+            <span>{it.error ?? "The agent hit an error."}</span>
+          </span>
+          {/API key|provider/i.test(it.error ?? "") ? (
+            <Btn tone="secondary" onClick={onSettings}>
+              <Px name="key" /> Add a key
+            </Btn>
+          ) : (
+            <Btn tone="secondary" onClick={() => void regenerate(chatId, it.id)}>
+              <Px name="repost" /> Try again
             </Btn>
           )}
         </div>
       )}
-      {it.note && (
-        <p className="m-faint" style={{ fontSize: 12.5, margin: "8px 0 0" }}>
-          {it.note}
-        </p>
-      )}
+      {it.note && <p className="rt-note">{it.note}</p>}
       {it.status === "stopped" && (
-        <p className="m-faint" style={{ fontSize: 12.5, margin: "8px 0 0" }}>
-          Stopped.
-        </p>
+        <p className="rt-note">You stopped this run. Nothing after that point ran.</p>
       )}
       {!streaming && (
-        <div className="turn-tools">
+        <div className="turn-tools rt-foot">
           {text && (
             <Ib
-              label="Copy"
+              label="Copy answer"
               onClick={() => {
                 void navigator.clipboard?.writeText(text);
                 toast.success("Copied");
@@ -512,87 +588,113 @@ function AgentTurn({
           <Ib label="Run again" onClick={() => void regenerate(chatId, it.id)}>
             <Px name="repost" />
           </Ib>
-          {it.usage && (
-            <span className="m-mono m-faint" style={{ fontSize: 11 }}>
-              {it.usage.input + it.usage.output} tokens
-              {it.model ? ` · ${it.model}` : ""}
+          {tools.length > 0 && (
+            <span className="rt-chip">
+              <Px name="bolt" size={11} />
+              {tools.length} {tools.length === 1 ? "tool" : "tools"}
             </span>
           )}
+          {it.usage && (
+            <span className="rt-chip m-mono">
+              {(it.usage.input + it.usage.output).toLocaleString()} tokens
+            </span>
+          )}
+          {it.model && <span className="rt-chip m-mono">{it.model}</span>}
         </div>
       )}
     </div>
   );
 }
 
-function ToolRow({
-  part,
-  chatId,
-}: {
-  part: Extract<AssistantPart, { type: "tool" }>;
-  chatId: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const pending = part.confirm === "pending";
-  const done = part.result !== undefined;
-  const state =
-    part.denied || part.confirm === "denied"
-      ? "Denied"
-      : done
-        ? "Done"
-        : pending
-          ? "Needs approval"
-          : "Running";
+function Fields({ v }: { v: unknown }) {
+  if (v === null || v === undefined) return <span className="m-faint">Nothing</span>;
+  if (typeof v !== "object")
+    return <span className="rt-val">{String(v)}</span>;
+  const entries = Object.entries(v as Record<string, unknown>);
+  if (!entries.length) return <span className="m-faint">Nothing</span>;
   return (
-    <div
-      className="tool"
-      data-state={pending ? "pending" : done ? "done" : "run"}
-    >
+    <dl className="rt-fields">
+      {entries.map(([k, val]) => (
+        <div key={k}>
+          <dt>{k.replace(/_/g, " ")}</dt>
+          <dd>
+            {typeof val === "object" && val !== null
+              ? JSON.stringify(val)
+              : String(val)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ToolRow({ part, chatId }: { part: ToolPart; chatId: string }) {
+  const state = toolState(part);
+  const [open, setOpen] = useState(false);
+  const [icon, tone] = toolLook(part.name, part.writes);
+  const answer = (yes: boolean) =>
+    answerConfirm(chatId, part.call_id, yes).catch((e) =>
+      toast.error(String(e.message ?? e)),
+    );
+  return (
+    <div className="tool rt-tool" data-state={state}>
+      <span className="rt-rail" aria-hidden />
       <button
         type="button"
-        className="tool-head"
+        className="tool-head rt-tool-head"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
-        <Px name="bolt" size={13} />
-        <span className="label">{toolLabel(part.name)}</span>
-        <span className="m-mono m-faint">{state}</span>
-      </button>
-      {pending && (
-        <div className="tool-ask">
-          <span>
-            This step{" "}
-            {part.writes ? "changes something" : "reaches outside Mercury"}.
-            Allow it?
+        <span className="cube rt-cube" data-tone={tone} aria-hidden>
+          <Px name={icon} size={14} />
+          {state === "done" && (
+            <span className="rt-tick">
+              <Px name="check" size={8} />
+            </span>
+          )}
+        </span>
+        <span className="rt-tool-copy">
+          <span className="label">{toolLabel(part.name)}</span>
+          <span className="rt-tool-sub">
+            {part.writes ? "Changes something" : "Looks things up"}
           </span>
-          <Btn
-            tone="ghost"
-            onClick={() =>
-              answerConfirm(chatId, part.call_id, false).catch((e) =>
-                toast.error(String(e.message ?? e)),
-              )
-            }
-          >
-            <Px name="close" /> Deny
-          </Btn>
-          <Btn
-            tone="primary"
-            onClick={() =>
-              answerConfirm(chatId, part.call_id, true).catch((e) =>
-                toast.error(String(e.message ?? e)),
-              )
-            }
-          >
-            <Px name="check" /> Allow
-          </Btn>
+        </span>
+        <span className="rt-state" data-state={state}>
+          {STATE_WORD[state]}
+        </span>
+        <Px name="arrow" size={12} className="rt-caret" />
+      </button>
+      {state === "pending" && (
+        <div className="rt-ask">
+          <p>
+            {part.writes
+              ? "This step would change something. Have a look, then decide."
+              : "This step reaches outside Mercury. Have a look, then decide."}
+          </p>
+          <Fields v={part.args} />
+          <div className="rt-ask-actions">
+            <Btn tone="ghost" onClick={() => void answer(false)}>
+              Not now
+            </Btn>
+            <Btn tone="primary" onClick={() => void answer(true)}>
+              <Px name="check" /> Allow once
+            </Btn>
+          </div>
         </div>
       )}
-      {open && (
-        <pre className="tool-body">
-          {JSON.stringify(part.args, null, 2)}
-          {done
-            ? `\n\n→ ${typeof part.result === "string" ? part.result : JSON.stringify(part.result, null, 2)}`
-            : ""}
-        </pre>
+      {open && state !== "pending" && (
+        <div className="rt-detail">
+          <div>
+            <span className="rt-detail-k">Asked with</span>
+            <Fields v={part.args} />
+          </div>
+          {part.result !== undefined && (
+            <div>
+              <span className="rt-detail-k">Came back with</span>
+              <Fields v={part.result} />
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

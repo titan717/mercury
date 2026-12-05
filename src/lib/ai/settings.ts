@@ -100,4 +100,4 @@ export function effortOf(s: AiSettingsState): Effort {
   return toEffort(s.effort, { maxSteps: s.customSteps, thinkingBudget: s.thinkingBudget });
 }
 
-export const PROVIDER_LABEL: Record<AiProvider, string> = { mock: "Mock (demo)", gemini: "Gemini", openrouter: "OpenRouter" };
+export const PROVIDER_LABEL: Record<AiProvider, string> = { mock: "Demo agent", gemini: "Gemini", openrouter: "OpenRouter" };

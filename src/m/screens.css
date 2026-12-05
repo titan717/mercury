@@ -2266,3 +2266,420 @@
     }
   }
 }
+
+/* ---------- Agent run detail ---------- */
+@scope (.mx) to (.legacy) {
+  :scope .rt {
+    position: relative;
+    margin: 4px 0 20px;
+    animation: rt-in 0.32s var(--spring) both;
+  }
+  :scope .rt-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  :scope .rt-head strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  :scope .rt-me {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--lilac);
+    color: var(--violet-deep);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -2px 0 rgba(60, 44, 140, 0.1) inset;
+  }
+  :scope .rt[data-phase="working"] .rt-me,
+  :scope .rt[data-phase="waiting"] .rt-me {
+    animation: sc-bob 2.4s ease-in-out infinite;
+  }
+  :scope .rt-phase {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--line);
+  }
+  :scope .rt-phase i {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: #9aa0b4;
+  }
+  :scope .rt-phase[data-phase="working"] i {
+    background: var(--ember);
+    animation: rt-led 1.2s ease-in-out infinite;
+  }
+  :scope .rt-phase[data-phase="waiting"] {
+    color: #9a5410;
+    background: var(--peach);
+    border-color: transparent;
+  }
+  :scope .rt-phase[data-phase="waiting"] i {
+    background: #e08a2c;
+    animation: rt-led 0.9s ease-in-out infinite;
+  }
+  :scope .rt-phase[data-phase="done"] i {
+    background: #2fb37e;
+  }
+  :scope .rt-phase[data-phase="error"] {
+    color: #a3304f;
+    background: var(--rose);
+    border-color: transparent;
+  }
+  :scope .rt-phase[data-phase="error"] i {
+    background: #d4486f;
+  }
+  :scope .rt-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  :scope .rt-meter {
+    display: inline-flex;
+    gap: 3px;
+  }
+  :scope .rt-meter i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: rgba(106, 76, 240, 0.12);
+    transition: background 0.25s, transform 0.3s var(--spring);
+  }
+  :scope .rt-meter i[data-on] {
+    background: var(--ember);
+    box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.14) inset;
+  }
+  :scope .rt-meter i[data-now] {
+    animation: sc-pop 0.4s var(--spring) both;
+  }
+  :scope .rt-think {
+    margin-left: 36px;
+  }
+  :scope .rt-caret {
+    transition: transform 0.2s var(--spring);
+  }
+  :scope .rt-think[aria-expanded="true"] .rt-caret,
+  :scope .rt-tool-head[aria-expanded="true"] .rt-caret {
+    transform: rotate(90deg);
+  }
+  :scope .think-body {
+    margin-left: 36px;
+  }
+  :scope .rt-body {
+    padding-left: 36px;
+  }
+  :scope .rt-tool {
+    position: relative;
+    margin: 8px 0 12px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 1px 2px rgba(40, 30, 90, 0.04), 0 6px 18px -10px rgba(40, 30, 90, 0.14);
+    animation: rt-in 0.3s var(--spring) both;
+    transition: border-color 0.2s, box-shadow 0.25s;
+  }
+  :scope .rt-rail {
+    position: absolute;
+    left: -23px;
+    top: -14px;
+    bottom: -14px;
+    width: 2px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(to bottom, rgba(106, 76, 240, 0.22) 0 4px, transparent 4px 8px);
+  }
+  :scope .rt-tool::before {
+    content: "";
+    position: absolute;
+    left: -27px;
+    top: 21px;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #fff;
+    border: 2px solid rgba(106, 76, 240, 0.35);
+  }
+  :scope .rt-tool[data-state="done"]::before {
+    background: var(--ember);
+    border-color: var(--ember);
+  }
+  :scope .rt-tool[data-state="pending"] {
+    border-color: rgba(224, 138, 44, 0.45);
+    box-shadow: 0 0 0 4px rgba(255, 214, 170, 0.35), 0 10px 26px -12px rgba(154, 84, 16, 0.3);
+  }
+  :scope .rt-tool[data-state="pending"]::before {
+    border-color: #e08a2c;
+    animation: rt-led 0.9s ease-in-out infinite;
+  }
+  :scope .rt-tool[data-state="denied"] {
+    opacity: 0.72;
+  }
+  :scope .rt-tool-head {
+    gap: 12px;
+    padding: 10px 14px 10px 10px;
+    min-height: 56px;
+    border-radius: 16px;
+    transition: background 0.18s;
+  }
+  :scope .rt-tool-head:hover {
+    background: rgba(106, 76, 240, 0.04);
+  }
+  :scope .rt-tool-head:active .rt-cube {
+    transform: scale(0.92);
+  }
+  :scope .rt-cube {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  :scope .rt-tool[data-state="run"] .rt-cube {
+    animation: sc-bob 1.6s ease-in-out infinite;
+  }
+  :scope .rt-tick {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: #2fb37e;
+    color: #fff;
+    border: 2px solid #fff;
+    animation: sc-pop 0.4s var(--spring) both;
+  }
+  :scope .rt-tool-copy {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    line-height: 1.3;
+  }
+  :scope .rt-tool-copy .label {
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+  :scope .rt-tool-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  :scope .rt-state {
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  :scope .rt-state[data-state="done"] {
+    color: #137452;
+  }
+  :scope .rt-state[data-state="pending"] {
+    color: #9a5410;
+    font-weight: 500;
+  }
+  :scope .rt-ask {
+    display: grid;
+    gap: 12px;
+    padding: 4px 14px 14px 58px;
+    animation: rt-in 0.3s var(--spring) both;
+  }
+  :scope .rt-ask p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  :scope .rt-ask-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  :scope .rt-ask-actions .m-btn {
+    min-height: 40px;
+  }
+  :scope .rt-fields {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(106, 76, 240, 0.05);
+  }
+  :scope .rt-fields > div {
+    display: grid;
+    grid-template-columns: minmax(64px, 120px) 1fr;
+    gap: 12px;
+    font-size: 12.5px;
+  }
+  :scope .rt-fields dt {
+    color: var(--ink-3);
+    text-transform: capitalize;
+  }
+  :scope .rt-fields dd {
+    margin: 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  :scope .rt-detail {
+    display: grid;
+    gap: 10px;
+    padding: 0 14px 14px 58px;
+    animation: rt-in 0.25s var(--spring) both;
+  }
+  :scope .rt-detail-k {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  :scope .rt-status {
+    gap: 10px;
+    padding-left: 36px;
+  }
+  :scope .rt-dots {
+    display: inline-flex;
+    gap: 3px;
+  }
+  :scope .rt-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--ember);
+    animation: rt-hop 1.1s ease-in-out infinite;
+  }
+  :scope .rt-dots i:nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  :scope .rt-dots i:nth-child(3) {
+    animation-delay: 0.28s;
+  }
+  :scope .rt-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 0 36px;
+    padding: 12px 12px 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 228, 236, 0.7);
+    border: 1px solid rgba(212, 72, 111, 0.2);
+    animation: rt-in 0.3s var(--spring) both;
+  }
+  :scope .rt-error .cube {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  :scope .rt-error-copy {
+    display: grid;
+    flex: 1;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  :scope .rt-error-copy strong {
+    color: #a3304f;
+    font-weight: 600;
+  }
+  :scope .rt-note {
+    margin: 8px 0 0 36px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :scope .rt-foot {
+    margin-left: 30px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  :scope .rt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--ink-3);
+    background: rgba(106, 76, 240, 0.06);
+  }
+  @keyframes rt-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes rt-led {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes rt-hop {
+    0%, 60%, 100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(-4px);
+    }
+  }
+  @media (max-width: 640px) {
+    :scope .rt-body,
+    :scope .rt-status {
+      padding-left: 0;
+    }
+    :scope .rt-think,
+    :scope .think-body,
+    :scope .rt-error,
+    :scope .rt-note {
+      margin-left: 0;
+    }
+    :scope .rt-foot {
+      margin-left: -6px;
+    }
+    :scope .rt-rail,
+    :scope .rt-tool::before {
+      display: none;
+    }
+    :scope .rt-ask,
+    :scope .rt-detail {
+      padding-left: 14px;
+    }
+    :scope .rt-steps {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :scope .rt,
+    :scope .rt-tool,
+    :scope .rt-me,
+    :scope .rt-cube,
+    :scope .rt-dots i,
+    :scope .rt-phase i,
+    :scope .rt-tool::before {
+      animation: none;
+    }
+  }
+}
+@scope (.mx) to (.legacy) {
+  :scope .agent-thread .turn-user .bubble {
+    background: var(--lilac);
+    border-color: transparent;
+    border-radius: 18px 18px 6px 18px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -2px 0 rgba(60, 44, 140, 0.07) inset;
+    animation: rt-in 0.28s var(--spring) both;
+  }
+}
