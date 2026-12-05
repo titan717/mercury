@@ -1,62 +1,78 @@
 # Mercury app: design and flows
 
-One style, referenced from one product: **Linear's application UI**. Dark first, hierarchy by
-brightness steps instead of size, hairline borders instead of boxes, a four-step surface ladder,
-one accent used only for the next action, keyboard first with a command menu. Mercury keeps its
-own ember accent and the landing page's type, so the app and `/welcome/` read as one product.
+One visual identity on every screen: **Voxel Serenity**, a calm, atmospheric and spatial interface. It uses
+tactile voxel elements, soft light, generous negative space and quiet depth. UI consistency follows
+shadcn (structure), Magic UI and rareui (motion details) and Three-style isometric tiles. Messaging,
+docks and coding agents share it, so the product reads as one place.
 
 ## Rules
 
-- **One accent.** Ember marks the primary action on a screen, the unread state and focus. Never
-  decoration, never gradients, never on large surfaces.
-- **Brightness is hierarchy.** `--ink` for the thing you act on, `--ink-2` for supporting text,
-  `--ink-3` for metadata. Sizes stay in a tight 12 to 15px band in the app chrome; only page
-  titles use the display face.
-- **Hairlines, not cards.** Group with space first, then a 1px `--line`. No cards inside cards,
-  no shadows on dark except menus and dialogs.
-- **Mono for machine text.** Handles, times, counts, keys and status run in JetBrains Mono.
-- **No mascot, no emoji UI, no coachmark tours, no upsells.** Empty states say what to do next
-  in one line and offer one button.
-- **Motion** is 120 to 200ms opacity and 4 to 8px translate. Nothing loops except the typing
-  indicator and the live dot. `prefers-reduced-motion` turns it off.
+- **One action colour.** Deep violet `--ember` (`#6a4cf0`) marks the next action, the selected state
+  and focus. Pastels are for tiles and status, never for body text.
+- **Float, don't box.** The sky gradient sits behind frosted panels (`--glass`, 24px radius, one soft
+  violet shadow). Inside a panel, group with space first, then a soft row card. No cards inside cards.
+- **Cubes carry meaning.** Every icon is a 7×7 voxel glyph (`src/m/px.tsx`) with a pale bevel on
+  each top face. Coloured tiles (`.cube[data-tone]`: sky, mint, peach, rose, lilac) say what kind of
+  thing a row is.
+- **Tactile controls.** Buttons and tabs have an inner bottom edge and press down 1–2px on `:active`.
+  Toggles and segmented controls slide with a spring.
+- **Mono for machine text.** Commands, handles, times, counts and serials use JetBrains Mono.
+- **Never rush.** Every connect or install step waits for the user's press, explains itself in one
+  line and can be left and resumed. Errors are plain language with the fix in the sentence.
+- **Motion** runs 150–450ms. Entrances rise 6–10px with a 40–60ms stagger, and confirmations pop
+  with a spring (`--spring`). Only a few things loop: floating tiles, live LEDs and the busy USB cable.
+  `prefers-reduced-motion` stops every loop.
+- **Access.** Text meets WCAG AA, every tap target is at least 44px, tabs support arrow keys, and
+  status changes are announced (`aria-live`).
 
-## Tokens (`src/m/m.css`)
+## Tokens (`src/m/m.css`, `src/m/voxel.css`)
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bg` | `#0B0A09` | canvas |
-| `--s1 / --s2 / --s3 / --s4` | `#100E0D #161413 #1D1A18 #26221F` | sidebar, panels, hover, pressed |
-| `--line / --line-2` | `rgba(244,237,232,.07) / .12` | dividers, inputs |
-| `--ink / --ink-2 / --ink-3` | `#F4EDE8 #A39B94 #8C847D` | text steps (all AA on `--bg`) |
-| `--ember / --ember-ink / --on-ember` | `#FE711D #FF8A3D #120A05` | primary action, accent text, text on ember |
-| `--ok / --warn / --bad` | `#57D38C #F2C14E #F4505E` | status only |
+| `--bg` | `#f1eefb` | canvas under the sky gradient |
+| `--glass / --glass-hi` | `rgba(255,255,255,.66) / .86` | panels, cards |
+| `--ink / --ink-2 / --ink-3` | `#1e1b2e #57526b #6c6682` | text steps |
+| `--ember / --ember-hi / --ember-ink` | `#6a4cf0 #7a5ff6 #5b3fd6` | primary action, links |
+| `--sky --mint --peach --rose --lilac` | `#dfe9fd #d8f5e9 #fde6cf #fbe0ea #e9e2fd` | cube tints |
+| `--ok / --warn / --bad` | `#23a072 #c97a1f #dc3f56` | status only |
+| `--ease / --spring` | `cubic-bezier(.22,1,.36,1)` / `cubic-bezier(.34,1.4,.5,1)` | motion |
 
-Type: General Sans (UI), Bricolage Grotesque (page titles), JetBrains Mono (metadata).
-Radius 6 / 8 / 12. Spacing on a 4px grid.
+Type: Plus Jakarta Sans Variable for UI and titles, JetBrains Mono for machine text. Radius 10 / 14 / 20,
+24 for panels. Spacing on an 8px grid.
 
 ## Layout
 
-- Desktop (>= 900px): 232px sidebar, list column 340px, detail fills the rest. Chats and Docks
-  are master and detail; everything else is a single column capped at 720px.
-- Mobile: one pane at a time with a 5-item tab bar (Chats, Docks, Agents, Activity, You). Detail screens
-  hide the tab bar and show a back button.
-- `Cmd/Ctrl K` opens the command menu everywhere: jump to any chat, dock, page or action.
+- Desktop (>= 900px): a 248px floating sidebar, a 340px list panel and a detail panel, each a separate
+  frosted card 12px apart.
+- Mobile: one pane at a time with a floating tab bar (Home, Messages, a centre compose cube, Agents,
+  Activity). Detail screens show a back pill.
+- `Cmd/Ctrl K` opens the command menu everywhere.
 
 ## Flows
 
 | Flow | Path | Activation |
 | --- | --- | --- |
-| First visit | `/welcome/` landing, then Open Mercury | app opens |
-| Create account | `/signup`: name, username (live check), password, all on one screen | account exists |
-| First run | `/start`: find a person by @username, or open the demo dock | first message sent |
-| Sign in | `/login`: username and password on one screen | session |
-| Message | `/chats`, `/chats/:id`: list, thread, composer, reply, react, info | message sent |
-| New conversation | `N` or the compose button: search people, one picks a DM, more make a group | conversation |
-| Docks | `/docks`, `/docks/:id/:channel`: yours, discover, join by code, create, channels, members, invite | joined or created |
-| Agents | `/ai`, `/ai/:id`: run list, lobby with starters, streamed reasoning (collapsed), tool rows with Allow/Deny for writes, Fast/Think/Deep effort, stop, regenerate. Provider dialog: Demo, Gemini or OpenRouter with your own key, stored on device | first run |
-| Calls | `/calls`: history, start from any chat | call placed |
-| Activity | `/activity`: mentions, replies, invites, calls; mark read | caught up |
-| You | `/settings`: profile, account, sessions, appearance, notifications, server | saved |
+| Create account / sign in | `/signup`, `/login` (username or email) | session |
+| Home | `/home`: greeting, quick tiles, resume, agent runs, docks, changelog | first action |
+| Message | `/chats`, `/chats/:id`: list, bubbles, reply, react, composer | message sent |
+| Docks | `/docks`, `/docks/:id/:channel` | joined or created |
+| Agents | `/ai`, `/ai/:id`: lobby with floating agent tiles, starters, plugin shortcuts; runs with streamed reasoning, tool rows with Allow/Deny, effort, stop, regenerate | first run |
+| Plugins | `/ai/plugins?tab=agents\|github\|android`: coding-agent setup scripts, GitHub token connect, Android over WebUSB ADB | agent installed / account or phone connected |
+| Activity | `/activity` | caught up |
+| Changelog | `/changelog` | seen |
+| Settings | `/settings/:section` | saved |
 
-All data goes through `src/lib/api.ts` and the existing stores, so the same screens run on the
-mock API (default) or on api.secrets with `VITE_USE_MOCKS=false`.
+### Plugins in detail
+
+- **Coding agents** (`src/lib/agents/installers.ts`): Cursor, Codex, OpenCode, Antigravity, Claude Code.
+  The script only uses each vendor's official installer. It asks before installing the Git, curl,
+  ripgrep or Node.js prerequisites, then verifies the binary. Unsupported platform and agent pairs
+  are disabled with a reason.
+- **GitHub** (`src/lib/agents/github.ts`): fine-grained token, verified against `/user`, repos from
+  `/user/repos`. The token is shared with the agents' GitHub tools (`useAiSettings.githubToken`).
+- **Android** (`src/lib/agents/adb.ts`): `@yume-chan/adb` over WebUSB, imported on demand. Device
+  facts come from `getprop`, battery from `dumpsys battery`, AntiGem detection from `pm list packages`,
+  and launch uses `monkey -p ai.antigem`.
+
+All data goes through `src/lib/api.ts` and the stores, so screens run on the mock API (default) or on
+api.secrets with `VITE_USE_MOCKS=false`.

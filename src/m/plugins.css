@@ -1,0 +1,1578 @@
+/* Agents → Plugins (GitHub · Android · Coding agents) and the Agents lobby.
+   Same Voxel Serenity language as voxel.css: frosted cards, pastel cubes, violet ink,
+   springy presses. Every animation is CSS; all of it calms down under reduced motion. */
+
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes pl-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(calc(var(--r, 0deg) * -1));
+  }
+}
+@keyframes pl-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes pl-drop {
+  0% {
+    transform: translateY(-16px) scale(0.6);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(1px) scale(1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes pl-lid {
+  0%,
+  55% {
+    transform: translateY(-7px) rotate(-14deg);
+  }
+  80% {
+    transform: translateY(1px) rotate(0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pl-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes pl-led {
+  50% {
+    box-shadow: 0 0 0 5px rgba(35, 160, 114, 0);
+  }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 160, 114, 0.35);
+  }
+}
+@keyframes pl-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes pl-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+@keyframes pl-glow {
+  50% {
+    box-shadow: 0 0 0 8px rgba(35, 160, 114, 0.12), 0 18px 40px -20px rgba(19, 116, 82, 0.5);
+  }
+}
+@keyframes pl-orbit {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+@scope (.mx) to (.legacy) {
+  /* ---------- Page ---------- */
+  :scope .plug-page {
+    padding: 28px 28px 48px;
+  }
+  :scope .plug-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  :scope .plug-panel,
+  :scope .agent-card,
+  :scope .agent-body,
+  :scope .step,
+  :scope .pack-tray {
+    min-width: 0;
+  }
+  :scope .plug-back {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 13px;
+    background: var(--glass-hi);
+  }
+
+  :scope .plug-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 30px;
+    border-radius: var(--panel-r);
+    background:
+      radial-gradient(80% 120% at 100% 0%, rgba(233, 226, 253, 0.9), transparent 60%),
+      radial-gradient(60% 100% at 0% 100%, rgba(223, 233, 253, 0.8), transparent 60%),
+      var(--glass-hi);
+    box-shadow: var(--lift);
+    animation: pl-rise 0.5s var(--ease) both;
+  }
+  :scope .plug-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--violet-deep);
+    background: rgba(255, 255, 255, 0.8);
+  }
+  :scope .plug-hero h1 {
+    margin: 12px 0 6px;
+    font: 700 clamp(26px, 3.2vw, 34px) / 1.1 var(--display);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  :scope .plug-hero p {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  /* Header art: three blocks stacked like a tiny tower; each lights up when that plug is live */
+  :scope .plug-stack {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    flex: none;
+  }
+  :scope .ps-block {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    color: var(--ink-3);
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -5px 0 rgba(60, 44, 140, 0.08) inset,
+      0 14px 24px -14px rgba(60, 44, 140, 0.4);
+    animation: pl-bob 5.6s ease-in-out infinite;
+    animation-delay: var(--d);
+    transition:
+      background 0.4s var(--ease),
+      color 0.4s var(--ease);
+  }
+  :scope .ps-block:nth-child(1) {
+    left: 37px;
+    top: 0;
+    --r: -3deg;
+    z-index: 3;
+  }
+  :scope .ps-block:nth-child(2) {
+    left: 4px;
+    top: 50px;
+    --r: 4deg;
+    z-index: 2;
+  }
+  :scope .ps-block:nth-child(3) {
+    left: 70px;
+    top: 54px;
+    --r: -5deg;
+    z-index: 1;
+  }
+  :scope .ps-block[data-on][data-tone="lilac"] {
+    background: var(--lilac);
+    color: var(--violet-deep);
+  }
+  :scope .ps-block[data-on][data-tone="sky"] {
+    background: var(--sky);
+    color: #2f55b8;
+  }
+  :scope .ps-block[data-on][data-tone="mint"] {
+    background: var(--mint);
+    color: #137452;
+  }
+  :scope .ps-shadow {
+    position: absolute;
+    left: 14px;
+    right: 6px;
+    bottom: 2px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(60, 44, 140, 0.18), transparent);
+  }
+
+  /* ---------- Status chips ---------- */
+  :scope .plug-status {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  :scope .plug-chip {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: center;
+    text-align: left;
+    min-height: 56px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    transition:
+      transform 0.25s var(--spring),
+      box-shadow 0.25s var(--ease);
+    animation: pl-rise 0.5s var(--ease) both;
+  }
+  :scope .plug-chip:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  :scope .plug-chip:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  :scope .plug-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lift-hover);
+  }
+  :scope .plug-chip:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  :scope .plug-chip .led {
+    grid-row: span 2;
+  }
+  :scope .plug-chip-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: 0.01em;
+  }
+  :scope .plug-chip-value {
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .led {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 4px;
+    background: var(--s4);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    transition: background 0.3s;
+  }
+  :scope .led[data-on],
+  :scope [data-on] > .led {
+    background: var(--ok);
+    animation: pl-led 2.4s ease-in-out infinite;
+  }
+  :scope [data-busy] > .led {
+    background: var(--warn);
+    animation: pl-blink 0.9s ease-in-out infinite;
+  }
+
+  /* ---------- Tabs with a sliding block ---------- */
+  :scope .plug-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    padding: 5px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 1px 2px rgba(60, 44, 140, 0.06) inset;
+  }
+  :scope .plug-tab-ink {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / var(--n));
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -3px 0 rgba(60, 44, 140, 0.06) inset,
+      0 8px 18px -10px rgba(60, 44, 140, 0.45);
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.42s var(--spring);
+  }
+  :scope .plug-tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border-radius: 14px;
+    font-weight: 650;
+    font-size: 14px;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  :scope .plug-tab[aria-selected="true"] {
+    color: var(--violet-deep);
+  }
+  :scope .plug-tab:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+  }
+
+  :scope .plug-panel {
+    display: grid;
+    gap: 16px;
+    animation: pl-rise 0.4s var(--ease) both;
+  }
+  :scope .plug-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  :scope .plug-row-head h2,
+  :scope .plug-sub {
+    margin: 0 0 4px;
+    font: 700 18px/1.25 var(--display);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  :scope .plug-sub {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  :scope .plug-row-head p {
+    margin: 0;
+    max-width: 54ch;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  :scope .plug-row-head .seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.6);
+  }
+  :scope .seg-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.2s var(--spring);
+  }
+  :scope .seg-btn:hover {
+    color: var(--ink);
+  }
+  :scope .seg-btn:active {
+    transform: scale(0.96);
+  }
+  :scope .seg-btn[aria-checked="true"] {
+    background: #fff;
+    color: var(--violet-deep);
+    box-shadow: 0 6px 14px -8px rgba(60, 44, 140, 0.45);
+  }
+
+  /* ---------- Agent cards ---------- */
+  :scope .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  :scope .agent-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 12px 14px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition:
+      transform 0.3s var(--spring),
+      box-shadow 0.3s var(--ease),
+      outline-color 0.2s;
+    animation: pl-rise 0.5s var(--ease) both;
+    animation-delay: calc(var(--i) * 50ms);
+  }
+  :scope .agent-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--lift-hover);
+  }
+  :scope .agent-card[data-on] {
+    outline-color: rgba(106, 76, 240, 0.55);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(244, 240, 255, 0.95));
+  }
+  :scope .agent-card[data-off] {
+    opacity: 0.62;
+  }
+  :scope .agent-pick {
+    position: relative;
+    align-self: start;
+    border-radius: 18px;
+    cursor: pointer;
+  }
+  :scope .agent-pick:disabled {
+    cursor: not-allowed;
+  }
+  :scope .agent-pick:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 3px;
+  }
+  /* The tile is a little cube: a face on top of a darker base, it tips toward you on hover */
+  :scope .agent-tile {
+    display: block;
+    width: 58px;
+    height: 62px;
+    border-radius: 18px;
+    background: var(--lilac);
+    box-shadow: 0 10px 18px -12px rgba(60, 44, 140, 0.55);
+    perspective: 300px;
+  }
+  :scope .agent-tile-face {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 56px;
+    border-radius: 18px;
+    background: inherit;
+    filter: brightness(1.04);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 6px 0 -1px rgba(60, 44, 140, 0.1);
+    transform-origin: 50% 100%;
+    transition: transform 0.35s var(--spring);
+  }
+  :scope .agent-card:hover .agent-tile-face {
+    transform: rotateX(16deg) translateY(-2px);
+  }
+  :scope .agent-pick:active .agent-tile-face {
+    transform: translateY(4px) scale(0.97);
+    transition-duration: 0.1s;
+  }
+  :scope .agent-tile[data-tone="sky"] {
+    background: var(--sky);
+    color: #2f55b8;
+  }
+  :scope .agent-tile[data-tone="mint"] {
+    background: var(--mint);
+    color: #137452;
+  }
+  :scope .agent-tile[data-tone="peach"] {
+    background: var(--peach);
+    color: #9a5410;
+  }
+  :scope .agent-tile[data-tone="rose"] {
+    background: var(--rose);
+    color: #a3304f;
+  }
+  :scope .agent-tile[data-tone="lilac"] {
+    background: var(--lilac);
+    color: var(--violet-deep);
+  }
+  :scope .agent-check {
+    position: absolute;
+    right: -6px;
+    top: -6px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 8px;
+    color: #fff;
+    background: var(--ember);
+    box-shadow: 0 0 0 3px #fff;
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 0.15s,
+      transform 0.2s;
+  }
+  :scope .agent-card[data-on] .agent-check {
+    animation: pl-pop 0.38s var(--spring) both;
+  }
+  :scope .agent-body {
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  :scope .agent-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  :scope .agent-title h3 {
+    margin: 0;
+    font: 700 16px/1.2 var(--display);
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  :scope .agent-maker {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  :scope .agent-body > p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  :scope .agent-na {
+    font-style: normal;
+    color: var(--ink-3) !important;
+  }
+  :scope .agent-cmd {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px 4px 4px 10px;
+    border-radius: 11px;
+    background: rgba(30, 27, 46, 0.045);
+  }
+  :scope .agent-cmd code,
+  :scope .pack-hint code {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 500 12px/1.4 var(--mono);
+    color: var(--ink);
+  }
+  :scope .ib-mini {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    color: var(--ink-2);
+    transition:
+      background 0.15s,
+      color 0.15s,
+      transform 0.2s var(--spring);
+  }
+  :scope .ib-mini:hover {
+    background: #fff;
+    color: var(--violet-deep);
+  }
+  :scope .ib-mini:active {
+    transform: scale(0.88);
+  }
+  :scope .agent-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  :scope .agent-foot b {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  :scope .agent-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    font-weight: 650;
+    color: var(--ember-ink);
+  }
+  :scope .agent-foot a:hover .px {
+    transform: translateX(2px);
+  }
+  :scope .agent-foot .px {
+    transition: transform 0.2s var(--spring);
+  }
+  :scope .agent-card .pack-btn {
+    grid-column: 1 / -1;
+  }
+
+  /* ---------- Pack button: blocks drop into a box ---------- */
+  :scope .pack-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 18px 0 14px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    background: linear-gradient(180deg, var(--ember-hi), var(--ember));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35) inset,
+      0 -3px 0 rgba(40, 20, 120, 0.25) inset,
+      0 12px 24px -12px rgba(106, 76, 240, 0.75);
+    transition:
+      transform 0.22s var(--spring),
+      box-shadow 0.22s var(--ease),
+      background 0.3s;
+  }
+  :scope .pack-btn-sm {
+    min-height: 44px;
+    color: var(--violet-deep);
+    background: #fff;
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -3px 0 rgba(60, 44, 140, 0.08) inset,
+      0 8px 18px -12px rgba(60, 44, 140, 0.4);
+  }
+  :scope .pack-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  :scope .pack-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.98);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.25) inset,
+      0 4px 10px -6px rgba(106, 76, 240, 0.6);
+  }
+  :scope .pack-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  :scope .pack-btn[data-st="done"] {
+    background: linear-gradient(180deg, #2bb383, var(--ok));
+    color: #fff;
+  }
+  :scope .pack-box {
+    position: relative;
+    width: 20px;
+    height: 18px;
+  }
+  :scope .pack-box::after {
+    content: "";
+    position: absolute;
+    inset: 7px 0 0;
+    border-radius: 4px;
+    background: currentColor;
+    opacity: 0.92;
+  }
+  :scope .pack-box-lid {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: 4px;
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: 0 100%;
+  }
+  :scope .pack-box i {
+    position: absolute;
+    top: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 1.5px;
+    background: currentColor;
+    opacity: 0;
+  }
+  :scope .pack-box i:nth-child(1) {
+    left: 2px;
+  }
+  :scope .pack-box i:nth-child(2) {
+    left: 8px;
+  }
+  :scope .pack-box i:nth-child(3) {
+    left: 14px;
+  }
+  :scope .pack-btn[data-st="packing"] .pack-box i {
+    animation: pl-drop 0.5s var(--ease) both;
+  }
+  :scope .pack-btn[data-st="packing"] .pack-box i:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  :scope .pack-btn[data-st="packing"] .pack-box i:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  :scope .pack-btn[data-st="packing"] .pack-box-lid {
+    animation: pl-lid 0.8s var(--ease) both;
+  }
+  :scope .pack-btn[data-st="done"] .pack-box {
+    animation: pl-pop 0.4s var(--spring);
+  }
+  :scope .pack-btn:hover:not(:disabled) .pack-box-lid {
+    transform: translateY(-2px) rotate(-8deg);
+    transition: transform 0.25s var(--spring);
+  }
+
+  /* ---------- Tray ---------- */
+  :scope .pack-tray {
+    position: relative;
+    bottom: 12px;
+    z-index: 3;
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 24px 50px -24px rgba(60, 44, 140, 0.5);
+    transition: transform 0.4s var(--spring);
+  }
+  :scope .pack-tray[data-open] {
+    position: sticky;
+    animation: pl-rise 0.4s var(--spring) both;
+    outline: 1px solid rgba(106, 76, 240, 0.18);
+  }
+  :scope .pack-tray-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  :scope .pack-cubes {
+    display: flex;
+    flex: none;
+  }
+  :scope .pack-cube {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-left: -8px;
+    border-radius: 11px;
+    background: var(--lilac);
+    color: var(--violet-deep);
+    box-shadow: 0 0 0 3px #fff;
+    animation: pl-pop 0.35s var(--spring) both;
+  }
+  :scope .pack-cube:first-child {
+    margin-left: 0;
+  }
+  :scope .pack-cube[data-tone="sky"] {
+    background: var(--sky);
+    color: #2f55b8;
+  }
+  :scope .pack-cube[data-tone="mint"] {
+    background: var(--mint);
+    color: #137452;
+  }
+  :scope .pack-cube[data-tone="peach"] {
+    background: var(--peach);
+    color: #9a5410;
+  }
+  :scope .pack-cube[data-tone="rose"] {
+    background: var(--rose);
+    color: #a3304f;
+  }
+  :scope .pack-cube-empty {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--line-3);
+    border: 0;
+    animation: pl-blink 2.4s ease-in-out infinite;
+  }
+  :scope .pack-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+  }
+  :scope .pack-copy strong {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  :scope .pack-pkgs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :scope .pkg {
+    padding: 2px 8px;
+    border-radius: 7px;
+    font: 600 11.5px/1.5 var(--mono);
+    color: var(--ink-2);
+    background: rgba(30, 27, 46, 0.06);
+    animation: pl-rise 0.3s var(--ease) both;
+    animation-delay: calc(var(--k) * 40ms);
+  }
+  :scope .pack-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 12px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    background: rgba(30, 27, 46, 0.045);
+    animation: pl-rise 0.3s var(--ease) both;
+  }
+  :scope .pack-hint > span {
+    flex: none;
+  }
+
+  /* ---------- Steps ---------- */
+  :scope .plug-steps {
+    display: grid;
+    gap: 12px;
+  }
+  :scope .step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    animation: pl-rise 0.45s var(--ease) both;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+  :scope .step-n {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 36px;
+    border-radius: 11px;
+    font: 800 15px/1 var(--display);
+    color: var(--violet-deep);
+    background: var(--lilac);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -4px 0 rgba(60, 44, 140, 0.1) inset;
+  }
+  :scope .step-body {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    align-content: start;
+  }
+  :scope .step-body h3 {
+    margin: 6px 0 0;
+    font: 700 15.5px/1.25 var(--display);
+    color: var(--ink);
+  }
+  :scope .step-body p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 62ch;
+  }
+  :scope .step-body .m-btn {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :scope .plug-fine {
+    font-size: 12.5px !important;
+    margin: 0;
+  }
+  :scope .plug-err {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #a3304f;
+    background: var(--rose);
+    animation: pl-rise 0.3s var(--ease) both;
+  }
+
+  /* ---------- GitHub ---------- */
+  :scope .gh-form {
+    display: flex;
+    gap: 8px;
+  }
+  :scope .gh-form[data-shake] {
+    animation: pl-shake 0.36s ease;
+  }
+  :scope .field-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  :scope .field-wrap .m-input {
+    height: 46px;
+    padding-right: 44px;
+    font-family: var(--mono);
+    font-size: 13px;
+    background: #fff;
+  }
+  :scope .field-wrap .ib-mini {
+    position: absolute;
+    right: 6px;
+  }
+  :scope .gh-form .m-btn {
+    min-height: 46px;
+  }
+  :scope .gh-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 22px;
+    background:
+      radial-gradient(80% 140% at 0% 0%, rgba(223, 233, 253, 0.9), transparent 60%),
+      var(--glass-hi);
+    box-shadow: var(--lift);
+  }
+  :scope .gh-ava {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 3px #fff,
+      0 12px 22px -12px rgba(60, 44, 140, 0.5);
+    animation: pl-pop 0.45s var(--spring) both;
+  }
+  :scope .gh-who {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  :scope .gh-who strong {
+    font: 700 17px/1.2 var(--display);
+    color: var(--ink);
+  }
+  :scope .gh-who a {
+    font-size: 13px;
+    color: var(--ember-ink);
+    font-weight: 600;
+  }
+  :scope .gh-who span {
+    font-size: 12.5px;
+  }
+  :scope .plug-setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    cursor: pointer;
+  }
+  :scope .plug-setting > span {
+    display: grid;
+    gap: 3px;
+  }
+  :scope .plug-setting strong {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  :scope .plug-setting > span > span {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  :scope .gh-repos {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    display: grid;
+    gap: 2px;
+    border-radius: 20px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+  }
+  :scope .gh-repos li {
+    animation: pl-rise 0.4s var(--ease) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  :scope .gh-repos a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    transition:
+      background 0.15s,
+      transform 0.25s var(--spring);
+  }
+  :scope .gh-repos a:hover {
+    background: #fff;
+    transform: translateX(2px);
+  }
+  :scope .gh-repos .cube {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  :scope .gh-repo-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 650;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  :scope .gh-repo-meta {
+    flex: none;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  :scope .tag {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #a3304f;
+    background: var(--rose);
+  }
+  :scope .gh-none {
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  /* ---------- Android ---------- */
+  :scope .adb-stage {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    align-items: center;
+    gap: 22px;
+    padding: 22px;
+    border-radius: 22px;
+    background:
+      radial-gradient(70% 120% at 0% 50%, rgba(216, 245, 233, 0.8), transparent 60%),
+      var(--glass-hi);
+    box-shadow: var(--lift);
+  }
+  :scope .adb-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 150px;
+  }
+  :scope .adb-laptop {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 54px;
+    flex: none;
+    border-radius: 14px;
+    color: var(--violet-deep);
+    background: var(--lilac);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -5px 0 rgba(60, 44, 140, 0.1) inset,
+      0 14px 22px -14px rgba(60, 44, 140, 0.5);
+  }
+  :scope .adb-cable {
+    flex: 1;
+    height: 26px;
+    overflow: visible;
+  }
+  :scope .adb-cable path {
+    fill: none;
+    stroke: var(--line-3);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 0;
+    transition: stroke 0.3s;
+  }
+  :scope .adb-stage[data-phase="picking"] .adb-cable path,
+  :scope .adb-stage[data-phase="authorizing"] .adb-cable path {
+    stroke: var(--ember);
+    stroke-dasharray: 8 6;
+    animation: pl-dash 0.7s linear infinite;
+  }
+  :scope .adb-stage[data-phase="connected"] .adb-cable path {
+    stroke: var(--ok);
+  }
+  :scope .adb-stage[data-phase="error"] .adb-cable path {
+    stroke: var(--bad);
+    stroke-dasharray: 3 7;
+  }
+  :scope .adb-phone {
+    flex: none;
+    width: 72px;
+    height: 132px;
+    padding: 6px;
+    border-radius: 20px;
+    background: #2a2540;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.2) inset,
+      0 20px 30px -16px rgba(30, 27, 46, 0.55);
+    animation: pl-bob 6s ease-in-out infinite;
+    --r: 2deg;
+  }
+  :scope .adb-screen {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 15px;
+    color: #fff;
+    background: linear-gradient(170deg, #b9a9fb, #7d63f3);
+    transition: background 0.5s var(--ease);
+  }
+  :scope .adb-stage[data-phase="authorizing"] .adb-screen .px {
+    animation: pl-blink 1s ease-in-out infinite;
+  }
+  :scope .adb-stage[data-phase="connected"] .adb-screen {
+    background: linear-gradient(170deg, #8fe3c0, #23a072);
+  }
+  :scope .adb-stage[data-phase="connected"] .adb-phone {
+    animation:
+      pl-bob 6s ease-in-out infinite,
+      pl-glow 2.6s ease-in-out infinite;
+  }
+  :scope .adb-stage[data-phase="connected"] .adb-screen .px {
+    animation: pl-pop 0.45s var(--spring) both;
+  }
+  :scope .adb-copy {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+  }
+  :scope .adb-copy h2 {
+    margin: 0;
+    font: 700 20px/1.2 var(--display);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    animation: pl-rise 0.35s var(--ease) both;
+  }
+  :scope .adb-copy p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  :scope .adb-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  :scope .adb-actions .m-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  :scope .adb-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 0;
+  }
+  :scope .adb-facts > div {
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    min-width: 0;
+    animation: pl-rise 0.4s var(--ease) both;
+    animation-delay: calc(var(--i) * 50ms);
+  }
+  :scope .adb-facts dt {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+  :scope .adb-facts dd {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .antigem {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background:
+      radial-gradient(70% 140% at 0% 0%, rgba(253, 230, 207, 0.9), transparent 60%),
+      var(--glass-hi);
+    box-shadow: var(--lift);
+  }
+  :scope .antigem > div {
+    flex: 1;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  :scope .antigem strong {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  :scope .antigem span:not(.cube) {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  :scope .antigem .m-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    flex: none;
+  }
+  :scope .adb-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  :scope .adb-term {
+    max-height: 280px;
+    overflow: auto;
+    padding: 14px 16px;
+    border-radius: 18px;
+    font: 500 12.5px/1.6 var(--mono);
+    color: #e9e4ff;
+    background: #221d36;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  }
+  :scope .adb-term .m-faint {
+    color: #a59fc2;
+    margin: 0;
+    font-family: var(--ui);
+  }
+  :scope .adb-line {
+    animation: pl-rise 0.25s var(--ease) both;
+  }
+  :scope .adb-line + .adb-line {
+    margin-top: 10px;
+  }
+  :scope .adb-line pre {
+    margin: 2px 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #c4bce6;
+  }
+  :scope .adb-ps {
+    color: #8fe3c0;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  :scope .adb-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--lift);
+  }
+  :scope .adb-input .adb-ps {
+    color: var(--ok);
+  }
+  :scope .adb-input .m-input {
+    border: 0;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 13px;
+    height: 40px;
+    padding: 0;
+  }
+  :scope .adb-wireless {
+    display: grid;
+    gap: 8px;
+  }
+  :scope .adb-wireless label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink-3);
+  }
+  :scope .adb-wireless .m-input {
+    height: 42px;
+    max-width: 320px;
+    background: #fff;
+  }
+  :scope .adb-wireless .agent-cmd {
+    max-width: 420px;
+    animation: pl-rise 0.3s var(--ease) both;
+  }
+
+  /* ---------- Agents list: pinned Plugins row ---------- */
+  :scope .plug-row {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+  }
+  :scope .plug-row .cube {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  :scope .plug-row:hover .cube {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  :scope .plug-leds {
+    display: inline-flex;
+    gap: 4px;
+  }
+  :scope .plug-leds .led {
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+  }
+  :scope .pane-label {
+    margin: 14px 18px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Lobby ---------- */
+  :scope .lobby-orbit {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  :scope .lobby-tile {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--lilac);
+    color: var(--violet-deep);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -4px 0 rgba(60, 44, 140, 0.08) inset,
+      0 12px 20px -14px rgba(60, 44, 140, 0.55);
+    animation: pl-orbit 5.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.9s);
+  }
+  :scope .lobby-tile[data-tone="sky"] {
+    background: var(--sky);
+    color: #2f55b8;
+  }
+  :scope .lobby-tile[data-tone="mint"] {
+    background: var(--mint);
+    color: #137452;
+  }
+  :scope .lobby-tile[data-tone="peach"] {
+    background: var(--peach);
+    color: #9a5410;
+  }
+  :scope .lobby-tile[data-tone="rose"] {
+    background: var(--rose);
+    color: #a3304f;
+  }
+  :scope .lobby-shop {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 22px;
+  }
+  :scope .shop-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 12px;
+    text-align: left;
+    border-radius: 18px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    transition:
+      transform 0.28s var(--spring),
+      box-shadow 0.28s var(--ease);
+    animation: pl-rise 0.45s var(--ease) both;
+    animation-delay: calc(0.15s + var(--i) * 60ms);
+  }
+  :scope .shop-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--lift-hover);
+  }
+  :scope .shop-card:active {
+    transform: translateY(1px) scale(0.98);
+  }
+  :scope .shop-card .cube {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+  :scope .shop-card:hover .cube {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  :scope .shop-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  :scope .shop-copy strong {
+    font-size: 13.5px;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .shop-copy span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  :scope .shop-go {
+    color: var(--ink-3);
+    transition: transform 0.25s var(--spring);
+  }
+  :scope .shop-card:hover .shop-go {
+    transform: translateX(3px);
+    color: var(--ember);
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 760px) {
+    :scope .plug-page {
+      padding: 14px 14px 40px;
+    }
+    :scope .plug-back {
+      display: inline-flex;
+    }
+    :scope .plug-hero h1 {
+      margin-top: 10px;
+    }
+    :scope .plug-hero p {
+      font-size: 13.5px;
+    }
+    :scope .plug-chip {
+      grid-template-columns: 1fr;
+      row-gap: 2px;
+      padding: 10px;
+      min-height: 64px;
+    }
+    :scope .plug-chip .led {
+      grid-row: auto;
+      width: 8px;
+      height: 8px;
+    }
+    :scope .plug-chip-value {
+      font-size: 12.5px;
+    }
+    :scope .agent-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    :scope .pack-hint {
+      display: none;
+    }
+    :scope .plug-hero {
+      grid-template-columns: 1fr;
+      padding: 20px;
+    }
+    :scope .plug-stack {
+      display: none;
+    }
+    :scope .plug-tab {
+      font-size: 13px;
+      gap: 6px;
+    }
+    :scope .plug-tab .px {
+      display: none;
+    }
+    :scope .adb-stage {
+      grid-template-columns: 1fr;
+    }
+    :scope .adb-art {
+      height: 120px;
+      max-width: 280px;
+    }
+    :scope .adb-phone {
+      width: 58px;
+      height: 106px;
+    }
+    :scope .adb-facts {
+      grid-template-columns: 1fr 1fr;
+    }
+    :scope .antigem {
+      flex-wrap: wrap;
+    }
+    :scope .lobby-shop {
+      grid-template-columns: 1fr;
+    }
+    :scope .pack-tray {
+      bottom: 8px;
+    }
+    :scope .pack-tray-main {
+      flex-wrap: wrap;
+    }
+    :scope .pack-tray-main .pack-btn {
+      width: 100%;
+    }
+    :scope .gh-form {
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :scope .ps-block,
+    :scope .adb-phone,
+    :scope .lobby-tile,
+    :scope .led,
+    :scope .adb-cable path,
+    :scope .pack-cube-empty {
+      animation: none !important;
+    }
+    :scope .plug-tab-ink,
+    :scope .agent-tile-face {
+      transition-duration: 0.01s !important;
+    }
+  }
+}

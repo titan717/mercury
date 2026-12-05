@@ -2,7 +2,7 @@
 
 # Mercury
 
-Direct messages, team docks and coding agents in one quiet, keyboard-first app.
+Direct messages, team docks and coding agents in one calm, keyboard-first app, drawn in the Voxel Serenity style.
 
 This repository is the **web client** (React app) plus the **marketing landing page**. It ships with a
 built-in mock API, so it runs with no server, database or account. Point it at
@@ -84,21 +84,32 @@ Pushing to `main` deploys to production; other branches get preview URLs.
 |---|---|
 | Entry, sign in, sign up, password reset | `/hello`, `/login`, `/signup`, `/forgot`, `/reset`, `/verify` |
 | First run | `/start` |
+| Home | `/home` |
 | Chats | `/chats`, `/chats/:id` |
 | Docks (channels, members, roles, invites) | `/docks`, `/docks/:id/:channelId` |
 | Activity | `/activity` |
 | Calls | `/calls` |
 | Agents | `/ai`, `/ai/:id` |
+| Agent plugins (coding agents, GitHub, Android) | `/ai/plugins?tab=agents\|github\|android` |
 | Settings | `/settings/:section` |
 | Profiles | `/u/:username` |
 
-Keyboard: `Ctrl/⌘ K` command menu, `N` new message, `/` search, `G` then `C`/`D`/`A`/`S` to jump.
+Keyboard: `Ctrl/⌘ K` command menu, `N` new message, `/` search, `G` then `H`/`C`/`D`/`A`/`S` to jump.
+
+## Agent plugins
+
+Agents → Plugins (`/ai/plugins`) connects the outside world. Every part runs only when you press its button.
+
+- **Coding agents.** Cursor (`agent`), Codex (`codex`), OpenCode (`opencode`), Antigravity (`agy`) and Claude Code (`claude`). Pick any mix and a platform, and Mercury downloads one setup script (`src/lib/agents/installers.ts`). The script checks for Git, curl, ripgrep and Node.js, asks once before installing missing ones (brew, apt, dnf, pacman, Termux `pkg` or winget), runs each vendor's official installer, then verifies with `--version`. It is safe to re-run. The commands match [AntiGem](https://github.com/antigem/antigem).
+- **GitHub.** Paste a fine-grained token and Mercury verifies it against `api.github.com`. The same token powers the agents' GitHub tools and never leaves the browser except to GitHub.
+- **Android.** ADB over WebUSB with [ya-webadb](https://github.com/yume-chan/ya-webadb) in Chrome or Edge, loaded on demand (`src/lib/agents/adb.ts`). It shows device facts and a small shell, and detects or opens [AntiGem](https://github.com/antigem/antigem/releases) to run agents on the phone. Wireless pairing helpers produce `adb pair` and `adb connect` commands.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/m` | The Mercury app: shell, screens, kit components, styles (`m.css`) |
+| `src/m` | The Mercury app: shell, screens, kit components, styles (`m.css` base, `voxel.css` theme, `plugins.css`), pixel icons (`px.tsx`) |
+| `src/lib/agents` | Agent installers, GitHub connection, WebUSB ADB |
 | `src/api/mock` | Mock API with seeded data |
 | `src/shared` | Wire contracts (REST, realtime, AI, voice) |
 | `src/lib`, `src/stores` | API client, flags, AI runtime, Zustand stores |
@@ -108,10 +119,12 @@ Keyboard: `Ctrl/⌘ K` command menu, `N` new message, `/` search, `G` then `C`/`
 
 ## Design
 
-One reference style, Linear's app UI: hierarchy from text brightness and four surface steps, hairlines
-instead of cards, one ember accent reserved for the next action, keyboard-first. Retro ember palette,
-General Sans, Bricolage Grotesque and JetBrains Mono, dark only. No mascots. Details in
-[docs/MERCURY-APP.md](docs/MERCURY-APP.md).
+**Voxel Serenity**: a calm, spatial, light interface. A soft sky gradient sits behind frosted panels with
+24px corners. Icons are chunky 7×7 voxel glyphs with a pale bevel, and tiles come in pastel cubes
+(sky, mint, peach, rose, lilac). One deep violet (`#6a4cf0`) marks the next action. Type is Plus
+Jakarta Sans and JetBrains Mono on an 8px grid. Buttons press down like keys, and motion is springy,
+150–450ms and fully reduced under `prefers-reduced-motion`. Tap targets are at least 44px and text
+meets WCAG AA. Details in [docs/MERCURY-APP.md](docs/MERCURY-APP.md) and [cook/BRIEF.md](cook/BRIEF.md).
 
 ## Security
 

@@ -1,19 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowUp,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  RotateCcw,
-  Settings2,
-  Square,
-  SquarePen,
-  Trash2,
-  Wrench,
-  X,
-} from "lucide-react";
+import { Px } from "./px";
+import { PluginsPanel } from "./Plugins";
+import { useGithub } from "../lib/agents/github";
+import { useAdb } from "../lib/agents/adb";
 import type { AiProvider, EffortPreset } from "@shared";
 import {
   useAiChats,
@@ -62,8 +52,11 @@ export function AgentsScreen() {
   const chats = useAiChats((s) => s.chats);
   const live = useAiRuns((s) => s.live);
   const [settings, setSettings] = useState(false);
-  const chat = chats.find((c) => c.id === id);
+  const plugins = id === "plugins";
+  const chat = plugins ? undefined : chats.find((c) => c.id === id);
   useTitle(chat ? `${chat.title} · Agents` : "Agents");
+  const ghOn = useGithub((s) => s.phase === "connected");
+  const phoneOn = useAdb((s) => s.phase === "connected");
 
   const newChat = () => {
     const nid = useAiChats.getState().create();
@@ -91,13 +84,34 @@ export function AgentsScreen() {
         <header className="pane-head">
           <h1>Agents</h1>
           <Ib label="Agent settings" onClick={() => setSettings(true)}>
-            <Settings2 />
+            <Px name="settings" />
           </Ib>
           <Ib label={`New run (${MOD} Shift O)`} onClick={newChat}>
-            <SquarePen />
+            <Px name="compose" />
           </Ib>
         </header>
         <div className="pane-body" style={{ paddingTop: 6 }}>
+          <button
+            type="button"
+            className="m-row plug-row"
+            aria-current={plugins ? "page" : undefined}
+            onClick={() => nav("/ai/plugins")}
+          >
+            <span className="cube" data-tone="lilac" aria-hidden>
+              <Px name="plug" size={16} />
+            </span>
+            <span className="row-main">
+              <span className="row-top">
+                <span className="row-title">Plugins</span>
+                <span className="plug-leds" aria-hidden>
+                  <span className="led" data-on={ghOn || undefined} />
+                  <span className="led" data-on={phoneOn || undefined} />
+                </span>
+              </span>
+              <span className="row-sub">GitHub, Android and coding agents</span>
+            </span>
+          </button>
+          <div className="pane-label">Runs</div>
           {chats.map((c) => {
             const running = !!live[c.id];
             const last = c.items[c.items.length - 1];
@@ -148,7 +162,9 @@ export function AgentsScreen() {
         </div>
       </section>
       <section className="pane pane-detail m-agent" aria-label="Agent run">
-        {chat ? (
+        {plugins ? (
+          <PluginsPanel />
+        ) : chat ? (
           <Run
             key={chat.id}
             chatId={chat.id}
@@ -178,15 +194,33 @@ function statusText(it: AssistantItem) {
 
 /* ---------- Lobby (no run selected) ---------- */
 
+const ORBIT = [
+  ["cursor", "sky"],
+  ["brackets", "mint"],
+  ["frame", "peach"],
+  ["rocket", "lilac"],
+  ["asterisk", "rose"],
+] as const;
+
 function Lobby({ onStart }: { onStart: (text: string) => void }) {
+  const nav = useNavigate();
   const [text, setText] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
+  const gh = useGithub((s) => s.profile?.login);
+  const phone = useAdb((s) => s.info?.model);
   return (
-    <div className="m-page" style={{ display: "grid", alignContent: "center" }}>
+    <div className="m-page lobby" style={{ display: "grid", alignContent: "center" }}>
       <div
         className="page-inner"
         style={{ width: "100%", maxWidth: 680, paddingTop: 24 }}
       >
+        <div className="lobby-orbit" aria-hidden>
+          {ORBIT.map(([g, tone], i) => (
+            <span key={g} className="lobby-tile" data-tone={tone} style={{ ["--i" as string]: i }}>
+              <Px name={g} size={20} />
+            </span>
+          ))}
+        </div>
         <h1 className="m-page-title">What should the agent work on?</h1>
         <p className="page-lede">
           Agents read, reason in steps and call tools. Anything that writes asks
@@ -217,7 +251,33 @@ function Lobby({ onStart }: { onStart: (text: string) => void }) {
               }}
             >
               {label}
-              <ChevronRight size={14} />
+              <Px name="arrow" size={14} />
+            </button>
+          ))}
+        </div>
+        <div className="lobby-shop">
+          {(
+            [
+              ["agents", "terminal", "lilac", "Coding agents", "Cursor, Codex, OpenCode and more"],
+              ["github", "branch", "sky", gh ? `@${gh}` : "GitHub", gh ? "Connected for agents" : "Repos, issues and PRs"],
+              ["android", "android", "mint", phone ? phone : "Android", phone ? "Connected over USB" : "ADB from this tab"],
+            ] as const
+          ).map(([tab, icon, tone, title, sub], i) => (
+            <button
+              key={tab}
+              type="button"
+              className="shop-card"
+              style={{ ["--i" as string]: i }}
+              onClick={() => nav(`/ai/plugins?tab=${tab}`)}
+            >
+              <span className="cube" data-tone={tone} aria-hidden>
+                <Px name={icon} size={16} />
+              </span>
+              <span className="shop-copy">
+                <strong>{title}</strong>
+                <span>{sub}</span>
+              </span>
+              <Px name="arrow" size={13} className="shop-go" />
             </button>
           ))}
         </div>
@@ -263,7 +323,7 @@ function Run({
     <>
       <header className="pane-head">
         <Ib label="All runs" className="back" onClick={() => nav("/ai")}>
-          <ChevronLeft />
+          <Px name="back" />
         </Ib>
         <div className="title-block">
           <h2>{chat.title}</h2>
@@ -282,7 +342,7 @@ function Run({
             nav("/ai");
           }}
         >
-          <Trash2 />
+          <Px name="trash" />
         </Ib>
       </header>
       <div
@@ -382,7 +442,7 @@ function AgentTurn({
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
-          <ChevronRight
+          <Px name="arrow"
             size={13}
             style={{
               transform: open ? "rotate(90deg)" : undefined,
@@ -446,11 +506,11 @@ function AgentTurn({
                 toast.success("Copied");
               }}
             >
-              <Copy />
+              <Px name="copy" />
             </Ib>
           )}
           <Ib label="Run again" onClick={() => void regenerate(chatId, it.id)}>
-            <RotateCcw />
+            <Px name="repost" />
           </Ib>
           {it.usage && (
             <span className="m-mono m-faint" style={{ fontSize: 11 }}>
@@ -493,7 +553,7 @@ function ToolRow({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
-        <Wrench size={13} />
+        <Px name="bolt" size={13} />
         <span className="label">{toolLabel(part.name)}</span>
         <span className="m-mono m-faint">{state}</span>
       </button>
@@ -512,7 +572,7 @@ function ToolRow({
               )
             }
           >
-            <X /> Deny
+            <Px name="close" /> Deny
           </Btn>
           <Btn
             tone="primary"
@@ -522,7 +582,7 @@ function ToolRow({
               )
             }
           >
-            <Check /> Allow
+            <Px name="check" /> Allow
           </Btn>
         </div>
       )}
@@ -628,7 +688,7 @@ function AgentComposer({
               title="Stop  Esc"
               onClick={onStop}
             >
-              <Square size={12} fill="currentColor" />
+              <Px name="stop" size={12} />
             </button>
           ) : (
             <button
@@ -639,7 +699,7 @@ function AgentComposer({
               disabled={!text.trim()}
               onClick={onSend}
             >
-              <ArrowUp />
+              <Px name="up" />
             </button>
           )}
         </div>

@@ -5,6 +5,12 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Added
+- **Agents → Plugins (`/ai/plugins`)**: three tabs with a sliding block indicator and live status LEDs.
+  - **Coding agents**: Cursor, Codex, OpenCode, Antigravity and Claude Code as voxel cards. Pick any mix and a platform (macOS & Linux, Windows, Android · Termux). Download builds one setup script (`.sh` or `.ps1`) that checks for Git, curl, ripgrep and Node.js, asks once before installing missing ones with brew/apt/dnf/pacman/pkg or winget, runs each vendor's official installer, verifies with `--version` and lists the sign-in commands. The script is safe to re-run. Each card also has a copyable install command and its own download. The download button packs little blocks into a box, then turns green.
+  - **GitHub**: a pre-filled fine-grained token link, then paste and verify against `api.github.com/user`. Shows the avatar, login and recently pushed repos, plus a "Let agents use GitHub" switch that drives the existing GitHub tools. The token stays on the device.
+  - **Android**: ADB over WebUSB via ya-webadb (loaded on demand). Shows model, Android version, chip, battery and serial; has a small shell with quick commands; detects AntiGem (`ai.antigem`) and opens it or links the APK. Plain-language errors cover a busy device, a closed picker and blocked USB, and there are `adb pair`/`adb connect` helpers for wireless.
+- Agents lobby: floating agent tiles and three shortcut cards into Plugins. The run list gets a pinned Plugins row with GitHub and phone LEDs.
+- **Voxel Serenity theme**: light sky backdrop, frosted panels, pastel cubes, a 7×7 pixel icon set (`src/m/px.tsx`), a new Home screen (`/home`) and restyled Messages.
 - **Weekly changelog (`/changelog`)**: one card per week from `GET /v1/changelog`, newest first, with New, Better and Fixed tags and links to try each change. Unseen weeks get an ember node and a dot on the Changelog nav item, the You tab and Settings; opening the page marks them seen. Demo mode serves the same entries from the mock router.
 - **Sign in with username or email**: one field, `@` prefix only while it looks like a username, and calm messages for lockouts and password reuse.
 - **Grace on the core API**: `AI_URL` now defaults to `${API_URL}/ai`, and every Grace request carries the session so stop, confirm and Secrets tools work.
