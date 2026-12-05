@@ -1584,11 +1584,15 @@
     display: block;
     font-weight: 500;
   }
-  :scope .set-row .row-main span {
+  :scope .set-row .row-main > span {
     display: block;
     color: var(--ink-3);
     font-size: 13px;
     margin-top: 2px;
+  }
+  :scope .set-row .row-main b .pill {
+    margin-left: 6px;
+    vertical-align: 1px;
   }
   :scope .set-card {
     border: 1px solid var(--line);
