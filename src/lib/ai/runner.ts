@@ -10,6 +10,9 @@ import { getProject } from "./projects";
 import { toolLabel } from "./tools";
 import { confirmCall, stopRun, streamChat } from "./client";
 import { getServiceToken } from "./serviceToken";
+import { BRIDGE_NEEDED, useBridge } from "./connection";
+
+export type Decision = "allow" | "deny" | "allow_session";
 
 interface Live {
   itemId: string;
@@ -17,8 +20,21 @@ interface Live {
   ctrl: AbortController;
 }
 
-/** In-memory registry of running streams, keyed by AI chat id. */
-export const useAiRuns = create<{ live: Record<string, Live> }>(() => ({ live: {} }));
+/**
+ * In-memory registry of running streams, keyed by AI chat id, plus the tools allowed "for this
+ * session" per chat. Session allowances are never persisted: a reload asks again.
+ */
+export const useAiRuns = create<{ live: Record<string, Live>; sessionAllow: Record<string, string[]> }>(() => ({ live: {}, sessionAllow: {} }));
+
+export function sessionAllowed(chatId: string, tool: string) {
+  return (useAiRuns.getState().sessionAllow[chatId] ?? []).includes(tool);
+}
+
+export function forgetSessionAllow(chatId: string) {
+  const sessionAllow = { ...useAiRuns.getState().sessionAllow };
+  delete sessionAllow[chatId];
+  useAiRuns.setState({ sessionAllow });
+}
 
 const setLive = (chatId: string, l: Live | null) => {
   const live = { ...useAiRuns.getState().live };
@@ -125,10 +141,15 @@ export async function sendMessage(chatId: string, text: string) {
   setLive(chatId, { itemId, ctrl });
   const patch = (fn: (it: AssistantItem) => AssistantItem) => useAiChats.getState().patchAssistant(chatId, itemId, fn);
 
-  if (s.provider !== "mock" && !currentKey(s)) {
-    patch((it) => ({ ...it, status: "error", error: `Add your ${s.provider === "gemini" ? "Gemini" : "OpenRouter"} API key in AI settings, or switch to the Mock provider.` }));
-    setLive(chatId, null);
-    return;
+  if (s.provider !== "mock") {
+    const b = useBridge.getState();
+    const stored = b.info?.providers[s.provider === "gemini" ? "google" : "openrouter"];
+    const err = !b.url || !b.token ? BRIDGE_NEEDED : !currentKey(s) && !stored ? `Your bridge has no ${s.provider === "gemini" ? "Gemini" : "OpenRouter"} key. Add one in Agents settings, or run secrets-ai auth set ${s.provider === "gemini" ? "google" : "openrouter"} on the bridge machine.` : null;
+    if (err) {
+      patch((it) => ({ ...it, status: "error", error: err }));
+      setLive(chatId, null);
+      return;
+    }
   }
 
   const project = getProject(chat.projectId);
@@ -173,6 +194,17 @@ export async function sendMessage(chatId: string, text: string) {
         if (l) setLive(chatId, { ...l, runId: ev.run_id });
       }
       pending.push(ev);
+      if (ev.type === "confirm_required" && sessionAllowed(chatId, ev.name)) {
+        // "Allow for this session" covers this tool: answer without asking, and say so on the row.
+        const runId = useAiRuns.getState().live[chatId]?.runId;
+        pending.push({ type: "tool_call", call_id: ev.call_id, name: ev.name, args: ev.args, writes: true });
+        if (runId) {
+          queueMicrotask(() => {
+            useAiChats.getState().patchAssistant(chatId, itemId, (it) => ({ ...it, parts: it.parts.map((p) => (p.type === "tool" && p.call_id === ev.call_id ? { ...p, confirm: "approved" as const, allowedBy: "session" as const } : p)) }));
+            void confirmCall(runId, ev.call_id, true, s.provider).catch(() => {});
+          });
+        }
+      }
       if (ev.type === "text" || ev.type === "reasoning") {
         if (!raf) raf = requestAnimationFrame(flush);
       } else {
@@ -236,14 +268,25 @@ export async function regenerate(chatId: string, assistantItemId: string) {
 export async function stopChat(chatId: string) {
   const l = useAiRuns.getState().live[chatId];
   if (!l) return;
-  if (l.runId) await stopRun(l.runId);
+  if (l.runId) await stopRun(l.runId, useAiSettings.getState().provider);
   l.ctrl.abort();
   useAiChats.getState().patchAssistant(chatId, l.itemId, (it) => (it.status === "streaming" ? { ...it, status: "stopped" } : it));
 }
 
-export async function answerConfirm(chatId: string, callId: string, approve: boolean) {
+export async function answerConfirm(chatId: string, callId: string, decision: Decision | boolean) {
+  const d: Decision = decision === true ? "allow" : decision === false ? "deny" : decision;
+  const approve = d !== "deny";
   const l = useAiRuns.getState().live[chatId];
   if (!l?.runId) throw new Error("This run has already ended.");
+  if (d === "allow_session") {
+    const it = getChat(chatId)?.items.find((i) => i.id === l.itemId);
+    const part = it?.kind === "assistant" ? it.parts.find((p) => p.type === "tool" && p.call_id === callId) : undefined;
+    if (part?.type === "tool") {
+      const st = useAiRuns.getState();
+      const cur = st.sessionAllow[chatId] ?? [];
+      if (!cur.includes(part.name)) useAiRuns.setState({ sessionAllow: { ...st.sessionAllow, [chatId]: [...cur, part.name] } });
+    }
+  }
   const set = (confirm: "pending" | "approved" | "denied") =>
     useAiChats.getState().patchAssistant(chatId, l.itemId, (it) => ({
       ...it,

@@ -7,7 +7,7 @@ export type ConfirmState = "pending" | "approved" | "denied";
 export type AssistantPart =
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }
-  | { type: "tool"; call_id: string; name: string; args: unknown; writes: boolean; result?: unknown; denied?: boolean; confirm?: ConfirmState };
+  | { type: "tool"; call_id: string; name: string; args: unknown; writes: boolean; result?: unknown; denied?: boolean; confirm?: ConfirmState; /** Set when "Allow for this session" approved it without asking again. */ allowedBy?: "session" };
 
 export type AiItem =
   | { kind: "user"; id: string; text: string; at: string }

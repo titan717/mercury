@@ -1,5 +1,4 @@
-import { AI_URL } from "../../config";
-import { useAiSettings } from "./settings";
+import { useBridge } from "./connection";
 
 /**
  * Thin client for the ai.secrets bridge v2 resources (projects, usage, memory, connections,
@@ -12,22 +11,26 @@ export class BridgeError extends Error {
   }
 }
 
+/**
+ * ai.secrets 0.3.0 answers 501 for projects, usage, memory, connections, shares and upcoming (it does
+ * not store them yet), so these stay on this device and nothing is mirrored. Flip this on when the
+ * bridge reports support for them in GET /v1/info.
+ */
 export function bridgeEnabled(): boolean {
-  const s = useAiSettings.getState();
-  return s.bridgeSync && !!s.bridgeToken;
+  return false;
 }
 
 export async function bridge<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
-  const { bridgeToken } = useAiSettings.getState();
+  const { url, token } = useBridge.getState();
   let res: Response;
   try {
-    res = await fetch(`${AI_URL}${path}`, {
+    res = await fetch(`${url}${path}`, {
       method,
-      headers: { Authorization: `Bearer ${bridgeToken}`, ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
+      headers: { Authorization: `Bearer ${token}`, ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new BridgeError(0, `Can’t reach the ai.secrets bridge at ${AI_URL}.`);
+    throw new BridgeError(0, `Can't reach your bridge at ${url}.`);
   }
   if (!res.ok) {
     let msg = `Bridge returned ${res.status}`;

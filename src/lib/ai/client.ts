@@ -1,7 +1,14 @@
 import type { AiChatRequest, AiProvider, AiStreamEvent } from "@shared";
-import { AI_URL } from "../../config";
-import { mockChatStream, mockConfirm, mockStop } from "../../api/mock/ai";
 import { MODELS, modelDisplayName } from "./catalog";
+import { BRIDGE_NEEDED, useBridge } from "./connection";
+import { demoAgentStream, demoConfirm, demoStop } from "./demoAgent";
+
+/** The connected bridge (URL + token from this device), or an error the run can show. */
+function target(): { url: string; auth: Record<string, string> } {
+  const { url, token } = useBridge.getState();
+  if (!url || !token) throw new AiHttpError(0, BRIDGE_NEEDED);
+  return { url, auth: { Authorization: `Bearer ${token}` } };
+}
 
 export class AiHttpError extends Error {
   constructor(public status: number, message: string) {
@@ -19,7 +26,7 @@ async function readError(res: Response): Promise<string> {
 }
 
 function networkMessage(e: unknown) {
-  return e instanceof TypeError ? `Can’t reach the AI service at ${AI_URL}. Is it running?` : (e as Error).message;
+  return e instanceof TypeError ? `Can't reach your bridge at ${useBridge.getState().url}. Check that it's running, then test the connection in Agents settings.` : (e as Error).message;
 }
 
 export interface StreamHeaders {
@@ -38,14 +45,15 @@ function headersFor(h: StreamHeaders): Record<string, string> {
 
 /** POST /v1/chat and yield parsed SSE events from the ReadableStream. */
 export async function* streamChat(body: AiChatRequest, h: StreamHeaders, signal: AbortSignal): AsyncGenerator<AiStreamEvent> {
-  // The keyless demo provider runs in the browser (this repo has no AI service).
+  // The keyless demo runs in the browser on a sample project.
   if (body.provider === "mock") {
-    yield* mockChatStream(body, signal);
+    yield* demoAgentStream(body, signal);
     return;
   }
+  const t = target();
   let res: Response;
   try {
-    res = await fetch(`${AI_URL}/v1/chat`, { method: "POST", headers: headersFor(h), body: JSON.stringify(body), signal });
+    res = await fetch(`${t.url}/v1/chat`, { method: "POST", headers: { ...headersFor(h), ...t.auth }, body: JSON.stringify(body), signal });
   } catch (e) {
     if (signal.aborted) return;
     throw new Error(networkMessage(e));
@@ -86,20 +94,22 @@ export async function* streamChat(body: AiChatRequest, h: StreamHeaders, signal:
   }
 }
 
-export async function stopRun(runId: string) {
-  mockStop(runId);
+export async function stopRun(runId: string, provider?: AiProvider) {
+  if (provider === "mock") return demoStop(runId);
   try {
-    await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/stop`, { method: "POST" });
+    const t = target();
+    await fetch(`${t.url}/v1/chat/${encodeURIComponent(runId)}/stop`, { method: "POST", headers: t.auth });
   } catch {
     /* closing the stream also stops the run */
   }
 }
 
 export async function confirmCall(runId: string, call_id: string, approve: boolean, provider?: AiProvider) {
-  if (provider === "mock") return mockConfirm(runId, call_id, approve);
-  const res = await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/confirm`, {
+  if (provider === "mock") return demoConfirm(runId, call_id, approve);
+  const t = target();
+  const res = await fetch(`${t.url}/v1/chat/${encodeURIComponent(runId)}/confirm`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...t.auth },
     body: JSON.stringify({ call_id, approve }),
   }).catch((e) => {
     throw new Error(networkMessage(e));
@@ -114,7 +124,8 @@ export interface ModelOption {
 
 export async function fetchModels(provider: AiProvider, key: string, signal?: AbortSignal): Promise<ModelOption[]> {
   if (provider === "mock") return MODELS.map((m) => ({ id: m.id, name: modelDisplayName(m) }));
-  const res = await fetch(`${AI_URL}/v1/models?provider=${provider}`, { headers: key ? { "x-provider-key": key } : {}, signal }).catch((e) => {
+  const t = target();
+  const res = await fetch(`${t.url}/v1/models?provider=${provider}`, { headers: { ...t.auth, ...(key ? { "x-provider-key": key } : {}) }, signal }).catch((e) => {
     throw new Error(networkMessage(e));
   });
   if (!res.ok) throw new AiHttpError(res.status, await readError(res));
@@ -122,11 +133,16 @@ export async function fetchModels(provider: AiProvider, key: string, signal?: Ab
   return j.models ?? [];
 }
 
-export async function aiHealth(signal?: AbortSignal): Promise<boolean> {
-  try {
-    const r = await fetch(`${AI_URL}/health`, { signal });
-    return r.ok;
-  } catch {
-    return false;
-  }
+/** Ask the bridge to check the provider key (stored on the bridge, or the one typed here). */
+export async function testProvider(provider: AiProvider, key: string): Promise<{ ok: boolean; message: string; models?: number }> {
+  const t = target();
+  const res = await fetch(`${t.url}/v1/settings/test-connection`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...t.auth, ...(key ? { "x-provider-key": key } : {}) },
+    body: JSON.stringify({ provider: provider === "gemini" ? "google" : provider }),
+  }).catch((e) => {
+    throw new Error(networkMessage(e));
+  });
+  if (!res.ok) throw new AiHttpError(res.status, await readError(res));
+  return (await res.json()) as { ok: boolean; message: string; models?: number };
 }
