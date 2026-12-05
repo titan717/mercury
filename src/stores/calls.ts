@@ -68,7 +68,7 @@ interface CallState {
 }
 
 export const CALLS_NOT_SET_UP = "Calls aren't set up on this server";
-export const CALLS_DEMO = "Calls need the voice service. They aren't available in demo mode.";
+export const CALLS_DEMO = "Calls aren't available in demo mode. Sign in to a Mercury server with the voice service.";
 
 /** Turn voice-service failures into messages a person can act on. Exported for tests. */
 export async function failureMessage(res: Response): Promise<string> {
@@ -79,10 +79,10 @@ export async function failureMessage(res: Response): Promise<string> {
     /* non-JSON */
   }
   if (res.status === 503 || body.error === "livekit_not_configured") return CALLS_NOT_SET_UP;
-  if (res.status === 401) return "Your session expired — sign in again to make calls.";
-  if (res.status === 403) return "You’re not a member of this conversation.";
-  if (res.status === 502) return "The call server didn’t respond. Try again in a moment.";
-  return body.message || `Call service returned ${res.status}`;
+  if (res.status === 401) return "Your session expired. Sign in again to make calls.";
+  if (res.status === 403) return "You're not a member of this conversation, so you can't call it.";
+  if (res.status === 502) return "The call server didn't respond. Try again in a moment.";
+  return body.message || `The call service returned ${res.status}. Try again in a moment.`;
 }
 
 const MAX_HISTORY = 100;
@@ -116,7 +116,7 @@ export const useCalls = create<CallState>()(
         start: async ({ conversation_id, kind, title }) => {
           if (get().active) {
             if (get().active!.conversation_id === conversation_id) set({ minimized: false });
-            else toast.info("You’re already in a call — leave it first.");
+            else toast.info("You're already in a call. Leave it first.");
             return;
           }
           if (get().starting) return;

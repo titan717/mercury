@@ -4,6 +4,7 @@ import { useCalls, startCall, type CallRecord } from "../stores/calls";
 import { toast } from "../stores/toast";
 import { errorMessage } from "../lib/api";
 import { Avatar, Btn, Empty, Ib, shortWhen, useTitle } from "./kit";
+import { CallsSetup } from "./CallsSetup";
 
 /* ---------- Calls ---------- */
 
@@ -58,6 +59,7 @@ export function CallsScreen() {
             </Btn>
           )}
         </div>
+        <CallsSetup />
         {!history.length ? (
           <Empty
             title="No calls yet"

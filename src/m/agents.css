@@ -180,3 +180,22 @@
   .mx .br-dot[data-busy], .mx .ap-card { animation: none; }
   .mx .br-chip, .mx .ap-more svg { transition: none; }
 }
+
+/* ---------- Calls setup ---------- */
+
+.mx .cs-setup { display: grid; gap: 12px; margin-top: 20px; }
+.mx .cs-devices { margin: 0; }
+.mx .cs-row { align-items: flex-start; }
+.mx .cs-ico { flex: none; display: inline-flex; margin-top: 2px; color: var(--ink-3); }
+.mx .cs-perm { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--ink-3); }
+.mx .cs-perm[data-tone="ok"] { color: var(--ok); }
+.mx .cs-perm[data-tone="warn"] { color: var(--warn); }
+.mx .cs-perm[data-tone="bad"] { color: #ff9aa3; }
+.mx .cs-steps { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.mx .cs-select { width: auto; max-width: 220px; height: 32px; padding: 0 8px; font-size: 13px; }
+@media (max-width: 560px) {
+  .mx .cs-row { flex-wrap: wrap; }
+  .mx .cs-row .m-btn, .mx .cs-row .cs-select { margin-left: 26px; max-width: calc(100% - 26px); }
+}
+.mx .set-row .row-main b .cs-perm { display: inline; margin-top: 0; }
+.mx .cs-row .row-main { flex: 1; min-width: 0; }

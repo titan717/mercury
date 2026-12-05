@@ -85,7 +85,7 @@ export function CallStage() {
   }, [c.toggle, isVideo, minimized, setMinimized]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const status =
-    c.phase === "connecting" ? "Connecting…" : c.phase === "reconnecting" ? "Reconnecting…" : c.phase === "failed" ? "Call failed" : c.phase === "disconnected" ? "Call ended" : c.remoteCount === 0 ? `Waiting for others · ${formatDuration(elapsed)}` : formatDuration(elapsed);
+    c.phase === "connecting" ? "Connecting" : c.phase === "reconnecting" ? "Connection dropped. Reconnecting" : c.phase === "failed" ? "Call failed" : c.phase === "disconnected" ? "Call ended" : c.remoteCount === 0 ? `Waiting for others · ${formatDuration(elapsed)}` : formatDuration(elapsed);
 
   const controls = (
     <div className="call-controls">

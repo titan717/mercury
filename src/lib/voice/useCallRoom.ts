@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { ConnectionState, Room, RoomEvent, Track, type Participant, type RemoteTrack } from "livekit-client";
+import { ConnectionState, DisconnectReason, Room, RoomEvent, Track, type Participant, type RemoteTrack } from "livekit-client";
+import { friendlyMediaError, useDevicePrefs } from "./devices";
 import type { ActiveCall } from "../../stores/calls";
 
 export type CallPhase = "connecting" | "connected" | "reconnecting" | "disconnected" | "failed";
@@ -30,14 +31,6 @@ export function participantUserId(p: Participant) {
   return meta(p).user_id || p.identity;
 }
 
-function friendlyMediaError(e: unknown): string {
-  const name = (e as { name?: string })?.name ?? "";
-  if (name === "NotAllowedError") return "Permission denied — allow microphone/camera access in your browser.";
-  if (name === "NotFoundError") return "No microphone or camera found.";
-  if (name === "NotReadableError") return "Your microphone or camera is in use by another app.";
-  return (e as Error)?.message || "Could not access media devices.";
-}
-
 /**
  * Connects to a LiveKit room for the active call and exposes participants + local media toggles.
  * One Room per call id; disconnects on unmount / call change.
@@ -54,7 +47,14 @@ export function useCallRoom(call: ActiveCall | null) {
 
   useEffect(() => {
     if (!call) return;
-    const room = new Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const prefs = useDevicePrefs.getState();
+    const room = new Room({
+      adaptiveStream: true,
+      dynacast: true,
+      audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(prefs.mic ? { deviceId: prefs.mic } : {}) },
+      ...(prefs.camera ? { videoCaptureDefaults: { deviceId: prefs.camera } } : {}),
+      ...(prefs.speaker ? { audioOutput: { deviceId: prefs.speaker } } : {}),
+    });
     roomRef.current = room;
     setPhase("connecting");
     setError(null);
@@ -96,7 +96,19 @@ export function useCallRoom(call: ActiveCall | null) {
       .on(RoomEvent.ActiveSpeakersChanged, bump)
       .on(RoomEvent.ParticipantMetadataChanged, bump)
       .on(RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room.canPlaybackAudio))
-      .on(RoomEvent.MediaDevicesError, (e: Error) => setMediaError(friendlyMediaError(e)));
+      .on(RoomEvent.MediaDevicesError, (e: Error) => setMediaError(friendlyMediaError(e)))
+      .on(RoomEvent.Disconnected, (reason?: DisconnectReason) => {
+        // Reconnecting gave up, or the server closed the room: say so instead of "Call ended".
+        if (reason === undefined || reason === DisconnectReason.CLIENT_INITIATED) return;
+        setPhase("failed");
+        setError(
+          reason === DisconnectReason.DUPLICATE_IDENTITY
+            ? "You joined this call from another tab or device, so this one left."
+            : reason === DisconnectReason.ROOM_DELETED
+              ? "The call ended for everyone."
+              : "The connection dropped and couldn't recover. Check your network, then call again.",
+        );
+      });
 
     let cancelled = false;
     (async () => {
@@ -120,7 +132,7 @@ export function useCallRoom(call: ActiveCall | null) {
       } catch (e) {
         if (cancelled) return;
         setPhase("failed");
-        setError((e as Error)?.message ? `Couldn’t join the call: ${(e as Error).message}` : "Couldn’t join the call.");
+        setError((e as Error)?.message ? `Couldn't join the call: ${(e as Error).message}. Try again in a moment.` : "Couldn't join the call. Try again in a moment.");
       }
     })();
 
