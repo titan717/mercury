@@ -51,7 +51,7 @@
 
 /* Section label */
 .bp-label {
-  font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
   color: var(--bp-text-3); margin: 26px 16px 10px; display: flex; justify-content: space-between; align-items: baseline;
 }
 

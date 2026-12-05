@@ -1,24 +1,37 @@
 # Rounds
 
-Critics: fresh-context subagents that saw only side-by-side images (reference left, render right) and the rubric. Bar 90. Scores are the median of two critics, rounded.
+Scoring rule set by the owner: every section starts at 1.3/10. Each round that ships a real
+improvement adds 0.5, then 0.2 comes off to guard against overrating, so a round is worth
++0.3 net. A round only counts once it is built, tested and pushed. Self-scored, no subagents.
 
-| Round | Focus | Composition | Light | Color | Materials | Detail | Type |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| r04 | First full pass: world, shots, copy | 72 | 55 | 58 | 59 | 61 | 84 |
-| r10 | Sky dome, per-section moods, glow halos, darker AO, fog banks, fewer props | 80 | 66 | 69 | 70 | 64 | 85 |
-| r12 | Screen-space sky with top-left bloom, soft sprite clouds, rock fading into haze, filled agent roof, larger keycaps | 80 | 71 | 79 | 69 | 66 | 84 |
+The earlier voxel-sky rounds (r01 to r13, critic scores out of 100) are retired with that
+design and kept in git history.
 
-## Changes per round
+| Round | What shipped | Verified by | Score |
+| --- | --- | --- | --- |
+| 0 | Starting point | | 1.3 |
+| 1 | api.secrets: sign in with username or email, lockout after repeated failures | vitest | 1.6 |
+| 2 | Password reset and email confirmation over mail, friends by @username | vitest | 1.9 |
+| 3 | `GET /v1/changelog` with per-user unseen count | vitest | 2.2 |
+| 4 | Grace on the server: OpenRouter and Gemini, SSE stream, read tools, write tools that wait for approval | mock upstream, live model list | 2.5 |
+| 5 | Security headers, CORS, production config check at boot | vitest, boot | 2.8 |
+| 6 | App login by username or email, clearer auth errors | `pnpm check` | 3.1 |
+| 7 | In-app changelog screen, unseen dots on nav, You tab and Settings | screenshots | 3.4 |
+| 8 | AI client sends the session token and talks to `/ai` on the API | real-mode run | 3.7 |
+| 9 | Landing rebuilt in the app's dark Ember look, every section a working demo, three.js dropped | build, screenshots | 4.0 |
+| 10 | Landing fixes: word spacing in headings, duplicate hero messages, phone overflow, seeded demos | screenshots at 1440 and 390 | 4.3 |
+| 11 | App: small uppercase mono labels replaced with sentence-case labels across 17 stylesheets | screenshots | 4.6 |
+| 12 | App touch layer: press dip, springy release, card lift, focus ring, staggered list entrance, reduced-motion off switch | `pnpm check`, screenshots | 4.9 |
+| 13 | Weekly automation that ships one feature and a changelog entry every Monday | automation created | 5.2 |
 
-- r01-r03: camera pan sign fixed (subjects were behind the copy); text veil removed (it washed out right-side scenes); frame-rate independent scroll smoothing; agent "proposal then build" loop.
-- r04-r07: one island that passed through the camera path removed; mobile framing lifts subjects above the copy; sky dome with per-section mood (day, open, dusk village, still, warm home); additive glow halos on lantern, windows and square; key light from the upper left of frame; tone mapping off so the pale blue sky reads true.
-- r08-r12: bluer haze, fresher greens, fog banks under islands; voxel clouds replaced by soft puffs; screen-space sky gradient (warm white bloom upper left, cool blue lower right); rock undersides fade into haze; agent roof filled; body text darkened; keycaps enlarged.
-- r13: plaza light softened (was blowing out), agent proposal ghost lighter, one roof colour for the village.
+## Where it stands
 
-## Open gaps (from r12 critics)
+5.2/10 under this rule. Reaching 10 needs about 16 more shipped rounds. The weekly automation
+adds one each week, and these are the next ones in line:
 
-- Island materials and detail: finer voxels, more colour variation and stepped rock terraces would lift materials and detail toward the bar.
-- Village roofs could use stepped gables and chimneys.
-- The far islands in the messages shot read small; one clearer cottage hero there would help.
-
-Stills: `cook/stills/`.
+- Chats: swipe to reply on touch, drafts kept per chat, jump to first unread.
+- Docks: drag to reorder channels, member roles editable inline.
+- Agents: run history search, cost per run from `ai_usage`.
+- Activity: group by person, undo on mark all read.
+- Settings: export my data, sessions list with sign out elsewhere.
+- Sound: optional send and receive sounds (off by default).

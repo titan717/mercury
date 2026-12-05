@@ -239,5 +239,5 @@
 .qh-time { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 6px 12px; color-scheme: light dark; font-variant-numeric: tabular-nums; }
 .qh-time:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Workspace shortcuts on /profile — phones only; the sidebar carries them on wider screens. */
-.sh-label { margin: var(--s-3) var(--s-4) var(--s-1); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.sh-label { margin: var(--s-3) var(--s-4) var(--s-1); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-3); }
 @media (min-width: 900px) { .sh-workspace { display: none; } }

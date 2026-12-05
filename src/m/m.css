@@ -428,9 +428,8 @@
     justify-content: space-between;
     height: 24px;
     padding: 0 8px;
-    font: 500 11px/1 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font: 500 12.5px/1 var(--body);
+    letter-spacing: 0;
     color: var(--ink-3);
   }
   :scope .side-label .ib {
@@ -635,9 +634,8 @@
   }
   :scope .section-head h2 {
     margin: 0;
-    font: 500 11px/1 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font: 500 12.5px/1 var(--body);
+    letter-spacing: 0;
     color: var(--ink-3);
   }
 
@@ -814,10 +812,9 @@
     align-items: center;
     gap: 12px;
     margin: 18px 24px 8px;
-    font: 500 11px/1 var(--mono);
+    font: 500 12.5px/1 var(--body);
     color: var(--ink-3);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
   }
   :scope .day::before,
   :scope .day::after {
@@ -1141,9 +1138,8 @@
   }
   :scope .info-sec h4 {
     margin: 0 0 8px;
-    font: 500 11px/1 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font: 500 12.5px/1 var(--body);
+    letter-spacing: 0;
     color: var(--ink-3);
   }
   :scope .m-person {
@@ -1166,10 +1162,9 @@
     padding: 0 7px;
     border: 1px solid var(--line-2);
     border-radius: 10px;
-    font: 500 10.5px/1 var(--mono);
+    font: 500 12.5px/1 var(--body);
     color: var(--ink-2);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
   }
   :scope .pill[data-tone="ember"] {
     color: var(--ember-ink);
@@ -1257,9 +1252,8 @@
   }
   :scope .palette-group {
     padding: 10px 10px 4px;
-    font: 500 10.5px/1 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font: 500 12.5px/1 var(--body);
+    letter-spacing: 0;
     color: var(--ink-3);
   }
   :scope .opt {
@@ -1633,8 +1627,7 @@
     gap: 12px;
     font: 500 11px var(--mono);
     color: var(--ink-3);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none; letter-spacing: 0;
   }
   :scope .divider::before,
   :scope .divider::after {
@@ -2439,5 +2432,112 @@
     height: 6px;
     border-radius: 50%;
     background: var(--ember);
+  }
+}
+
+/* Touch layer. Every control answers a press the same way: a short dip on press, a
+   slightly springy release, and a lift for cards. Kept small so it reads as physical,
+   never as decoration. Reduced motion turns it off below. */
+@scope (.mx) to (.legacy) {
+  :scope .m-btn,
+  :scope .ib,
+  :scope .send,
+  :scope .seg button,
+  :scope .m-tab,
+  :scope .m-settings-nav a,
+  :scope .m-chev {
+    transition:
+      background 0.12s,
+      border-color 0.12s,
+      color 0.12s,
+      opacity 0.12s,
+      transform 0.32s cubic-bezier(0.34, 1.5, 0.64, 1),
+      box-shadow 0.2s;
+  }
+  :scope .m-btn:active:not(:disabled),
+  :scope .seg button:active,
+  :scope .m-tab:active,
+  :scope .m-settings-nav a:active {
+    transform: scale(0.965);
+    transition-duration: 0.06s;
+  }
+  :scope .ib:active,
+  :scope .send:active {
+    transform: scale(0.88);
+    transition-duration: 0.06s;
+  }
+  :scope .m-btn-primary:hover:not(:disabled) {
+    box-shadow: 0 6px 18px -10px rgba(254, 113, 29, 0.8);
+  }
+  :scope .m-btn svg {
+    transition: transform 0.3s var(--ease);
+  }
+  :scope .m-btn-primary:hover:not(:disabled) svg:last-child:not(:first-child) {
+    transform: translateX(2px);
+  }
+  :scope .send[data-ready="true"] {
+    animation: mx-ready 0.42s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :scope .m-row {
+    transition:
+      background 0.1s,
+      transform 0.2s var(--ease);
+  }
+  :scope .m-row:active {
+    background: var(--s3);
+    transform: scale(0.995);
+  }
+  :scope .m-dock-card {
+    transition:
+      border-color 0.2s,
+      background 0.2s,
+      transform 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+  :scope .m-dock-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  }
+  :scope .m-dock-card:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 0.08s;
+  }
+  :scope .m-input {
+    transition:
+      border-color 0.15s,
+      box-shadow 0.2s,
+      background 0.15s;
+  }
+  :scope .m-input:focus {
+    box-shadow: 0 0 0 3px var(--ember-tint);
+  }
+  :scope .m-page {
+    animation: mx-pop 0.38s var(--ease) both;
+  }
+  :scope .m-row,
+  :scope .m-dock-card {
+    animation: mx-pop 0.4s var(--ease) both;
+  }
+  :scope .m-row:nth-child(2), :scope .m-dock-card:nth-child(2) { animation-delay: 30ms; }
+  :scope .m-row:nth-child(3), :scope .m-dock-card:nth-child(3) { animation-delay: 60ms; }
+  :scope .m-row:nth-child(4), :scope .m-dock-card:nth-child(4) { animation-delay: 90ms; }
+  :scope .m-row:nth-child(5), :scope .m-dock-card:nth-child(5) { animation-delay: 120ms; }
+  :scope .m-row:nth-child(n + 6), :scope .m-dock-card:nth-child(n + 6) { animation-delay: 150ms; }
+}
+@keyframes mx-ready {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+[data-reduce-motion="true"] .mx *,
+[data-reduce-motion="true"].mx * {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

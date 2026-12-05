@@ -114,7 +114,7 @@
 .mthumb-lg { position: absolute; inset: 0; }
 .mthumb-text { padding: 8px; font-size: 10px; font-weight: 600; text-align: center; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .mthumb-lg .mthumb-text { font-size: var(--text-base); padding: var(--s-4); -webkit-line-clamp: 6; }
-.mp-h { font-size: var(--text-sm); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: var(--s-3); }
+.mp-h { font-size: var(--text-sm); font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: 0; margin-bottom: var(--s-3); }
 .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
 .mp-card { position: relative; aspect-ratio: 9 / 14; border-radius: var(--r-lg); overflow: hidden; text-align: left; transition: transform var(--t-med) var(--ease-out), box-shadow var(--t-med); }
 .mp-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }

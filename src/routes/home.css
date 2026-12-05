@@ -18,7 +18,7 @@
 
 .home-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); }
 .home-hero-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.home-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.home-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-3); }
 .home-hero h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 2rem + 2.4vw, 3.5rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1; overflow-wrap: anywhere; }
 .home-hero p { margin: 6px 0 0; color: var(--text-2); font-size: var(--text-base); }
 .home-mascot { flex: none; margin-bottom: -6px; }
