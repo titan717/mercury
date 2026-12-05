@@ -88,7 +88,7 @@ export function ActivityScreen() {
         </div>
         <div
           className="seg"
-          role="tablist"
+          role="group"
           aria-label="Filter activity"
           style={{ marginTop: 20, width: "fit-content" }}
         >
@@ -96,8 +96,6 @@ export function ActivityScreen() {
             <button
               key={t.id}
               type="button"
-              role="tab"
-              aria-selected={tab === t.id}
               aria-pressed={tab === t.id}
               onClick={() => setTab(t.id)}
             >

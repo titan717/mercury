@@ -92,7 +92,7 @@ export function Start() {
           {STEPS.map((s, i) => (
             <li
               key={s}
-              data-state={i === idx ? "now" : ob.done.includes(s) ? "done" : ob.skipped.includes(s) ? "skipped" : "todo"}
+              data-state={i === idx ? "now" : ob.done.includes(s) ? "done" : ob.skipped.includes(s) ? "skipped" : "next"}
               aria-current={i === idx ? "step" : undefined}
             >
               <span className="sr-only">
@@ -241,6 +241,20 @@ function NameStep({ done, markDone, next }: StepProps) {
       {done && !changed && <DoneLine>People see you as {user?.display_name}.</DoneLine>}
     </>
   );
+}
+
+/* The handle is derived from the name here, so a clash shouldn't block a first dock:
+   retry with a short suffix (night-shift, night-shift-k3f) before reporting it. */
+async function createWithFreeHandle(name: string, handle: string) {
+  let h = handle;
+  for (let i = 0; ; i++) {
+    try {
+      return await useDocks.getState().create({ name, handle: h, visibility: "private" });
+    } catch (e) {
+      if (!(e instanceof HttpError && e.status === 409) || i >= 2) throw e;
+      h = `${handle.slice(0, 28)}-${Math.random().toString(36).slice(2, 5)}`;
+    }
+  }
 }
 
 /* ---------- 2. First message ---------- */
@@ -405,7 +419,7 @@ function DockStep({ done, markDone }: StepProps) {
           } else {
             if (!name.trim() || !handle) return act.fail("Give the dock a name with at least one letter or number.");
             const r = await act.run(
-              () => useDocks.getState().create({ name: name.trim(), handle, visibility: "private" }),
+              () => createWithFreeHandle(name.trim(), handle),
               { message: (er) => authError(er) },
             );
             if (r) {

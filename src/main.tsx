@@ -18,6 +18,20 @@ requestAnimationFrame(() => {
   }
 });
 
+// Cross-document view transitions are for the landing to /hello hand-off only. Leaving the app
+// for a full reload (entering or leaving the demo) skips them, and a skipped or aborted
+// transition is expected, not an error.
+type VTEvent = Event & { viewTransition?: { skipTransition(): void; ready: Promise<void>; finished: Promise<void> } | null };
+const quiet = (e: VTEvent) => {
+  e.viewTransition?.ready.catch(() => {});
+  e.viewTransition?.finished.catch(() => {});
+};
+window.addEventListener("pageswap", (e) => {
+  quiet(e as VTEvent);
+  (e as VTEvent).viewTransition?.skipTransition();
+});
+window.addEventListener("pagereveal", (e) => quiet(e as VTEvent));
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
