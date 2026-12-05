@@ -6,18 +6,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import {
-  ChevronLeft,
-  Copy,
-  Hash,
-  Link2,
-  LogOut,
-  Plus,
-  Search,
-  Settings2,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { Px } from "./px";
 import type { Dock, DockRole } from "@shared";
 import { api, errorMessage } from "../lib/api";
 import {
@@ -52,6 +41,13 @@ export function DockGlyph({
 }
 
 /* ---------- /docks ---------- */
+
+const DOCK_TONES = ["sky", "mint", "peach", "rose", "lilac"] as const;
+export function dockTone(name: string) {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return DOCK_TONES[h % DOCK_TONES.length];
+}
 
 export function DocksIndex() {
   const [params, setParams] = useSearchParams();
@@ -94,103 +90,111 @@ export function DocksIndex() {
 
   const myDocks = mine.map((id) => docks[id]).filter(Boolean);
   const discover = (found ?? []).filter((d) => !mine.includes(d.id));
+  const people = myDocks.reduce((n, d) => n + (d.member_count ?? 0), 0);
 
   return (
-    <div className="m-page">
-      <div className="page-inner" style={{ maxWidth: 920 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 12,
-            flexWrap: "wrap",
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 240 }}>
-            <h1 className="m-page-title">Docks</h1>
-            <p className="page-lede">
-              Shared spaces for a team or a community: channels, members and
-              roles in one place.
+    <div className="m-page vx-page">
+      <div className="vx-inner">
+        <header className="vx-hero">
+          <div className="vx-hero-copy">
+            <span className="vx-kicker">
+              <Px name="people" size={13} /> Docks
+            </span>
+            <h1>Places to gather</h1>
+            <p>
+              A dock is a shared space for a team or a community, with channels, members and roles. Start your own
+              or wander into a public one.
             </p>
+            <div className="vx-hero-actions">
+              <Btn tone="primary" onClick={openCreateDock}>
+                <Px name="plus" size={14} /> New dock
+              </Btn>
+              <Btn onClick={openJoinDock}>
+                <Px name="link" size={14} /> Join with code
+              </Btn>
+            </div>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Btn onClick={openJoinDock}>
-              <Link2 /> Join with code
-            </Btn>
-            <Btn tone="primary" onClick={openCreateDock}>
-              <Plus /> New dock
-            </Btn>
-          </div>
-        </div>
+          <DockIsland docks={myDocks} />
+        </header>
 
-        <section className="section">
-          <div className="section-head">
+        {loaded && myDocks.length > 0 && (
+          <div className="vx-stats" aria-label="Your docks at a glance">
+            <span>
+              <b>{myDocks.length}</b> {myDocks.length === 1 ? "dock" : "docks"}
+            </span>
+            <span>
+              <b>{people}</b> seats across them
+            </span>
+            <span>
+              <b>{myDocks.filter((d) => d.my_role === "owner").length}</b> you run
+            </span>
+          </div>
+        )}
+
+        <section className="vx-section">
+          <div className="vx-section-head">
             <h2>Yours</h2>
           </div>
           {!loaded ? (
-            <div className="m-dock-grid">
+            <div className="dock-grid">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="m-dock-card" style={{ height: 120 }}>
-                  <span className="skel" style={{ width: "50%" }} />
+                <div key={i} className="dock-card dock-skel">
+                  <span className="skel" style={{ width: "40%" }} />
+                  <span className="skel" style={{ width: "80%" }} />
                 </div>
               ))}
             </div>
           ) : myDocks.length ? (
-            <div className="m-dock-grid">
-              {myDocks.map((d) => (
-                <DockCard
-                  key={d.id}
-                  d={d}
-                  onOpen={() => nav(`/docks/${d.id}`)}
-                />
+            <div className="dock-grid">
+              {myDocks.map((d, i) => (
+                <DockCard key={d.id} d={d} i={i} onOpen={() => nav(`/docks/${d.id}`)} />
               ))}
             </div>
           ) : (
-            <div className="set-card" style={{ padding: 16 }}>
-              <p style={{ margin: 0 }}>You're not in any docks yet.</p>
-              <p
-                className="m-faint"
-                style={{ margin: "4px 0 0", fontSize: 13 }}
-              >
-                Create one for your team, or join a public dock below.
-              </p>
+            <div className="vx-empty">
+              <span className="cube" data-tone="peach" aria-hidden>
+                <Px name="people" size={20} />
+              </span>
+              <div>
+                <strong>No docks yet</strong>
+                <span>Create one for your team, or join a public dock below. No rush.</span>
+              </div>
+              <Btn tone="primary" onClick={openCreateDock}>
+                New dock
+              </Btn>
             </div>
           )}
         </section>
 
-        <section className="section">
-          <div className="section-head">
+        <section className="vx-section">
+          <div className="vx-section-head">
             <h2>Discover</h2>
-            <div className="m-input-wrap" style={{ width: 260 }}>
-              <Search />
+            <label className="vx-search">
+              <Px name="search" size={14} />
               <input
-                className="m-input"
-                style={{ height: 30 }}
                 placeholder="Search public docks"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 aria-label="Search public docks"
               />
-            </div>
+            </label>
           </div>
           {found === null ? (
-            <p className="m-faint">Loading</p>
+            <div className="dock-grid">
+              <div className="dock-card dock-skel">
+                <span className="skel" style={{ width: "40%" }} />
+                <span className="skel" style={{ width: "80%" }} />
+              </div>
+            </div>
           ) : discover.length ? (
-            <div className="m-dock-grid">
-              {discover.map((d) => (
-                <DockCard
-                  key={d.id}
-                  d={d}
-                  onOpen={() => nav(`/docks/${d.id}`)}
-                  join
-                />
+            <div className="dock-grid">
+              {discover.map((d, i) => (
+                <DockCard key={d.id} d={d} i={i} onOpen={() => nav(`/docks/${d.id}`)} join />
               ))}
             </div>
           ) : (
-            <p className="m-faint" style={{ fontSize: 13 }}>
-              {q
-                ? `No public dock matches “${q}”.`
-                : "No public docks to show right now."}
+            <p className="vx-note">
+              {q ? `No public dock matches “${q}”. Try a shorter word.` : "No public docks to show right now."}
             </p>
           )}
         </section>
@@ -199,48 +203,74 @@ export function DocksIndex() {
   );
 }
 
-function DockCard({
-  d,
-  onOpen,
-  join,
-}: {
-  d: Dock;
-  onOpen: () => void;
-  join?: boolean;
-}) {
+/** Header art: one block per dock, stacked into a little floating island. */
+function DockIsland({ docks }: { docks: Dock[] }) {
+  const spots = [
+    [14, 40],
+    [108, 30],
+    [62, 70],
+    [62, 2],
+    [124, 84],
+  ];
+  const fill = ["lilac", "mint", "sky", "peach", "rose"];
+  return (
+    <div className="dock-island" aria-hidden>
+      <span className="di-base" />
+      {spots.map(([x, y], i) => {
+        const d = docks[i];
+        return (
+          <span
+            key={i}
+            className={d ? "di-block" : "di-block sm"}
+            data-tone={d ? dockTone(d.name) : fill[i]}
+            style={{ left: x, top: y, ["--d" as string]: `${i * -1.1}s` }}
+          >
+            {d ? d.name.trim().charAt(0).toUpperCase() : ""}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function DockCard({ d, i, onOpen, join }: { d: Dock; i: number; onOpen: () => void; join?: boolean }) {
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [joined, setJoined] = useState(false);
+  const tone = dockTone(d.name);
   return (
-    <div className="m-dock-card" role="group" aria-label={d.name}>
-      <button
-        type="button"
-        onClick={onOpen}
-        style={{ display: "grid", gap: 10, textAlign: "left" }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <DockGlyph dock={d} size={32} />
-          <div style={{ minWidth: 0 }}>
-            <h3>{d.name}</h3>
-            <span className="m-mono m-faint">/{d.handle}</span>
-          </div>
-        </div>
-        <p>{d.description || "No description yet."}</p>
+    <article className="dock-card" data-tone={tone} style={{ ["--i" as string]: i }} aria-label={d.name}>
+      <button type="button" className="dock-open" onClick={onOpen}>
+        <span className="dock-cover" aria-hidden>
+          <span className="dock-cube">
+            {d.icon_url ? <img src={d.icon_url} alt="" /> : d.name.trim().charAt(0).toUpperCase()}
+          </span>
+        </span>
+        <span className="dock-name">
+          <strong>{d.name}</strong>
+          <span className="m-mono">/{d.handle}</span>
+        </span>
+        <span className="dock-desc">{d.description || "No description yet."}</span>
       </button>
-      <div className="foot">
-        <span className="m-mono m-faint">
-          <Users size={12} style={{ verticalAlign: -1 }} /> {d.member_count} ·{" "}
-          {d.visibility}
+      <div className="dock-foot">
+        <span className="dock-meta">
+          <Px name="people" size={12} bevel={false} /> {d.member_count}
+          <span className="dot" />
+          <Px name={d.visibility === "private" ? "shield" : "eye"} size={12} bevel={false} /> {d.visibility}
         </span>
         {join ? (
-          <Btn
-            tone="primary"
-            busy={busy}
+          <button
+            type="button"
+            className="dock-join"
+            data-done={joined || undefined}
+            disabled={busy || joined}
             onClick={async () => {
               setBusy(true);
               try {
                 const j = await useDocks.getState().join(d.id);
+                setJoined(true);
                 toast.success(`Joined ${j.name}`);
-                nav(`/docks/${j.id}`);
+                setTimeout(() => nav(`/docks/${j.id}`), 520);
               } catch (e) {
                 toast.error(errorMessage(e));
               } finally {
@@ -248,13 +278,14 @@ function DockCard({
               }
             }}
           >
-            Join
-          </Btn>
+            <Px name={joined ? "check" : "plus"} size={12} bevel={false} />
+            {joined ? "Joined" : busy ? "Joining…" : "Join"}
+          </button>
         ) : (
-          d.my_role && <span className="pill">{d.my_role}</span>
+          d.my_role && <span className="dock-role" data-role={d.my_role}>{d.my_role}</span>
         )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -337,86 +368,73 @@ export function DockScreen() {
       >
         <header className="pane-head">
           <Ib label="All docks" className="back" onClick={() => nav("/docks")}>
-            <ChevronLeft />
+            <Px name="back" />
           </Ib>
           <DockGlyph dock={dock} size={24} />
           <h1>{dock.name}</h1>
           {role && (
             <Ib label="Dock settings" onClick={() => setManage(true)}>
-              <Settings2 />
+              <Px name="settings" />
             </Ib>
           )}
         </header>
-        <div className="pane-body" style={{ paddingTop: 10 }}>
-          {dock.description && (
-            <p
-              className="m-dim"
-              style={{ margin: "0 18px 14px", fontSize: 13 }}
-            >
-              {dock.description}
-            </p>
-          )}
+        <div className="pane-body dock-side" data-tone={dockTone(dock.name)}>
+          <div className="dock-badge">
+            <span className="dock-badge-cover" aria-hidden />
+            <span className="dock-cube">
+              {dock.icon_url ? <img src={dock.icon_url} alt="" /> : dock.name.trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="m-mono dock-badge-handle">/{dock.handle}</span>
+            {dock.description && <p>{dock.description}</p>}
+            <span className="dock-meta">
+              <Px name="people" size={12} bevel={false} /> {dock.member_count} members
+              <span className="dot" />
+              <Px name={dock.visibility === "private" ? "shield" : "eye"} size={12} bevel={false} />{" "}
+              {dock.visibility}
+            </span>
+            {role ? (
+              <span className="dock-role" data-role={role}>
+                You are {role}
+              </span>
+            ) : (
+              <Btn tone="primary" block busy={busy} onClick={() => void join()}>
+                Join {dock.name}
+              </Btn>
+            )}
+          </div>
           <div className="side-label" style={{ padding: "0 18px" }}>
             Channels
             {isStaff(role) && (
               <Ib label="Add channel" onClick={() => setManage(true)}>
-                <Plus />
+                <Px name="plus" />
               </Ib>
             )}
           </div>
-          {dock.channels.map((c) => {
-            const unread = (conversations[c.id]?.unread_count ?? 0) > 0;
-            return (
-              <Link
-                key={c.id}
-                to={`/docks/${dock.id}/${c.id}`}
-                className="channel"
-                aria-current={c.id === channelId ? "page" : undefined}
-                data-unread={unread}
-              >
-                <span className="hash">#</span>
-                <span className="label" style={{ flex: 1 }}>
-                  {c.name}
-                </span>
-                {unread && (
-                  <span className="count">
-                    {conversations[c.id]!.unread_count}
+          <nav className="dock-channels" aria-label="Channels">
+            {dock.channels.map((c, i) => {
+              const unread = (conversations[c.id]?.unread_count ?? 0) > 0;
+              return (
+                <Link
+                  key={c.id}
+                  to={`/docks/${dock.id}/${c.id}`}
+                  className="dock-chan"
+                  aria-current={c.id === channelId ? "page" : undefined}
+                  data-unread={unread || undefined}
+                  style={{ ["--i" as string]: i }}
+                >
+                  <span className="dock-chan-hash" aria-hidden>
+                    <Px name="hash" size={13} bevel={false} />
                   </span>
-                )}
-              </Link>
-            );
-          })}
+                  <span className="label">{c.name}</span>
+                  {unread && <span className="count">{conversations[c.id]!.unread_count}</span>}
+                </Link>
+              );
+            })}
+          </nav>
           {!dock.channels.length && (
             <p className="m-faint" style={{ margin: "6px 18px", fontSize: 13 }}>
               No channels yet.
             </p>
-          )}
-          <div
-            className="side-label"
-            style={{ padding: "0 18px", marginTop: 18 }}
-          >
-            About
-          </div>
-          <p
-            className="m-mono m-faint"
-            style={{ margin: "4px 18px", lineHeight: 1.8 }}
-          >
-            /{dock.handle}
-            <br />
-            {dock.member_count} members · {dock.visibility}
-            {role ? (
-              <>
-                <br />
-                you are {role}
-              </>
-            ) : null}
-          </p>
-          {!role && (
-            <div style={{ margin: "14px 18px" }}>
-              <Btn tone="primary" block busy={busy} onClick={() => void join()}>
-                Join {dock.name}
-              </Btn>
-            </div>
           )}
         </div>
       </section>
@@ -429,15 +447,15 @@ export function DockScreen() {
                 className="back"
                 onClick={() => nav(`/docks/${dock.id}`)}
               >
-                <ChevronLeft />
+                <Px name="back" />
               </Ib>
-              <Hash size={16} className="m-faint" />
+              <Px name="hash" size={16} className="m-faint" />
               <div className="title-block">
                 <h2>{channel.name}</h2>
                 {channel.topic && <span className="sub">{channel.topic}</span>}
               </div>
               <Ib label="Members" onClick={() => setManage(true)}>
-                <Users />
+                <Px name="people" />
               </Ib>
             </header>
             <Thread
@@ -468,13 +486,23 @@ export function DockScreen() {
             />
           </>
         ) : (
-          <Empty
-            title={dock.channels.length ? "Pick a channel" : "No channels yet"}
-          >
-            {isStaff(role)
-              ? "Add one from dock settings."
-              : "Channels will show up here."}
-          </Empty>
+          <div className="dock-pick" data-tone={dockTone(dock.name)}>
+            <div className="dock-pick-art" aria-hidden>
+              <span className="di-block" style={{ left: 34, top: 0, ["--d" as string]: "0s" }}>
+                <Px name="hash" size={20} />
+              </span>
+              <span className="di-block sm" data-tone="lilac" style={{ left: 0, top: 46, ["--d" as string]: "-1.4s" }} />
+              <span className="di-block sm" data-tone="mint" style={{ left: 78, top: 50, ["--d" as string]: "-2.6s" }} />
+            </div>
+            <strong>{dock.channels.length ? "Pick a channel to drop in" : "No channels yet"}</strong>
+            <span>
+              {dock.channels.length
+                ? "Conversations in " + dock.name + " live in channels. Take your time, nothing here is going anywhere."
+                : isStaff(role)
+                  ? "Add one from dock settings."
+                  : "Channels will show up here once the hosts add them."}
+            </span>
+          </div>
         )}
       </section>
       {manage && <ManageDock dock={dock} onClose={() => setManage(false)} />}
@@ -603,7 +631,7 @@ function ManageDock({ dock, onClose }: { dock: Dock; onClose: () => void }) {
                     )
                   }
                 >
-                  <Trash2 />
+                  <Px name="trash" />
                 </Ib>
               )}
             </div>
@@ -637,7 +665,7 @@ function ManageDock({ dock, onClose }: { dock: Dock; onClose: () => void }) {
                       toast.success("Link copied");
                     }}
                   >
-                    <Copy /> Copy
+                    <Px name="copy" /> Copy
                   </Btn>
                 </span>
               </div>
@@ -656,7 +684,7 @@ function ManageDock({ dock, onClose }: { dock: Dock; onClose: () => void }) {
                   )
                 }
               >
-                <Link2 /> Create invite link
+                <Px name="link" /> Create invite link
               </Btn>
             </div>
           )}
@@ -686,7 +714,7 @@ function ManageDock({ dock, onClose }: { dock: Dock; onClose: () => void }) {
                     )
                   }
                 >
-                  <Trash2 />
+                  <Px name="trash" />
                 </Ib>
               </div>
             ))}
@@ -824,7 +852,7 @@ function ManageDock({ dock, onClose }: { dock: Dock; onClose: () => void }) {
                     )
                   }
                 >
-                  <LogOut /> Leave
+                  <Px name="logout" /> Leave
                 </Btn>
               </div>
             ) : (
@@ -853,7 +881,7 @@ function ManageDock({ dock, onClose }: { dock: Dock; onClose: () => void }) {
                     )
                   }
                 >
-                  <Trash2 /> Delete
+                  <Px name="trash" /> Delete
                 </Btn>
               </div>
             )}

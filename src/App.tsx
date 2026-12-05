@@ -27,6 +27,7 @@ import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
 import "./m/m.css";
 import "./m/voxel.css";
 import "./m/plugins.css";
+import "./m/screens.css";
 
 const MomentsPage = lazy(() => import("./routes/moments"));
 const NotesPage = lazy(() => import("./routes/notes"));
