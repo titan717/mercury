@@ -10,6 +10,7 @@ import { useSettings } from "../stores/settings";
 import { toast } from "../stores/toast";
 import { ENV_URLS, USE_MOCKS } from "../config";
 import { DEMO_PINNED, leaveDemo } from "./demo";
+import { onboardingOf, resetHints, setupLeft, STEPS } from "./onboarding";
 import type { DeviceSession } from "@shared";
 import { Avatar, Btn, Dialog, Toggle, shortWhen, useTitle } from "./kit";
 
@@ -536,10 +537,59 @@ function Devices() {
 
 /* ---------- Preferences ---------- */
 
+function SetupRows() {
+  const nav = useNavigate();
+  const user = useSession((st) => st.user);
+  const [busy, setBusy] = useState(false);
+  if (!user) return null;
+  const ob = onboardingOf(user);
+  const left = setupLeft(ob);
+  const seen = ob.hints_seen.length;
+  return (
+    <>
+      <Row
+        title="Setup"
+        sub={
+          ob.completed_at && left === 0
+            ? "Finished. Walk through it again any time."
+            : left === 0
+              ? "Every step is done or skipped."
+              : `${left} of ${STEPS.length} steps left. Your place is saved.`
+        }
+      >
+        <Btn onClick={() => nav("/start")}>{ob.completed_at ? "Open setup" : "Continue setup"}</Btn>
+      </Row>
+      <Row
+        title="Hints"
+        sub={
+          seen
+            ? `You've dismissed ${seen === 1 ? "1 hint" : `${seen} hints`}. Each one shows once.`
+            : "Short tips show once, where they're useful."
+        }
+      >
+        <Btn
+          busy={busy}
+          disabledReason={seen ? undefined : "No hints dismissed yet."}
+          onClick={async () => {
+            setBusy(true);
+            const ok = await resetHints();
+            setBusy(false);
+            if (ok) toast.success("Hints will show again");
+            else toast.error("Couldn't reach the server. Try again.");
+          }}
+        >
+          Show hints again
+        </Btn>
+      </Row>
+    </>
+  );
+}
+
 function Preferences() {
   const s = useSettings();
   return (
     <div className="section set-card">
+      <SetupRows />
       <Row
         title="Enter sends"
         sub="When off, Enter adds a new line and ⌘ Enter sends."

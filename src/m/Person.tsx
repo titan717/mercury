@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, MessageSquare } from "lucide-react";
 import type { User } from "@shared";
 import { api, errorMessage } from "../lib/api";
+import { HttpError } from "../lib/httpError";
 import { useChat } from "../stores/chat";
 import { useSession } from "../stores/session";
 import { toast } from "../stores/toast";
@@ -14,18 +15,36 @@ export function PersonScreen() {
   const me = useSession((s) => s.user);
   const online = useChat((s) => s.presence);
   const [u, setU] = useState<User | null | undefined>(undefined);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   useTitle(u ? u.display_name : "");
 
   useEffect(() => {
     setU(undefined);
+    setFailed(null);
     api("GET /v1/users/:username", { params: { username } })
       .then((x) => {
         useChat.getState().rememberUsers([x]);
         setU(x);
       })
-      .catch(() => setU(null));
-  }, [username]);
+      .catch((e) => {
+        if (e instanceof HttpError && e.status === 404) setU(null);
+        else setFailed(errorMessage(e));
+      });
+  }, [username, attempt]);
+
+  if (failed)
+    return (
+      <div className="m-page">
+        <Empty
+          title={`Couldn't load @${username}`}
+          action={<Btn onClick={() => setAttempt((n) => n + 1)}>Try again</Btn>}
+        >
+          {failed}
+        </Empty>
+      </div>
+    );
 
   if (u === null)
     return (

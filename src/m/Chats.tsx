@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { Conversation, User } from "@shared";
 import { api, errorMessage } from "../lib/api";
+import { Hint } from "./Hint";
 import {
   conversationPeer,
   conversationTitle,
@@ -83,11 +84,11 @@ function ConversationRow({ c, active }: { c: Conversation; active: boolean }) {
       {c.kind === "dm" ? (
         <Avatar
           user={peer}
-          size={36}
+          size={32}
           online={peer ? presence[peer.id] : false}
         />
       ) : (
-        <Avatar name={title} url={c.avatar_url} size={36} square />
+        <Avatar name={title} url={c.avatar_url} size={32} square />
       )}
       <div className="row-main">
         <div className="row-top">
@@ -197,9 +198,15 @@ export function ChatsScreen() {
               {error}
             </Empty>
           ) : shown.length ? (
-            shown.map((c) => (
-              <ConversationRow key={c.id} c={c} active={c.id === id} />
-            ))
+            <>
+              <Hint id="chats.keys">
+                Press <Kbd>N</Kbd> for a new message and <Kbd>{MOD}</Kbd>
+                <Kbd>K</Kbd> to jump to any chat.
+              </Hint>
+              {shown.map((c) => (
+                <ConversationRow key={c.id} c={c} active={c.id === id} />
+              ))}
+            </>
           ) : filter === "unread" ? (
             <Empty title="All caught up">Nothing unread.</Empty>
           ) : q ? (

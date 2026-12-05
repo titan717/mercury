@@ -33,7 +33,7 @@ type Item =
   | {
       kind: "msg";
       m: MessageView;
-      state?: "pending" | "failed";
+      state?: "pending" | "queued" | "failed";
       error?: string;
     }
   | { kind: "day"; label: string; key: string };
@@ -53,6 +53,25 @@ export function Thread({
   const me = useSession((s) => s.user);
   const list = useChat((s) => s.messages[conversationId] ?? EMPTY);
   const allPending = useChat((s) => s.pending);
+  // Messages that just went from pending to acknowledged show a short "sent" tick, then settle.
+  const [justSent, setJustSent] = useState<Set<string>>(() => new Set());
+  const prevPending = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const now = new Set(
+      Object.values(allPending)
+        .filter((p) => p.conversation_id === conversationId)
+        .map((p) => p.client_msg_id),
+    );
+    const acked = [...prevPending.current].filter((id) => !now.has(id));
+    prevPending.current = now;
+    if (!acked.length) return;
+    setJustSent((s) => new Set([...s, ...acked]));
+    const t = setTimeout(
+      () => setJustSent((s) => new Set([...s].filter((id) => !acked.includes(id)))),
+      1400,
+    );
+    return () => clearTimeout(t);
+  }, [allPending, conversationId]);
   const hasMore = useChat((s) => s.hasMore[conversationId]);
   const loadingOlder = useChat((s) => s.loadingOlder[conversationId]);
   const users = useChat((s) => s.users);
@@ -110,9 +129,9 @@ export function Thread({
             created_at: p.created_at,
             client_msg_id: p.client_msg_id,
             reactions: [],
-            _state: p.status === "failed" ? "failed" : "pending",
+            _state: p.status === "failed" ? "failed" : p.status === "queued" ? "queued" : "pending",
             _error: p.error,
-          }) as MessageView & { _state: "pending" | "failed"; _error?: string },
+          }) as MessageView & { _state: "pending" | "queued" | "failed"; _error?: string },
       );
     const all = [...list, ...pend];
     const out: Item[] = [];
@@ -124,7 +143,7 @@ export function Thread({
         lastDay = d;
       }
       const x = m as MessageView & {
-        _state?: "pending" | "failed";
+        _state?: "pending" | "queued" | "failed";
         _error?: string;
       };
       out.push({ kind: "msg", m, state: x._state, error: x._error });
@@ -254,11 +273,13 @@ export function Thread({
           const quoted = body.reply_to ? byId.get(body.reply_to) : undefined;
           const isPending = !!it.state;
           return (
-            <Fragment key={m.id}>
+            // Keyed by client id so the optimistic row is the same element once the server acks it.
+            <Fragment key={m.client_msg_id ? `c:${m.sender_id}:${m.client_msg_id}` : m.id}>
               <div
                 className={`msg ${first ? "first" : ""}`}
                 data-mine={mine}
-                data-state={it.state}
+                data-state={it.state === "queued" ? "pending" : it.state}
+                data-settled={justSent.has(m.client_msg_id) || undefined}
                 onMouseLeave={() => menuFor === m.id && setMenuFor(null)}
               >
                 <div className="gutter">
@@ -335,6 +356,17 @@ export function Thread({
                   )}
                   {it.state === "pending" && (
                     <div className="status-line">sending</div>
+                  )}
+                  {it.state === "queued" && (
+                    <div className="status-line">queued, sends when you're back online</div>
+                  )}
+                  {!it.state && mine && justSent.has(m.client_msg_id) && (
+                    <div className="status-line sent-line">
+                      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+                        <path d="M2.5 6.5 5 9l4.5-6" pathLength={1} />
+                      </svg>
+                      sent
+                    </div>
                   )}
                   {it.state === "failed" && (
                     <div className="status-line">

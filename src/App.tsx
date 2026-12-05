@@ -22,7 +22,8 @@ import { ActivityScreen } from "./m/Activity";
 import { CallsScreen } from "./m/Calls";
 import { SettingsScreen } from "./m/Settings";
 import { PersonScreen } from "./m/Person";
-import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
+import { Hello, NotFound, SignIn, SignUp, Forgot, Reset, Verify } from "./m/Auth";
+import { Start } from "./m/Start";
 import { trackInputModality } from "./m/motion";
 import "./m/m.css";
 
@@ -184,10 +185,7 @@ export function App() {
         <Route path="/home" element={<Navigate to="/chats" replace />} />
         <Route path="/mercury/*" element={<Navigate to="/chats" replace />} />
         <Route path="/meetings" element={<Navigate to="/calls" replace />} />
-        <Route
-          path="*"
-          element={<Navigate to={token ? "/chats" : "/hello"} replace />}
-        />
+        <Route path="*" element={ready ? <NotFound /> : fallback} />
       </Routes>
     </Suspense>
   );

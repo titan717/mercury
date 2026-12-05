@@ -245,7 +245,7 @@ export function Avatar({
     >
       {src ? (
         <img src={src} alt="" loading="lazy" />
-      ) : size < 22 ? (
+      ) : size <= 32 ? (
         initials(label).slice(0, 1)
       ) : (
         initials(label)

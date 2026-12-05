@@ -2,7 +2,7 @@
  * The mock REST router. It receives the same method/path/opts the real client
  * would send, and answers from the demo database in `./db.ts`.
  */
-import type { Attachment, AuthResult, Dock, DockRole, User, UsernameCheck } from "@shared";
+import type { Attachment, AuthResult, Dock, DockRole, Onboarding, User, UsernameCheck } from "@shared";
 import { checkUsername as sharedCheckUsername, openBody, PASSWORD_MAX } from "@shared";
 import { HttpError } from "../../lib/httpError";
 import { uuid } from "../../lib/id";
@@ -86,6 +86,19 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
       const b = bodyOf<Partial<Pick<User, "display_name" | "about" | "avatar_url" | "accent" | "status" | "profile_visibility">>>(opts);
       for (const key of ["display_name", "about", "avatar_url", "accent", "status", "profile_visibility"] as const) {
         if (b[key] !== undefined) (me as unknown as Record<string, unknown>)[key] = b[key];
+      }
+      const ob = (opts?.body as { onboarding?: Partial<Onboarding> } | undefined)?.onboarding;
+      if (ob) {
+        // Same rules as api.secrets: scalars replace, arrays replace as sent, max 64 ids.
+        const cur: Onboarding = me.onboarding ?? { step: "", done: [], skipped: [], completed_at: null, hints_seen: [] };
+        const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 64) : undefined);
+        me.onboarding = {
+          step: typeof ob.step === "string" ? ob.step.slice(0, 64) : cur.step,
+          done: list(ob.done) ?? cur.done,
+          skipped: list(ob.skipped) ?? cur.skipped,
+          completed_at: ob.completed_at === undefined ? cur.completed_at : ob.completed_at,
+          hints_seen: list(ob.hints_seen) ?? cur.hints_seen,
+        };
       }
       saveDB();
       return me;

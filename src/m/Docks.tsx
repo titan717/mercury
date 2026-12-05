@@ -29,7 +29,7 @@ import {
 import { useChat } from "../stores/chat";
 import { useSession } from "../stores/session";
 import { toast } from "../stores/toast";
-import { Avatar, Btn, Dialog, Empty, Ib, useTitle } from "./kit";
+import { Avatar, Btn, Dialog, Empty, Ib, Kbd, useTitle } from "./kit";
 import { Thread } from "./Thread";
 import { useMx } from "./state";
 
@@ -59,9 +59,12 @@ export function DocksIndex() {
   const mine = useDocks((s) => s.mine);
   const docks = useDocks((s) => s.docks);
   const loaded = useDocks((s) => s.mineLoaded);
+  const mineError = useDocks((s) => s.mineError);
   const { openCreateDock, openJoinDock } = useMx();
   const [q, setQ] = useState("");
   const [found, setFound] = useState<Dock[] | null>(null);
+  const [findErr, setFindErr] = useState(false);
+  const [findTry, setFindTry] = useState(0);
   useTitle("Docks");
 
   useEffect(() => {
@@ -86,11 +89,17 @@ export function DocksIndex() {
   useEffect(() => {
     const t = setTimeout(() => {
       api("GET /v1/docks/discover", { query: q.trim() ? { q: q.trim() } : {} })
-        .then(setFound)
-        .catch(() => setFound([]));
+        .then((r) => {
+          setFound(r);
+          setFindErr(false);
+        })
+        .catch(() => {
+          setFound([]);
+          setFindErr(true);
+        });
     }, 200);
     return () => clearTimeout(t);
-  }, [q]);
+  }, [q, findTry]);
 
   const myDocks = mine.map((id) => docks[id]).filter(Boolean);
   const discover = (found ?? []).filter((d) => !mine.includes(d.id));
@@ -145,16 +154,24 @@ export function DocksIndex() {
                 />
               ))}
             </div>
+          ) : mineError ? (
+            <Empty
+              title="Couldn't load your docks"
+              action={<Btn onClick={() => void useDocks.getState().loadMine()}>Try again</Btn>}
+            >
+              {mineError}
+            </Empty>
           ) : (
-            <div className="set-card" style={{ padding: 16 }}>
-              <p style={{ margin: 0 }}>You're not in any docks yet.</p>
-              <p
-                className="m-faint"
-                style={{ margin: "4px 0 0", fontSize: 13 }}
-              >
-                Create one for your team, or join a public dock below.
-              </p>
-            </div>
+            <Empty
+              title="You're not in a dock yet"
+              action={
+                <Btn onClick={openJoinDock}>
+                  <Link2 /> Join with code
+                </Btn>
+              }
+            >
+              Paste an invite from your team, or start one with New dock. Press <Kbd>G</Kbd> <Kbd>D</Kbd> to come back here from anywhere.
+            </Empty>
           )}
         </section>
 
@@ -174,7 +191,20 @@ export function DocksIndex() {
             </div>
           </div>
           {found === null ? (
-            <p className="m-faint">Loading</p>
+            <div className="m-dock-grid" aria-busy="true" aria-label="Loading public docks">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="m-dock-card" style={{ height: 120 }}>
+                  <span className="skel" style={{ width: "50%" }} />
+                </div>
+              ))}
+            </div>
+          ) : findErr ? (
+            <div className="error" role="alert">
+              Couldn't load public docks. Check your connection.{" "}
+              <button type="button" className="m-link" onClick={() => setFindTry((n) => n + 1)}>
+                Try again
+              </button>
+            </div>
           ) : discover.length ? (
             <div className="m-dock-grid">
               {discover.map((d) => (

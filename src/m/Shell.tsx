@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
   NavLink,
@@ -21,7 +21,10 @@ import {
   Users,
   Link2,
   CircleUser,
+  ListChecks,
+  Check,
 } from "lucide-react";
+import { onboardingOf } from "./onboarding";
 import { useShallow } from "zustand/react/shallow";
 import { useSession } from "../stores/session";
 import { conversationTitle, useChat } from "../stores/chat";
@@ -84,6 +87,26 @@ export function MxShell() {
     void useDocks.getState().loadMine();
     void useNotifications.getState().refreshCount?.();
   }, []);
+
+  // Focus management: moving to another section puts focus on its page title, so keyboard and
+  // screen reader users start at the top of what changed. Within a section (opening a chat,
+  // switching a settings tab) the screen manages its own focus.
+  const section = pathname.split("/")[1] ?? "";
+  const lastSection = useRef(section);
+  useEffect(() => {
+    if (lastSection.current === section) return;
+    lastSection.current = section;
+    const raf = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      // A dialog or a field the new screen focused on purpose wins.
+      if (active && active !== document.body && active.closest(".mx-layer, input, textarea, [contenteditable]")) return;
+      const h = document.querySelector<HTMLElement>(".mx main h1, .mx .m-page h1, .mx .pane-head h1");
+      if (!h) return;
+      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [section]);
 
   // Global keys: ⌘K palette, N compose, G then C/D/A/S to jump.
   useEffect(() => {
@@ -261,6 +284,7 @@ export function MxShell() {
       </aside>
 
       <ShellNotice strip />
+      <ConnChip />
       <Outlet />
 
       <nav className="m-tabs" aria-label="Sections">
@@ -387,6 +411,7 @@ function Palette({
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
   const uid = useSession((s) => s.user?.id ?? "");
+  const setupOpen = useSession((s) => (s.user ? !onboardingOf(s.user).completed_at : false));
   const conversations = useChat((s) => s.conversations);
   const users = useChat((s) => s.users);
   const { mine, docks } = useDocks(
@@ -525,6 +550,13 @@ function Palette({
         run: go("/settings"),
       },
       {
+        id: "p:setup",
+        group: "Go to",
+        label: setupOpen ? "Continue setup" : "Walk through setup again",
+        icon: <ListChecks />,
+        run: go("/start"),
+      },
+      {
         id: "p:devices",
         group: "Go to",
         label: "Signed-in sessions",
@@ -553,6 +585,7 @@ function Palette({
     conversations,
     users,
     uid,
+    setupOpen,
     mine,
     docks,
     flags,
@@ -652,5 +685,59 @@ function Palette({
         )}
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * Connection chip. Silent on first connect; it appears only after a drop (or when the browser
+ * says it's offline) and says what happens to messages meanwhile.
+ */
+function ConnChip() {
+  const status = useChat((s) => s.status);
+  const pending = useChat((s) => Object.keys(s.pending).length);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const wasUp = useRef(false);
+  const [back, setBack] = useState(false);
+  const [dropped, setDropped] = useState(false);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  useEffect(() => {
+    if (status === "online") {
+      if (dropped) {
+        setDropped(false);
+        setBack(true);
+        const t = setTimeout(() => setBack(false), 1800);
+        wasUp.current = true;
+        return () => clearTimeout(t);
+      }
+      wasUp.current = true;
+    } else if (wasUp.current && (status === "offline" || status === "connecting")) {
+      setDropped(true);
+    }
+  }, [status, dropped]);
+  const msg = !online
+    ? `You're offline. ${pending ? `${pending} unsent ${pending === 1 ? "message goes" : "messages go"}` : "Anything you send goes"} out when you reconnect.`
+    : dropped
+      ? "Reconnecting. Messages you send are queued."
+      : back
+        ? "Back online."
+        : null;
+  return (
+    <div className="conn-chip-slot" role="status" aria-live="polite">
+      {msg && (
+        <span className="conn-chip" data-tone={back && online && !dropped ? "ok" : "warn"}>
+          {back && online && !dropped ? <Check size={13} aria-hidden="true" /> : <i className="conn-dot" aria-hidden="true" />}
+          {msg}
+        </span>
+      )}
+    </div>
   );
 }

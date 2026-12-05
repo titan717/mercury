@@ -7,6 +7,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   Link,
   useLocation,
@@ -16,12 +17,8 @@ import {
 import {
   ArrowRight,
   Check,
-  ChevronRight,
   Eye,
   EyeOff,
-  Hash,
-  Link2,
-  Search,
 } from "lucide-react";
 import { isReservedUsername, PASSWORD_MAX, USERNAME_PATTERN, type AuthResult, type UsernameCheck } from "@shared";
 import { api } from "../lib/api";
@@ -33,7 +30,6 @@ import { API_URL, USE_MOCKS } from "../config";
 import { demoOutbox } from "../api/mock/router";
 import { Btn, Ib, Mark, useAction, useTitle } from "./kit";
 import { enterDemo } from "./demo";
-import { useMx } from "./state";
 
 const USERNAME_RE = new RegExp(USERNAME_PATTERN);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -118,10 +114,12 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   prefix?: string;
   end?: ReactNode;
   autoFocusMe?: boolean;
+  /** The shared Mercury bar: same box as the landing hero and /hello, so the hand-off morphs. */
+  bar?: boolean;
 };
 
 const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
-  { label, hint, hintTone, error, prefix, end, autoFocusMe, className = "", ...input },
+  { label, hint, hintTone, error, prefix, end, autoFocusMe, bar, className = "", ...input },
   ref,
 ) {
   const id = useId();
@@ -130,7 +128,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   return (
     <div className="m-field">
       <label htmlFor={id}>{label}</label>
-      <div className="m-input-wrap">
+      <div className={`m-input-wrap ${bar ? "is-bar" : ""}`}>
         {prefix && (
           <span className="input-prefix" aria-hidden="true">
             {prefix}
@@ -221,48 +219,114 @@ function ServerNote() {
   );
 }
 
+/** Run a route change inside a view transition so the Mercury bar morphs; plain navigation otherwise. */
+function withViewTransition(go: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!doc.startViewTransition || reduced) return go();
+  doc.startViewTransition(() => flushSync(go));
+}
+
+/** Landing hand-off: lowercase, no leading @, only username characters, at most 24. */
+export function normalizeUsername(v: string) {
+  return v
+    .trim()
+    .toLowerCase()
+    .replace(/^@+/, "")
+    .replace(/[\s-]/g, "_")
+    .replace(/[^a-z0-9._]/g, "")
+    .slice(0, 24);
+}
+
 export function Hello() {
   useTitle("");
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  const [u, setU] = useState(() => normalizeUsername(params.get("u") ?? draft.username));
+  const avail = useUsernameCheck(u);
+  const [shake, setShake] = useState(0);
+  const status: Record<Avail, [string, "ok" | "bad" | undefined]> = {
+    idle: ["Pick the name people will find you by. You can sign up with it next.", undefined],
+    checking: [`Checking @${u}`, undefined],
+    ok: [`@${u} is free. Press Enter to claim it.`, "ok"],
+    taken: [`@${u} is taken. Try another, or sign in if it's yours.`, "bad"],
+    reserved: [`@${u} is reserved. Try another.`, "bad"],
+    invalid: [
+      u.length < 3 ? "Use at least 3 characters." : "Use a to z, 0 to 9, dots and _, starting and ending with a letter or number.",
+      "bad",
+    ],
+    unknown: ["Couldn't check right now. We'll check when you sign up.", undefined],
+  };
+  const blocked = avail === "taken" || avail === "reserved" || (avail === "invalid" && u.length > 0);
   return (
-    <AuthFrame>
+    <AuthFrame
+      top={
+        <span className="auth-alt">
+          Have an account? <Link to="/login">Sign in</Link>
+        </span>
+      }
+    >
       <Title>Talk to your people, your team and your agents.</Title>
       <p className="lede">
         Direct messages, team docks and coding agents in one quiet,
         keyboard-first app.
       </p>
       <ServerNote />
-      <div className="auth-actions">
-        <Btn
-          tone="primary"
-          size="lg"
-          block
-          onClick={() => nav("/signup")}
-          data-autofocus
-        >
-          Create account
-        </Btn>
-        <Btn size="lg" block onClick={() => nav("/login")}>
-          Sign in
+      <form
+        className="start-bar-wrap"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (blocked) {
+            setShake((k) => k + 1);
+            return;
+          }
+          draft.username = u;
+          const to = u ? `/signup?u=${encodeURIComponent(u)}` : "/signup";
+          withViewTransition(() => nav(to));
+        }}
+      >
+        <div className="start-bar" data-shake={shake ? shake % 2 : undefined}>
+          <span className="start-bar-at" aria-hidden="true">
+            @
+          </span>
+          <label htmlFor="hello-u" className="sr-only">
+            Choose a username
+          </label>
+          <input
+            id="hello-u"
+            value={u}
+            onChange={(e) => setU(normalizeUsername(e.target.value))}
+            placeholder="Choose a username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={24}
+            aria-invalid={blocked || undefined}
+            aria-describedby="hello-u-status"
+            data-autofocus
+          />
+          <button type="submit" className="start-bar-go">
+            Create account
+            <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+        <p className="start-bar-status m-mono" id="hello-u-status" data-tone={status[avail][1]} aria-live="polite">
+          {status[avail][0]}
+        </p>
+      </form>
+      <div className="hello-demo">
+        <div>
+          <b>Not ready for an account?</b>
+          <span id="demo-sub">
+            Open a sandbox with sample chats, docks and agents. Nothing leaves
+            your browser and it resets when you leave.
+          </span>
+        </div>
+        <Btn onClick={() => enterDemo()} aria-describedby="demo-sub">
+          Try the demo
         </Btn>
       </div>
-      <div className="divider">or</div>
-      <button
-        type="button"
-        className="start-opt"
-        onClick={() => enterDemo()}
-        aria-describedby="demo-sub"
-      >
-        <ArrowRight />
-        <span className="row-main">
-          <b>Try the demo</b>
-          <span id="demo-sub">
-            A sandbox with sample chats, docks and agents. Nothing is sent
-            anywhere and it resets when you leave.
-          </span>
-        </span>
-        <ChevronRight className="m-chev" />
-      </button>
     </AuthFrame>
   );
 }
@@ -330,6 +394,7 @@ export function SignIn() {
         <Field
           ref={idRef}
           label="Username or email"
+          bar
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -398,7 +463,9 @@ function useUsernameCheck(u: string): Avail {
 export function SignUp() {
   useTitle("Create account");
   const nav = useNavigate();
-  const [username, setUsername] = useState(draft.username);
+  const [params] = useSearchParams();
+  const fromHello = normalizeUsername(params.get("u") ?? "");
+  const [username, setUsername] = useState(fromHello || draft.username);
   const [email, setEmail] = useState(draft.email);
   const [password, setPassword] = useState(draft.password);
   const [errs, setErrs] = useState<{ u?: string; e?: string; p?: string }>({});
@@ -494,6 +561,7 @@ export function SignUp() {
           ref={refs.u}
           label="Username"
           prefix="@"
+          bar
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -512,10 +580,11 @@ export function SignUp() {
               <Check size={15} className="ok-mark" aria-hidden="true" />
             ) : undefined
           }
-          autoFocusMe
+          autoFocusMe={!fromHello}
         />
         <Field
           ref={refs.e}
+          autoFocusMe={!!fromHello}
           label="Email"
           type="email"
           autoComplete="email"
@@ -927,73 +996,27 @@ export function Reset() {
   );
 }
 
-/* ---------- /start (first run) ---------- */
+/* ---------- 404 ---------- */
 
-export function Start() {
-  useTitle("Welcome");
+export function NotFound() {
+  useTitle("Not found");
   const nav = useNavigate();
-  const user = useSession((s) => s.user);
-  const { openCompose, openJoinDock, openCreateDock } = useMx();
-  const go = (fn: () => void) => {
-    nav("/chats", { replace: true });
-    setTimeout(fn, 0);
-  };
+  const { pathname } = useLocation();
+  const token = useSession((s) => s.token);
   return (
-    <div className="m-page">
-      <div className="page-inner" style={{ maxWidth: 520, paddingTop: "12vh" }}>
-        <h1 className="m-page-title">
-          You're in{user ? `, ${user.display_name.split(" ")[0]}` : ""}.
-        </h1>
-        <p className="page-lede">
-          Mercury gets useful the moment you send your first message. Pick a way
-          in.
-        </p>
-        <div style={{ display: "grid", gap: 8, marginTop: 24 }}>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => go(openCompose)}
-          >
-            <Search />
-            <span className="row-main">
-              <b>Message someone</b>
-              <span>Find a person by name or @username.</span>
-            </span>
-            <ChevronRight className="m-chev" />
-          </button>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => go(openJoinDock)}
-          >
-            <Link2 />
-            <span className="row-main">
-              <b>Join your team's dock</b>
-              <span>Paste an invite link someone sent you.</span>
-            </span>
-            <ChevronRight className="m-chev" />
-          </button>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => go(openCreateDock)}
-          >
-            <Hash />
-            <span className="row-main">
-              <b>Start a dock</b>
-              <span>
-                A shared space with channels for your team or community.
-              </span>
-            </span>
-            <ChevronRight className="m-chev" />
-          </button>
-        </div>
-        <div style={{ marginTop: 20 }}>
-          <Btn tone="ghost" onClick={() => nav("/chats", { replace: true })}>
-            Skip for now
-          </Btn>
-        </div>
+    <AuthFrame>
+      <p className="m-mono nf-code" aria-hidden="true">
+        404
+      </p>
+      <Title>Nothing lives at this address.</Title>
+      <p className="lede">
+        <span className="m-mono m-ink">{pathname}</span> isn't a page in Mercury. The link may be old or mistyped.
+      </p>
+      <div className="auth-actions">
+        <Btn tone="primary" size="lg" block onClick={() => nav(token ? "/chats" : "/hello", { replace: true })} data-autofocus>
+          {token ? "Go to Chats" : "Go to the start page"}
+        </Btn>
       </div>
-    </div>
+    </AuthFrame>
   );
 }

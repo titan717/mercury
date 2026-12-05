@@ -85,6 +85,29 @@
   }
 }
 
+/* Landing to app hand-off: the Mercury bar (view-transition-name: mercury-bar) morphs between pages. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(mercury-bar) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+::view-transition-old(mercury-bar),
+::view-transition-new(mercury-bar) {
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 @keyframes mx-shake-a {
   20% { transform: translateX(-4px); }
   45% { transform: translateX(3px); }
@@ -642,10 +665,10 @@
   :scope .demo-chip {
     margin: 0 10px 10px;
     padding: 8px 10px;
-    border: 1px dashed var(--line-2);
+    border: 1px solid var(--line);
     border-radius: var(--r1);
     font-size: 12px;
-    color: var(--ink-2);
+    color: var(--ink-3);
     line-height: 1.4;
   }
   :scope .demo-chip p,
@@ -668,7 +691,7 @@
     gap: 12px;
     min-height: 36px;
     padding: 6px 14px;
-    border-bottom: 1px dashed var(--line-2);
+    border-bottom: 1px solid var(--line);
     background: var(--s1);
     font-size: 12px;
     color: var(--ink-2);
@@ -867,14 +890,24 @@
     flex: 1;
     min-width: 0;
     font-weight: 500;
+    color: var(--ink-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   :scope .row-meta {
     flex: none;
+    min-width: 5ch;
+    text-align: right;
     font: 400 11px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
     color: var(--ink-3);
+  }
+  :scope .m-row .av {
+    color: var(--ink-2);
+  }
+  :scope .m-row[data-unread="true"] .row-title {
+    font-weight: 600;
   }
   :scope .row-sub {
     display: flex;
@@ -1037,8 +1070,22 @@
   :scope .msg[data-mine="true"] .msg-head b {
     color: var(--ember-ink);
   }
+  /* Optimistic sends: dimmed while in flight, settle to full strength on ack. */
+  :scope .msg .m-msg-text {
+    transition: opacity calc(var(--d-enter) * var(--mo-k)) var(--ease-enter);
+  }
   :scope .msg[data-state="pending"] .m-msg-text {
-    color: var(--ink-2);
+    opacity: 0.55;
+  }
+  :scope .sent-line svg {
+    fill: none;
+    stroke: var(--ok);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: mx-draw calc(var(--d-tick) * var(--mo-k)) var(--ease-draw) both;
   }
   :scope .msg[data-state="failed"] .m-msg-text {
     color: var(--bad);
@@ -1779,6 +1826,9 @@
   :scope .m-auth-card {
     animation: mx-in calc(var(--d-enter) * var(--mo-k)) var(--ease-enter);
   }
+  :scope h1[tabindex="-1"]:focus {
+    outline: none;
+  }
   :scope .m-auth-card h1:focus {
     outline: none;
   }
@@ -1878,6 +1928,387 @@
     display: grid;
     gap: 6px;
   }
+  /* ---------- One-time hint ---------- */
+  :scope .m-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 10px 6px;
+    padding: 8px 6px 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    animation: mx-in calc(var(--d-enter) * var(--mo-k)) var(--ease-enter);
+  }
+  :scope .m-hint p {
+    flex: 1;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.5;
+  }
+  :scope .m-hint .ib {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* ---------- Connection chip (only after a drop) ---------- */
+  :scope .conn-chip-slot {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    pointer-events: none;
+  }
+  :scope .conn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 15px;
+    background: var(--s3);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    font-size: 12.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    animation: mx-in calc(var(--d-enter) * var(--mo-k)) var(--ease-enter);
+  }
+  :scope .conn-chip[data-tone="ok"] > svg {
+    color: var(--ok);
+  }
+  :scope .conn-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+
+  /* ---------- The Mercury bar: one element shared with the landing hero ---------- */
+  :scope .start-bar-wrap {
+    display: grid;
+    gap: 8px;
+  }
+  :scope .start-bar,
+  :scope .m-input-wrap.is-bar {
+    view-transition-name: mercury-bar;
+  }
+  :scope .start-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--s2);
+    border: 1px solid var(--line-2);
+    transition:
+      border-color calc(var(--d-hover) * var(--mo-k)) var(--ease-press),
+      box-shadow calc(var(--d-hover) * var(--mo-k)) var(--ease-press);
+  }
+  :scope .start-bar:focus-within {
+    border-color: rgba(254, 113, 29, 0.55);
+    box-shadow: 0 0 0 3px rgba(254, 113, 29, 0.12);
+  }
+  :scope .start-bar[data-shake="0"] {
+    animation: mx-shake-a calc(var(--d-shake) * var(--mo-k)) var(--ease-move);
+  }
+  :scope .start-bar[data-shake="1"] {
+    animation: mx-shake-b calc(var(--d-shake) * var(--mo-k)) var(--ease-move);
+  }
+  :scope .start-bar-at {
+    padding-left: 14px;
+    font: 400 14px/1 var(--mono);
+    color: var(--ink-3);
+  }
+  :scope .start-bar input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px 0 4px;
+    background: transparent;
+    border: 0;
+    outline: none;
+    font: 400 15px/1 var(--sans);
+    color: var(--ink);
+    caret-color: var(--ember);
+  }
+  :scope .start-bar input::placeholder {
+    color: var(--ink-3);
+  }
+  :scope .start-bar-go {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    margin-right: 5px;
+    padding: 0 12px 0 14px;
+    border-radius: 7px;
+    background: var(--ember);
+    color: var(--on-ember);
+    font: 600 13.5px/1 var(--sans);
+    transition: transform calc(var(--d-press) * var(--mo-k)) var(--ease-press);
+  }
+  :scope .start-bar-go:hover {
+    background: var(--ember-ink);
+  }
+  :scope .start-bar-go:active {
+    transform: scale(0.98);
+  }
+  :scope .start-bar-go:focus-visible {
+    outline: 2px solid var(--ember-ink);
+    outline-offset: 2px;
+  }
+  :scope .start-bar-status {
+    margin: 0;
+    min-height: 18px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  :scope .start-bar-status[data-tone="ok"] {
+    color: var(--ok);
+  }
+  :scope .start-bar-status[data-tone="bad"] {
+    color: var(--bad);
+  }
+  :scope .m-input-wrap.is-bar > .m-input {
+    height: 48px;
+    border-radius: 10px;
+    background: var(--s2);
+    border-color: var(--line-2);
+    font-size: 15px;
+    caret-color: var(--ember);
+  }
+  :scope .m-input-wrap.is-bar > .input-prefix {
+    left: 14px;
+    font-size: 14px;
+  }
+  :scope .m-input-wrap.is-bar > .m-input.with-prefix {
+    padding-left: 32px;
+    font-family: var(--sans);
+    font-size: 15px;
+  }
+  :scope .m-input-wrap.is-bar > .m-input:focus {
+    border-color: rgba(254, 113, 29, 0.55);
+    box-shadow: 0 0 0 3px rgba(254, 113, 29, 0.12);
+  }
+  :scope.m-auth .m-auth-card {
+    width: min(420px, 100%);
+  }
+  :scope .nf-code {
+    margin: 0 0 -8px;
+    font-size: 12px;
+    color: var(--ember-ink);
+    letter-spacing: 0.08em;
+  }
+  :scope .hello-demo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  :scope .hello-demo > div {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  :scope .hello-demo b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  :scope .hello-demo span {
+    color: var(--ink-3);
+  }
+
+  /* ---------- /start ---------- */
+  :scope .start-page {
+    display: flex;
+  }
+  :scope .start-inner {
+    width: min(560px, 100%);
+    margin: 0 auto;
+    padding: 12vh 24px 40px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  :scope .start-rail {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :scope .start-rail li {
+    flex: 1;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--line-2);
+    transform-origin: left;
+  }
+  :scope .start-rail li[data-state="done"] {
+    background: var(--ink-2);
+  }
+  :scope .start-rail li[data-state="skipped"] {
+    background: var(--line-2);
+    opacity: 0.6;
+  }
+  :scope .start-rail li[data-state="now"] {
+    background: var(--ember);
+  }
+  :scope .start-count {
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  :scope .start-step {
+    display: grid;
+    gap: 14px;
+    margin-top: 40px;
+    animation: mx-in calc(var(--d-enter) * var(--mo-k)) var(--ease-enter);
+  }
+  :scope .start-step h1 {
+    margin: 0;
+    font: 600 28px/1.12 var(--display);
+    letter-spacing: -0.03em;
+  }
+  :scope .start-step h1:focus {
+    outline: none;
+  }
+  :scope .start-lede {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  :scope .start-line {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  :scope .start-line > .m-input,
+  :scope .start-line > .m-input-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  :scope .start-line .m-input {
+    height: 40px;
+    font-size: 14.5px;
+  }
+  :scope .start-line .m-btn {
+    height: 40px;
+  }
+  :scope .start-status {
+    min-height: 32px;
+  }
+  :scope .start-status p {
+    margin: 0;
+    font-size: 13px;
+  }
+  :scope .start-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+  :scope .start-person .row-main {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  :scope .start-person b {
+    font-weight: 500;
+  }
+  :scope .start-person .m-mono {
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+  :scope .start-done {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  :scope .start-done > svg {
+    color: var(--ok);
+    flex: none;
+  }
+  :scope .start-switch {
+    justify-self: start;
+    font-size: 13px;
+  }
+  :scope .start-keys {
+    display: grid;
+    margin: 8px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  :scope .start-keys > div {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  :scope .start-keys dt {
+    display: flex;
+    gap: 4px;
+  }
+  :scope .start-keys dd {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  :scope .start-try {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  :scope .start-save {
+    margin: 20px 0 0;
+    font-size: 12.5px;
+    color: var(--warn);
+  }
+  :scope .start-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 40px;
+  }
+  :scope .start-foot .grow {
+    flex: 1;
+  }
+  @media (max-width: 560px) {
+    :scope .start-inner {
+      padding-top: 32px;
+    }
+    :scope .start-line {
+      flex-direction: column;
+    }
+    :scope .start-step h1 {
+      font-size: 24px;
+    }
+    :scope .start-keys > div {
+      grid-template-columns: 88px 1fr;
+    }
+  }
+
   :scope .start-opt {
     display: flex;
     align-items: center;
