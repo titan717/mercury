@@ -1,5 +1,5 @@
 import { useShallow } from "zustand/react/shallow";
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import {
   Navigate,
   Route,
@@ -24,10 +24,6 @@ import { PersonScreen } from "./m/Person";
 import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
 import "./m/m.css";
 
-const MomentsPage = lazy(() => import("./routes/moments"));
-const NotesPage = lazy(() => import("./routes/notes"));
-const TasksPage = lazy(() => import("./routes/tasks"));
-const VaultPage = lazy(() => import("./routes/vault"));
 
 function useAppearance() {
   const v = useSettings(
@@ -114,13 +110,6 @@ export function App() {
 
   const authed = (el: JSX.Element) =>
     token ? <Navigate to="/chats" replace /> : el;
-  const exp = (el: JSX.Element) =>
-    flags.experimental ? (
-      <div className="legacy">{el}</div>
-    ) : (
-      <Navigate to="/chats" replace />
-    );
-
   return (
     <Suspense fallback={fallback}>
       <Routes>
@@ -177,11 +166,6 @@ export function App() {
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/settings/:section" element={<SettingsScreen />} />
           <Route path="/u/:username" element={<PersonScreen />} />
-          <Route path="/moments" element={exp(<MomentsPage />)} />
-          <Route path="/notes" element={exp(<NotesPage />)} />
-          <Route path="/notes/:id" element={exp(<NotesPage />)} />
-          <Route path="/tasks" element={exp(<TasksPage />)} />
-          <Route path="/vault" element={exp(<VaultPage />)} />
         </Route>
         <Route
           path="/notifications"
