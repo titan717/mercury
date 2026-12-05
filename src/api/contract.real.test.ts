@@ -6,7 +6,7 @@
  *
  * Each run signs up two fresh users (alice/bob style) and exercises the
  * routes the frontend depends on. Missing routes are asserted as 404 so this
- * file also documents what the frontend hides or marks "coming soon".
+ * file also documents which features the frontend hides.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 

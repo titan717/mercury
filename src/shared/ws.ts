@@ -1,5 +1,6 @@
 /**
- * WebSocket protocol. Connect: `${API_WS}/v1/ws?token=<session token>`.
+ * WebSocket protocol. Connect: `${API_WS}/v1/ws`, then send `{ t: "auth", token }` as the first frame
+ * within 5 s (no token in the URL). The server answers `ready` once the token checks out, or closes 4001.
  * Frames are JSON `{ t: <type>, ... }`. Server pings every 25s; client replies `{t:"pong"}`.
  *
  * Delivery: on connect the client sends `sync` with the newest message time it has;
@@ -12,6 +13,7 @@ import type { FeatureServerFrame } from "./features";
 import type { Conversation, MessageView, ID, Dock, User, NotificationItem } from "./types";
 
 export type ClientFrame =
+  | { t: "auth"; token: string }
   | { t: "pong" }
   | { t: "sync"; since: string | null }
   | { t: "msg.send"; conversation_id: ID; client_msg_id: string; device_id: string; ciphertext: string; nonce: string | null }

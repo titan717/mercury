@@ -1,115 +1,114 @@
 import { create } from "zustand";
-import type { Session, User } from "@shared";
+import type { AuthResult, User } from "@shared";
 import { getDeviceId } from "../lib/id";
 import { API_URL, USE_MOCKS } from "../config";
-import { getDB } from "../api/mock/db";
+import { mockRequest } from "../api/mock/router";
+import { markServerDown } from "./server";
 
 /**
- * Session state. Preferred: the token lives in memory only and the durable credential is the
- * httpOnly session cookie, restored on boot via GET /v1/auth/session.
+ * Session state, auth client v2.
  *
- * Fallback (real mode, backend without cookie sessions, i.e. /v1/auth/session is 404): the bearer
- * token is kept in localStorage under TOKEN_KEY and re-validated with GET /v1/me on boot.
- * See docs/DECISIONS.md. In mock mode the "cookie" is a flag in the demo database.
+ * The access token lives in memory only. The durable credential is the HttpOnly refresh cookie
+ * (`mercury_rt`, Path=/v1/auth), so boot and every 401 call POST /v1/auth/refresh with
+ * credentials. Refresh is single-flight: concurrent callers share one request. The demo sandbox
+ * answers the same calls from the in-memory mock, so both paths run this code.
  */
 interface SessionState {
   token: string | null;
   user: User | null;
+  /** Device session id (`did`), used to mark "this device" in Settings > Sessions. */
+  sessionId: string | null;
   deviceId: string;
-  /** True once the restore attempt finished (avoids redirect flashes). */
+  /** True once the boot refresh finished (avoids redirect flashes). */
   ready: boolean;
-  setSession: (s: Session) => void;
+  setAuth: (r: AuthResult) => void;
   setUser: (u: User) => void;
   clear: () => void;
   restore: (force?: boolean) => Promise<void>;
 }
 
-// Drop the legacy persisted token from older builds.
+// Older builds kept a bearer token in localStorage. v2 never persists it.
 try {
   localStorage.removeItem("secrets.session");
+  localStorage.removeItem("secrets.token");
 } catch {
   /* ignore */
 }
 
-export const TOKEN_KEY = "secrets.token";
-const saveToken = (t: string | null) => {
-  if (USE_MOCKS) return;
-  try {
-    if (t) localStorage.setItem(TOKEN_KEY, t);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    /* ignore */
-  }
-};
-const loadToken = () => {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-};
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+let inflight: Promise<AuthResult | null> | null = null;
 
-/** Real-mode restore: cookie session first, then the stored bearer token. Exported for tests. */
-/** True when a real-mode bearer token is saved (used to resume after the server comes back). */
-export const hasStoredToken = () => !USE_MOCKS && !!loadToken();
-
-export async function restoreReal(f: typeof fetch = fetch): Promise<{ user: User; token: string | null } | null> {
-  try {
-    const res = await f(`${API_URL}/v1/auth/session`, { credentials: "include" });
-    if (res.ok) {
-      const data = (await res.json()) as { user: User; token?: string };
-      return { user: data.user, token: data.token ?? null };
-    }
-  } catch {
-    /* fall through to the stored token */
-  }
-  const token = loadToken();
-  if (!token) return null;
-  try {
-    const res = await f(`${API_URL}/v1/me`, { headers: { Authorization: `Bearer ${token}` } });
-    if (res.status === 401 || res.status === 403) {
-      localStorage.removeItem(TOKEN_KEY);
+/** POST /v1/auth/refresh. Resolves null when there is no valid refresh cookie. Exported for tests. */
+export async function callRefresh(f: typeof fetch = fetch, mock = USE_MOCKS): Promise<AuthResult | null> {
+  if (mock) {
+    try {
+      return (await mockRequest("POST", "/v1/auth/refresh", { body: {} })) as AuthResult;
+    } catch {
       return null;
     }
+  }
+  try {
+    const res = await f(`${API_URL}/v1/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
     if (!res.ok) return null;
-    return { user: (await res.json()) as User, token };
+    return (await res.json()) as AuthResult;
   } catch {
+    // Network failure: signed out for now, and the server banner says why.
+    markServerDown(`Can't connect to ${API_URL}`);
     return null;
   }
+}
+
+/**
+ * Single-flight refresh. Every caller during one refresh gets the same promise; on success the
+ * store is updated, on failure it is cleared.
+ */
+export function refreshSession(call: () => Promise<AuthResult | null> = () => callRefresh()): Promise<AuthResult | null> {
+  if (!inflight) {
+    inflight = call().then((r) => {
+      inflight = null;
+      if (r) useSession.getState().setAuth(r);
+      return r;
+    });
+  }
+  return inflight;
+}
+
+function schedule(expiresIn: number) {
+  clearTimeout(refreshTimer);
+  if (!expiresIn || expiresIn <= 0) return;
+  // Renew a minute before expiry (at least 10 s from now) so requests rarely meet a 401.
+  const ms = Math.max(10, expiresIn - 60) * 1000;
+  refreshTimer = setTimeout(() => {
+    void refreshSession().then((r) => {
+      if (!r) useSession.getState().clear();
+    });
+  }, ms);
 }
 
 export const useSession = create<SessionState>((set, get) => ({
   token: null,
   user: null,
+  sessionId: null,
   deviceId: getDeviceId(),
   ready: false,
-  setSession: (s) => {
-    saveToken(s.token);
-    set({ token: s.token, user: s.user, ready: true });
+  setAuth: (r) => {
+    schedule(r.expires_in);
+    set({ token: r.access_token, user: r.user, sessionId: r.session_id, ready: true });
   },
   setUser: (u) => set({ user: u }),
   clear: () => {
-    if (USE_MOCKS) {
-      const db = getDB();
-      db.session = false;
-      db.me = "";
-    }
-    saveToken(null);
-    set({ token: null, user: null });
+    clearTimeout(refreshTimer);
+    set({ token: null, user: null, sessionId: null, ready: true });
   },
   restore: async (force = false) => {
     if (get().ready && !force) return;
-    if (USE_MOCKS) {
-      // In demo mode, requery the in-memory DB to see if the session flag is set.
-      const db = getDB();
-      if (db.session) {
-        const me = db.users.find((u) => u.id === db.me);
-        if (me) return set({ user: me, token: "mock-session", ready: true });
-      }
-      return set({ ready: true });
-    }
-    const r = await restoreReal();
-    set(r ? { user: r.user, token: r.token, ready: true } : { ready: true });
+    const r = await refreshSession();
+    if (!r) set({ ready: true });
   },
 }));
 

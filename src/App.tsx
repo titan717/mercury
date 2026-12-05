@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 import { configureApi, api } from "./lib/api";
 import { applyAppearance } from "./lib/theme";
-import { useSession } from "./stores/session";
+import { refreshSession, useSession } from "./stores/session";
 import { useSettings } from "./stores/settings";
 import { useFlags } from "./lib/flags";
 import { startChat, stopChat } from "./stores/chat";
@@ -22,6 +22,7 @@ import { ActivityScreen, CallsScreen } from "./m/Activity";
 import { SettingsScreen } from "./m/Settings";
 import { PersonScreen } from "./m/Person";
 import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
+import { trackInputModality } from "./m/motion";
 import "./m/m.css";
 
 
@@ -80,12 +81,15 @@ export function App() {
     void restore();
   }, [restore]);
 
+  useEffect(() => trackInputModality(), []);
+
   useEffect(() => {
     configureApi({
       getToken: () => useSession.getState().token,
+      refresh: () => refreshSession().then((r) => r?.access_token ?? null),
       onUnauthorized: () => {
         useSession.getState().clear();
-        navigate("/hello", { replace: true });
+        navigate("/login", { replace: true, state: { expired: true } });
       },
     });
   }, [navigate]);
@@ -108,8 +112,9 @@ export function App() {
     </div>
   );
 
+  const ready = useSession((s) => s.ready);
   const authed = (el: JSX.Element) =>
-    token ? <Navigate to="/chats" replace /> : el;
+    !ready ? fallback : token ? <Navigate to="/chats" replace /> : el;
   return (
     <Suspense fallback={fallback}>
       <Routes>

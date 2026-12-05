@@ -2,19 +2,21 @@ import { appUrl } from "../root";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Download, LogOut, Monitor, Smartphone } from "lucide-react";
-import { api, apiRaw, errorMessage } from "../lib/api";
+import { api, errorMessage } from "../lib/api";
 import { authError } from "../lib/authErrors";
 import { isMissingRoute } from "../lib/missing";
 import { useSession } from "../stores/session";
 import { useSettings } from "../stores/settings";
 import { toast } from "../stores/toast";
-import { ENV_URLS, USE_MOCKS, ENV_USE_MOCKS } from "../config";
+import { ENV_URLS, USE_MOCKS } from "../config";
+import { DEMO_PINNED, leaveDemo } from "./demo";
+import type { DeviceSession } from "@shared";
 import { Avatar, Btn, Dialog, Toggle, shortWhen, useTitle } from "./kit";
 
 const SECTIONS = [
   ["profile", "Profile"],
   ["account", "Account"],
-  ["devices", "Devices"],
+  ["devices", "Sessions"],
   ["preferences", "Preferences"],
   ["notifications", "Notifications"],
   ["privacy", "Privacy"],
@@ -31,6 +33,8 @@ export function useSignOut() {
       /* the token may already be gone */
     }
     useSession.getState().clear();
+    // Signing out of the demo leaves the sandbox and returns to the real server.
+    if (USE_MOCKS && !DEMO_PINNED) return leaveDemo("/hello");
     nav("/hello", { replace: true });
   };
 }
@@ -277,10 +281,10 @@ function Account() {
               setBusy(true);
               setErr(null);
               try {
-                await api("POST /v1/auth/change-password", {
+                await api("POST /v1/auth/password/change", {
                   body: { current_password: pw.old, new_password: pw.next },
                 });
-                toast.success("Password changed");
+                toast.success("Password changed. Your other sessions are signed out.");
                 close();
               } catch (e2) {
                 setErr(
@@ -395,14 +399,6 @@ function Account() {
 
 /* ---------- Devices ---------- */
 
-interface Device {
-  device_id: string;
-  user_agent: string | null;
-  created_at: string;
-  last_seen_at: string;
-  current: boolean;
-}
-
 function deviceName(ua: string | null) {
   if (!ua) return "Unknown device";
   const os = /iPhone|iPad/.test(ua)
@@ -429,40 +425,55 @@ function deviceName(ua: string | null) {
 }
 
 function Devices() {
-  const [list, setList] = useState<Device[] | null>(null);
+  const [list, setList] = useState<DeviceSession[] | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   const load = () =>
-    apiRaw<Device[]>("GET /v1/auth/sessions")
-      .then(setList)
+    api("GET /v1/auth/sessions")
+      .then((r) => {
+        setFailed(null);
+        setList(r.sessions);
+      })
       .catch((e) => {
         if (isMissingRoute(e)) setMissing(true);
+        else setFailed(authError(e));
         setList([]);
       });
   useEffect(() => {
     void load();
   }, []);
+  const others = (list ?? []).filter((d) => !d.current);
 
   if (missing)
     return (
-      <p className="section m-dim">This server doesn't list devices yet.</p>
+      <p className="section m-dim">This server doesn't list sessions.</p>
     );
   return (
     <div className="section">
       <p className="m-dim" style={{ marginTop: 0 }}>
-        Devices signed in to your account. Sign out anything you don't
+        Where your account is signed in. Sign out anything you don't
         recognise.
       </p>
-      <div className="set-card">
-        {list === null && <Row title="Loading" />}
+      {failed && (
+        <div className="error" role="alert" style={{ marginBottom: 12 }}>
+          {failed}{" "}
+          <button type="button" className="m-link" onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
+      )}
+      <div className="set-card" aria-busy={list === null || undefined}>
+        {list === null && <Row title="Loading sessions" />}
         {list?.map((d) => {
-          const mobile = /iPhone|Android|Mobile/.test(d.user_agent ?? "");
+          const name = d.label || deviceName(d.user_agent ?? null);
+          const mobile = /iPhone|Android|Mobile/.test(`${d.user_agent ?? ""} ${name}`);
           const Icon = mobile ? Smartphone : Monitor;
           return (
-            <div className="set-row" key={d.device_id}>
-              <Icon size={18} className="m-faint" />
+            <div className="set-row" key={d.id}>
+              <Icon size={18} className="m-faint" aria-hidden="true" />
               <div className="row-main">
                 <b>
-                  {deviceName(d.user_agent)}{" "}
+                  {name}{" "}
                   {d.current && (
                     <span className="pill" data-tone="ember">
                       This device
@@ -470,21 +481,26 @@ function Devices() {
                   )}
                 </b>
                 <span>
-                  Active {shortWhen(d.last_seen_at)} · signed in{" "}
-                  {shortWhen(d.created_at)}
+                  Active <span className="m-mono">{shortWhen(d.last_seen_at)}</span> · signed in{" "}
+                  <span className="m-mono">{shortWhen(d.created_at)}</span>
+                  {d.ip ? (
+                    <>
+                      {" "}· <span className="m-mono">{d.ip}</span>
+                    </>
+                  ) : null}
                 </span>
               </div>
               {!d.current && (
                 <Btn
                   onClick={async () => {
                     try {
-                      await apiRaw(`DELETE /v1/auth/sessions/:deviceId`, {
-                        params: { deviceId: d.device_id },
+                      await api("DELETE /v1/auth/sessions/:id", {
+                        params: { id: d.id },
                       });
-                      toast.success("Signed out");
+                      toast.success(`Signed out ${name}`);
                       void load();
                     } catch (e) {
-                      toast.error(errorMessage(e));
+                      toast.error(authError(e));
                     }
                   }}
                 >
@@ -495,6 +511,25 @@ function Devices() {
           );
         })}
       </div>
+      {others.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <Btn
+            onClick={async () => {
+              try {
+                const r = await api("POST /v1/auth/sessions/revoke-others", { body: {} });
+                toast.success(
+                  r.revoked === 1 ? "Signed out 1 other session" : `Signed out ${r.revoked} other sessions`,
+                );
+                void load();
+              } catch (e) {
+                toast.error(authError(e));
+              }
+            }}
+          >
+            Sign out everywhere else
+          </Btn>
+        </div>
+      )}
     </div>
   );
 }
@@ -660,8 +695,8 @@ function Privacy() {
         </Row>
       </div>
       <p className="m-faint" style={{ fontSize: 12.5, marginTop: 14 }}>
-        Messages travel over TLS and are stored on your server. End-to-end
-        encryption is on the roadmap and not switched on yet.
+        Messages travel over TLS and are stored on your Mercury server. They
+        are not end-to-end encrypted.
       </p>
     </div>
   );
@@ -674,7 +709,6 @@ function Server() {
   const [api, setApi] = useState(s.devUrls.api);
   const [ai, setAi] = useState(s.devUrls.ai);
   const [voice, setVoice] = useState(s.devUrls.voice);
-  const demo = s.demoMode ?? ENV_USE_MOCKS;
   const apply = (patch: Partial<typeof s>) => {
     s.set(patch);
     // config.ts reads overrides once at boot.
@@ -682,27 +716,21 @@ function Server() {
   };
   return (
     <div className="section">
-      <div className="set-card">
-        <Row
-          title="Demo mode"
-          sub={
-            demo
-              ? "Running on in-memory sample data. Nothing leaves this browser."
-              : "Connected to a real Mercury server."
-          }
-        >
-          <Toggle
-            label="Demo mode"
-            on={demo}
-            onChange={(v) => apply({ demoMode: v })}
-          />
-        </Row>
-      </div>
-      {!USE_MOCKS || !demo ? null : (
-        <p className="m-faint" style={{ fontSize: 12.5 }}>
-          Turn demo mode off to point the app at your own api.secrets
-          deployment.
-        </p>
+      {USE_MOCKS && (
+        <div className="set-card">
+          <Row
+            title="Demo sandbox"
+            sub="Sample people and data in this browser only. It resets when you leave."
+          >
+            {DEMO_PINNED ? (
+              <span className="m-mono m-faint">pinned by this build</span>
+            ) : (
+              <Btn tone="primary" onClick={() => leaveDemo("/signup")}>
+                Create your account
+              </Btn>
+            )}
+          </Row>
+        </div>
       )}
       <form
         className="form-grid"

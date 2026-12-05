@@ -1,7 +1,10 @@
 import {
   forwardRef,
+  useCallback,
   useEffect,
+  useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type ReactNode,
 } from "react";
@@ -9,43 +12,148 @@ import { X } from "lucide-react";
 import type { User } from "@shared";
 import { resolveApiUrl } from "../config";
 import { useToasts } from "../stores/toast";
+import { dur } from "./motion";
 
 /* ---------- Buttons ---------- */
+
+export type BtnStatus = "idle" | "busy" | "success" | "error";
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   tone?: "primary" | "secondary" | "ghost" | "danger";
   size?: "md" | "lg";
   block?: boolean;
+  /** Shorthand for status="busy". */
   busy?: boolean;
+  /** idle, busy (spinner, width holds), success (tick draws on), error (one shake). */
+  status?: BtnStatus;
+  /** Bump to replay the error shake for a repeated failure. */
+  shakeKey?: number;
+  /**
+   * Why the button can't be used right now. The button stays focusable (aria-disabled), clicks
+   * are ignored and the reason is exposed as its description and tooltip.
+   */
+  disabledReason?: string | null;
 };
 
+/**
+ * The one button. Hover, pressed (0.98), focus ring, loading with held width, success tick,
+ * error shake, and a stated reason when disabled. Motion tokens live in m/motion.ts.
+ */
 export const Btn = forwardRef<HTMLButtonElement, BtnProps>(function Btn(
   {
     tone = "secondary",
     size = "md",
     block,
     busy,
+    status,
+    shakeKey = 0,
+    disabledReason,
     className = "",
     children,
     disabled,
     type = "button",
+    onClick,
+    title,
+    "aria-describedby": describedBy,
     ...rest
   },
   ref,
 ) {
+  const reasonId = useId();
+  const st: BtnStatus = busy ? "busy" : (status ?? "idle");
+  const blocked = !!disabledReason || st === "busy" || st === "success";
   return (
+    <>
     <button
       ref={ref}
       type={type}
       className={`m-btn m-btn-${tone} ${size === "lg" ? "m-btn-lg" : ""} ${block ? "m-btn-block" : ""} ${className}`}
-      data-busy={busy || undefined}
-      disabled={disabled || busy}
+      data-state={st}
+      data-shake={st === "error" ? shakeKey % 2 : undefined}
+      data-busy={st === "busy" || undefined}
+      aria-busy={st === "busy" || undefined}
+      aria-disabled={blocked || undefined}
+      aria-describedby={[disabledReason ? reasonId : "", describedBy ?? ""].join(" ").trim() || undefined}
+      title={disabledReason ?? title}
+      disabled={disabled}
+      onClick={(e) => {
+        if (blocked) {
+          e.preventDefault();
+          return;
+        }
+        onClick?.(e);
+      }}
       {...rest}
     >
-      {children}
+      <span className="m-btn-label">{children}</span>
+      {(st === "busy" || st === "success") && (
+        <span className="m-btn-over" aria-hidden="true">
+          {st === "busy" ? (
+            <span className="m-spin" />
+          ) : (
+            <svg viewBox="0 0 16 16" className="m-tick">
+              <path d="M3.5 8.5 6.5 11.5 12.5 4.5" pathLength={1} />
+            </svg>
+          )}
+        </span>
+      )}
     </button>
+      {disabledReason && (
+        <span id={reasonId} className="sr" hidden>
+          {disabledReason}
+        </span>
+      )}
+    </>
   );
 });
+
+/**
+ * Drive a Btn from an async action: busy while it runs, a short success tick, or an error
+ * message plus one shake. Returns props to spread on the Btn and the message to render.
+ */
+export function useAction() {
+  const [status, setStatus] = useState<BtnStatus>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const run = useCallback(
+    async <T,>(
+      fn: () => Promise<T>,
+      opts: { message?: (e: unknown) => string; success?: boolean } = {},
+    ): Promise<{ value: T } | null> => {
+      clearTimeout(timer.current);
+      setStatus("busy");
+      setError(null);
+      try {
+        const r = await fn();
+        if (opts.success === false) setStatus("idle");
+        else {
+          setStatus("success");
+          timer.current = setTimeout(() => setStatus("idle"), dur.holdSuccess);
+        }
+        return { value: r };
+      } catch (e) {
+        setError(opts.message ? opts.message(e) : e instanceof Error ? e.message : "Something went wrong. Try again.");
+        setStatus("error");
+        setShakeKey((k) => k + 1);
+        return null;
+      }
+    },
+    [],
+  );
+  const fail = useCallback((message: string) => {
+    setError(message);
+    setStatus("error");
+    setShakeKey((k) => k + 1);
+  }, []);
+  const reset = useCallback(() => {
+    clearTimeout(timer.current);
+    setStatus("idle");
+    setError(null);
+  }, []);
+  return { status, error, run, fail, reset, btn: { status, shakeKey } };
+}
 
 type IbProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string;

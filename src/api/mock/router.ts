@@ -2,8 +2,8 @@
  * The mock REST router. It receives the same method/path/opts the real client
  * would send, and answers from the demo database in `./db.ts`.
  */
-import type { Attachment, Dock, DockRole, Session, User } from "@shared";
-import { openBody } from "@shared";
+import type { Attachment, AuthResult, Dock, DockRole, User, UsernameCheck } from "@shared";
+import { checkUsername as sharedCheckUsername, openBody, PASSWORD_MAX } from "@shared";
 import { HttpError } from "../../lib/httpError";
 import { uuid } from "../../lib/id";
 import {
@@ -15,6 +15,7 @@ import {
   findUser,
   getDB,
   isMockSession,
+  mockAuth,
   messagesFor,
   onlineUserIds,
   saveDB,
@@ -74,95 +75,7 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
 
   /* -------------------------------------------------------------------- auth */
 
-  if (seg[1] === "auth") {
-    const action = seg[2] ?? "";
-    const db = getDB();
-
-    if (m === "POST" && action === "signup") {
-      const b = bodyOf<{ username?: string; email?: string; password?: string; display_name?: string; birthday?: string }>(opts);
-      const username = (b.username ?? "").trim().toLowerCase();
-      const email = (b.email ?? "").trim().toLowerCase();
-      if (!/^[a-z0-9_.]{3,24}$/.test(username)) throw bad("Use 3–24 letters, numbers, dots or underscores.");
-      if (db.users.some((u) => u.username.toLowerCase() === username)) throw new HttpError(409, "username_taken", "That username is taken.");
-      // Onboarding (blueprint p38–44) signs up with name, birthday and username only; email/password are optional.
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad("Enter a valid email address.");
-      if (b.password && b.password.length < 8) throw new HttpError(400, "weak_password", "Password must be at least 8 characters");
-      if (b.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(b.birthday)) throw bad("Enter your date of birth.");
-      const user: User = {
-        id: uuid(),
-        username,
-        display_name: (b.display_name ?? "").trim() || username,
-        about: "",
-        avatar_url: null,
-        accent: null,
-        status: null,
-        profile_visibility: "public",
-        email: email || null,
-        email_verified: !email,
-        created_at: new Date().toISOString(),
-      };
-      db.users.push(user);
-      db.passwords[user.id] = b.password ?? "";
-      db.session = true;
-      db.me = user.id;
-      saveDB();
-      return { token: "mock-session", user, device_id: "d_demo" } satisfies Session;
-    }
-
-    if (m === "POST" && action === "login") {
-      const b = bodyOf<{ username?: string; password?: string }>(opts);
-      const user = userByUsername(b.username ?? "");
-      if (!user) throw new HttpError(401, "invalid_credentials", "That username and password don’t match.");
-      if (!(b.password ?? "").trim()) throw new HttpError(401, "invalid_credentials", "Enter your password.");
-      const stored = db.passwords[user.id];
-      if (stored && b.password !== stored && b.password !== DEMO_PASSWORD) {
-        throw new HttpError(401, "invalid_credentials", "That username and password don’t match.");
-      }
-      db.session = true;
-      db.me = user.id;
-      saveDB();
-      return { token: "mock-session", user, device_id: "d_demo" } satisfies Session;
-    }
-
-    // "Continue with Google" (blueprint p45) — demo account chooser signs in by email.
-    if (m === "POST" && action === "google") {
-      const b = bodyOf<{ email?: string }>(opts);
-      const user = userByUsername(b.email ?? "");
-      if (!user) throw new HttpError(404, "no_account", "No Secrets account uses that Google account yet.");
-      db.session = true;
-      db.me = user.id;
-      saveDB();
-      return { token: "mock-session", user, device_id: "d_demo" } satisfies Session;
-    }
-
-    if (m === "POST" && action === "logout") {
-      setMockSession(false);
-      return { ok: true as const };
-    }
-
-    if (m === "GET" && action === "session") {
-      const { me } = requireSession();
-      return { user: me, device_id: "d_demo", token: "mock-session" };
-    }
-
-    if (m === "GET" && action === "username-available") {
-      const username = (q("username") ?? "").toLowerCase();
-      return { available: !!username && !db.users.some((u) => u.username.toLowerCase() === username) };
-    }
-
-    if (m === "POST" && action === "verify-email") {
-      const { me } = requireSession();
-      me.email_verified = true;
-      saveDB();
-      return { ok: true as const, verified: true };
-    }
-
-    if (m === "POST" && action === "resend-verification") return { ok: true as const, dev_token: "mock-verify" };
-    if (m === "POST" && action === "forgot-password") return { ok: true as const, dev_token: "mock-reset" };
-    if (m === "POST" && action === "reset-password") return { ok: true as const, revoked_all: true };
-    if (m === "POST" && action === "change-password") return { ok: true as const };
-    if (m === "POST" && action === "service-token") return { token: "mock-service", expires_in: 3600 };
-  }
+  if (seg[1] === "auth") return authRoute(m, seg, opts);
 
   /* ---------------------------------------------------------------------- me */
 
@@ -713,4 +626,194 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
   }
 
   throw notFound(`${method} ${url.pathname}`);
+}
+
+/* ------------------------------------------------------------- auth v2 (demo) */
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ACCESS_TTL = 15 * 60;
+
+function checkUsername(raw: string): UsernameCheck {
+  const c = sharedCheckUsername(raw);
+  if (!c.ok) return { available: false, reason: c.reason };
+  if (getDB().users.some((u) => u.username.toLowerCase() === c.username)) return { available: false, reason: "taken" };
+  return { available: true };
+}
+
+function issue(user: User): AuthResult {
+  const db = getDB();
+  const auth = mockAuth();
+  db.session = true;
+  db.me = user.id;
+  // A fresh sign-in on this browser becomes the current device.
+  const now = new Date().toISOString();
+  const cur = auth.sessions.find((x) => x.id === auth.current);
+  if (cur) cur.last_seen_at = now;
+  else {
+    auth.current = `s_${uuid().slice(0, 8)}`;
+    auth.sessions.unshift({ id: auth.current, label: "This browser", user_agent: null, ip: null, created_at: now, last_seen_at: now, current: true });
+  }
+  saveDB();
+  return { access_token: `mock.${user.id}.${Date.now().toString(36)}`, token_type: "Bearer", expires_in: ACCESS_TTL, user, session_id: auth.current };
+}
+
+const mockToken = () => uuid().replace(/-/g, "");
+
+function authRoute(m: string, seg: string[], opts: Opts): unknown {
+  const db = getDB();
+  const auth = mockAuth();
+  const action = seg.slice(2).join("/");
+
+  if (m === "POST" && action === "signup") {
+    const b = bodyOf<{ username?: string; email?: string; password?: string }>(opts);
+    const username = (b.username ?? "").trim().toLowerCase();
+    const email = (b.email ?? "").trim().toLowerCase();
+    const check = checkUsername(username);
+    if (check.reason === "invalid") throw new HttpError(400, "invalid_username", "Invalid username");
+    if ((b.password ?? "").length > PASSWORD_MAX) throw new HttpError(400, "weak_password", "Password too long");
+    if (check.reason === "reserved") throw new HttpError(400, "username_reserved", "That username is reserved");
+    if (check.reason === "taken") throw new HttpError(409, "username_taken", "That username is taken");
+    if (!EMAIL_RE.test(email)) throw new HttpError(400, "invalid_email", "Invalid email");
+    if ((b.password ?? "").length < 8) throw new HttpError(400, "weak_password", "Password too short");
+    // Enumeration-safe: an email already in use gets the same answer and no new account.
+    if (!db.users.some((u) => u.email?.toLowerCase() === email)) {
+      const user: User = {
+        id: uuid(),
+        username,
+        display_name: username,
+        about: "",
+        avatar_url: null,
+        accent: null,
+        status: null,
+        profile_visibility: "public",
+        email,
+        email_verified: false,
+        created_at: new Date().toISOString(),
+      };
+      db.users.push(user);
+      db.passwords[user.id] = b.password ?? "";
+      const token = mockToken();
+      auth.verify[token] = user.id;
+      auth.outbox = { kind: "verify", to: email, token };
+    }
+    saveDB();
+    return { ok: true as const, next: "verify_email" as const };
+  }
+
+  if (m === "POST" && action === "login") {
+    const b = bodyOf<{ identifier?: string; password?: string }>(opts);
+    const user = userByUsername((b.identifier ?? "").trim());
+    const stored = user ? db.passwords[user.id] : undefined;
+    const pw = b.password ?? "";
+    if (!user || !pw || (stored !== pw && pw !== DEMO_PASSWORD)) {
+      throw new HttpError(401, "invalid_credentials", "Wrong username, email or password.");
+    }
+    return issue(user);
+  }
+
+  if (m === "POST" && action === "refresh") {
+    const user = isMockSession() ? findUser(db.me) : undefined;
+    if (!user) throw new HttpError(401, "invalid_refresh", "No session");
+    return issue(user);
+  }
+
+  if (m === "POST" && action === "logout") {
+    auth.sessions = auth.sessions.filter((x) => x.id !== auth.current);
+    auth.current = "";
+    setMockSession(false);
+    return undefined;
+  }
+
+  if (m === "GET" && seg[2] === "username" && seg[3]) return checkUsername(decodeURIComponent(seg[3]));
+
+  if (m === "POST" && action === "verify") {
+    const token = bodyOf<{ token?: string }>(opts).token ?? "";
+    const id = auth.verify[token];
+    const user = findUser(id);
+    if (!user) throw new HttpError(400, "invalid_token", "Invalid or used link");
+    delete auth.verify[token];
+    user.email_verified = true;
+    return { ok: true as const, ...issue(user) };
+  }
+
+  if (m === "POST" && action === "verify/resend") {
+    const email = (bodyOf<{ email?: string }>(opts).email ?? "").trim().toLowerCase();
+    const user = isMockSession() ? findUser(db.me) : db.users.find((u) => email && u.email?.toLowerCase() === email);
+    if (user && !user.email_verified && user.email) {
+      const token = mockToken();
+      auth.verify[token] = user.id;
+      auth.outbox = { kind: "verify", to: user.email, token };
+      saveDB();
+    }
+    return { ok: true as const };
+  }
+
+  if (m === "POST" && action === "password/forgot") {
+    const email = (bodyOf<{ email?: string }>(opts).email ?? "").trim().toLowerCase();
+    const user = db.users.find((u) => u.email?.toLowerCase() === email);
+    if (user) {
+      const token = mockToken();
+      auth.reset[token] = user.id;
+      auth.outbox = { kind: "reset", to: email, token };
+      saveDB();
+    }
+    return { ok: true as const };
+  }
+
+  if (m === "POST" && action === "password/reset") {
+    const b = bodyOf<{ token?: string; password?: string }>(opts);
+    const user = findUser(auth.reset[b.token ?? ""]);
+    if (!user) throw new HttpError(400, "invalid_token", "Invalid or used link");
+    if ((b.password ?? "").length < 8) throw new HttpError(400, "weak_password", "Password too short");
+    delete auth.reset[b.token ?? ""];
+    db.passwords[user.id] = b.password ?? "";
+    auth.sessions = [];
+    auth.current = "";
+    db.session = false;
+    saveDB();
+    return { ok: true as const };
+  }
+
+  // Everything below needs a signed-in user.
+  const { me } = requireSession();
+
+  if (m === "POST" && action === "password/change") {
+    const b = bodyOf<{ current_password?: string; new_password?: string }>(opts);
+    const stored = db.passwords[me.id];
+    if (b.current_password !== stored && b.current_password !== DEMO_PASSWORD)
+      throw new HttpError(401, "wrong_password", "Current password is wrong");
+    if ((b.new_password ?? "").length < 8) throw new HttpError(400, "weak_password", "Password too short");
+    db.passwords[me.id] = b.new_password ?? "";
+    auth.sessions = auth.sessions.filter((x) => x.id === auth.current);
+    saveDB();
+    return { ok: true as const };
+  }
+
+  if (m === "GET" && action === "sessions") {
+    return { sessions: auth.sessions.map((x) => ({ ...x, current: x.id === auth.current })) };
+  }
+  if (m === "POST" && action === "sessions/revoke-others") {
+    const before = auth.sessions.length;
+    auth.sessions = auth.sessions.filter((x) => x.id === auth.current);
+    saveDB();
+    return { revoked: before - auth.sessions.length };
+  }
+  if (m === "DELETE" && seg[2] === "sessions" && seg[3]) {
+    const id = decodeURIComponent(seg[3]);
+    if (!auth.sessions.some((x) => x.id === id)) throw notFound("No such session");
+    auth.sessions = auth.sessions.filter((x) => x.id !== id);
+    if (id === auth.current) {
+      auth.current = "";
+      db.session = false;
+    }
+    saveDB();
+    return undefined;
+  }
+  if (m === "POST" && action === "service-token") return { token: "mock-service", expires_in: 3600 };
+  throw notFound("Route not found");
+}
+
+/** The last link the demo "emailed", so the demo inbox note can open it. */
+export function demoOutbox() {
+  return mockAuth().outbox;
 }

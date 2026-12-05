@@ -1,7 +1,8 @@
 /**
  * WebSocket protocol (mock mode).
  *
- * The real client talks to api.secrets at `${API_URL}/v1/ws?token=…` (see config.wsUrl). In mock mode
+ * The real client talks to api.secrets at `${API_URL}/v1/ws` and authenticates with a first
+ * `{ t: "auth", token }` frame (see config.wsUrl). In mock mode
  * the same `Realtime` surface is backed by this in-memory bus: identical client
  * frames in, identical server frames out, so the rest of the app needs no
  * conditionals.
@@ -66,7 +67,11 @@ export class Realtime {
   }
 
   start(token: string) {
-    if (this.token === token && this.ws && this.ws.readyState <= WebSocket.OPEN) return;
+    // A refreshed access token does not need a new socket: auth is checked once per connection.
+    if (this.token && this.ws && this.ws.readyState <= WebSocket.OPEN) {
+      this.token = token;
+      return;
+    }
     this.stop();
     this.token = token;
     this.connect();
@@ -109,6 +114,7 @@ export class Realtime {
       this.ws = ws;
       ws.onopen = () => {
         this.lastFrameAt = Date.now();
+        if (this.token) ws.send(JSON.stringify({ t: "auth", token: this.token }));
         this.setStatus("online");
         this.onOpenHooks.forEach((h) => h());
       };
@@ -122,7 +128,7 @@ export class Realtime {
 
     let ws: WebSocket;
     try {
-      ws = new WebSocket(`${wsUrl(this.token)}`);
+      ws = new WebSocket(wsUrl());
     } catch {
       this.scheduleRetry();
       return;
@@ -131,6 +137,8 @@ export class Realtime {
     ws.onopen = () => {
       this.attempt = 0;
       this.lastFrameAt = Date.now();
+      // First frame authenticates the socket; nothing else is sent before it.
+      if (this.token) ws.send(JSON.stringify({ t: "auth", token: this.token }));
       this.setStatus("online");
       clearInterval(this.watchdog);
       // Server pings every 25s; if we hear nothing for 65s, assume a dead socket.

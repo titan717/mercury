@@ -26,6 +26,22 @@
   --display: "Bricolage Grotesque Variable", "General Sans", sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Motion tokens, mirrored from src/m/motion.ts (motion.test.ts checks they match). */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.4, 1);
+  --ease-draw: cubic-bezier(0.6, 0, 0.2, 1);
+  --d-press: 90ms;
+  --d-hover: 120ms;
+  --d-shake: 280ms;
+  --d-tick: 240ms;
+  --d-exit: 160ms;
+  --d-enter: 220ms;
+  --d-move: 260ms;
+  --d-set: 480ms;
+  /* Motion scale: 1 for pointer, 0.6 for keyboard, 0 under reduced motion. */
+  --mo-k: 1;
   --side: 232px;
   --list: 340px;
 
@@ -66,6 +82,38 @@
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.99);
+  }
+}
+
+@keyframes mx-shake-a {
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+}
+@keyframes mx-shake-b {
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+}
+@keyframes mx-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes mx-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes mx-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+:root[data-input="key"] .mx {
+  --mo-k: 0.6;
+}
+:root[data-reduce-motion="true"] .mx {
+  --mo-k: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx {
+    --mo-k: 0;
   }
 }
 
@@ -129,10 +177,10 @@
 
   /* ---------- Buttons ---------- */
   :scope .m-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
     height: 32px;
     padding: 0 12px;
     border-radius: var(--r1);
@@ -140,10 +188,71 @@
     font-size: 13px;
     white-space: nowrap;
     transition:
-      background 0.12s,
-      border-color 0.12s,
-      color 0.12s,
-      opacity 0.12s;
+      background calc(var(--d-hover) * var(--mo-k)) var(--ease-press),
+      border-color calc(var(--d-hover) * var(--mo-k)) var(--ease-press),
+      color calc(var(--d-hover) * var(--mo-k)) var(--ease-press),
+      opacity calc(var(--d-hover) * var(--mo-k)) var(--ease-press),
+      transform calc(var(--d-press) * var(--mo-k)) var(--ease-press);
+  }
+  :scope .m-btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity calc(var(--d-hover) * var(--mo-k)) var(--ease-press);
+  }
+  :scope .m-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.98);
+  }
+  /* Busy and success: the label stays in layout (width holds) but fades out under the overlay. */
+  :scope .m-btn[data-state="busy"] .m-btn-label,
+  :scope .m-btn[data-state="success"] .m-btn-label {
+    opacity: 0;
+  }
+  :scope .m-btn-over {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    animation: mx-fade calc(var(--d-hover) * var(--mo-k)) var(--ease-enter);
+  }
+  :scope .m-spin {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    opacity: 0.85;
+    animation: mx-spin 0.7s linear infinite;
+  }
+  :scope .m-tick {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :scope .m-tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: mx-draw calc(var(--d-tick) * var(--mo-k)) var(--ease-draw) both;
+  }
+  :scope .m-btn[data-shake="0"] {
+    animation: mx-shake-a calc(var(--d-shake) * var(--mo-k)) var(--ease-move);
+  }
+  :scope .m-btn[data-shake="1"] {
+    animation: mx-shake-b calc(var(--d-shake) * var(--mo-k)) var(--ease-move);
+  }
+  :scope .m-btn[aria-disabled="true"]:not([data-state="busy"]):not([data-state="success"]) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  :scope .m-btn[aria-disabled="true"].m-btn-primary:hover {
+    background: var(--ember);
+  }
+  :scope .m-btn[data-state="busy"] {
+    cursor: progress;
   }
   :scope .m-btn svg {
     width: 15px;
@@ -189,11 +298,7 @@
   }
   :scope .m-btn:disabled {
     opacity: 0.45;
-    cursor: default;
-  }
-  :scope .m-btn[data-busy="true"] {
-    opacity: 0.7;
-    cursor: progress;
+    cursor: not-allowed;
   }
   :scope .ib {
     display: inline-grid;
@@ -1822,12 +1927,17 @@
       display: none !important;
     }
   }
+  /* Reduced motion: static equivalents. The spinner keeps turning (it is the only busy signal)
+     but slower; everything else snaps. */
   @media (prefers-reduced-motion: reduce) {
-    :scope *,
+    :scope *:not(.m-spin),
     .mx-layer,
     .mx-toast {
       animation: none !important;
       transition: none !important;
+    }
+    :scope .m-spin {
+      animation-duration: 1.6s !important;
     }
   }
 

@@ -3,7 +3,7 @@ import { HttpError } from "./httpError";
 
 /**
  * Endpoints the connected backend doesn't have yet. When a route answers 404 "Route not found"
- * we remember it for this session so screens can hide the entry or say "coming soon" instead
+ * we remember it for this session so screens can hide the entry or say it is unavailable instead
  * of failing again.
  */
 interface MissingState {

@@ -7,6 +7,7 @@
  * seed. Nothing here talks to the network.
  */
 import type {
+  DeviceSession,
   Attachment,
   Channel,
   Conversation,
@@ -80,6 +81,37 @@ export interface MockDB {
   /** User ids that accepted each other as friends. */
   friends: string[];
   seeded_at: string;
+  /** Auth v2 state for the demo: single-use links, signed-in devices. Created lazily. */
+  auth?: MockAuth;
+}
+
+export interface MockAuth {
+  verify: Record<string, string>;
+  reset: Record<string, string>;
+  sessions: DeviceSession[];
+  current: string;
+  /** Last link "emailed" by the demo, shown in the demo inbox note. */
+  outbox: { kind: "verify" | "reset"; to: string; token: string } | null;
+}
+
+export function mockAuth(): MockAuth {
+  const db = getDB();
+  if (!db.auth) {
+    const now = Date.now();
+    db.auth = {
+      verify: {},
+      reset: {},
+      current: "s_this",
+      outbox: null,
+      sessions: [
+        { id: "s_this", label: "This browser", user_agent: null, ip: null, created_at: new Date(now - 3 * 86_400_000).toISOString(), last_seen_at: new Date(now).toISOString(), current: true },
+        { id: "s_laptop", label: "Firefox on Linux", user_agent: null, ip: "203.0.113.24", created_at: new Date(now - 12 * 86_400_000).toISOString(), last_seen_at: new Date(now - 2 * 3_600_000).toISOString(), current: false },
+        { id: "s_phone", label: "Safari on iPhone", user_agent: null, ip: "198.51.100.7", created_at: new Date(now - 30 * 86_400_000).toISOString(), last_seen_at: new Date(now - 4 * 86_400_000).toISOString(), current: false },
+      ],
+    };
+    saveDB();
+  }
+  return db.auth;
 }
 
 const nowIso = () => new Date().toISOString();

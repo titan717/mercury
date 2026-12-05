@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
 import {
   Link,
   useLocation,
@@ -9,19 +17,31 @@ import {
   ArrowRight,
   Check,
   ChevronRight,
+  Eye,
+  EyeOff,
   Hash,
   Link2,
   Search,
 } from "lucide-react";
-import { api, apiRaw } from "../lib/api";
+import { isReservedUsername, PASSWORD_MAX, USERNAME_PATTERN, type AuthResult, type UsernameCheck } from "@shared";
+import { api } from "../lib/api";
 import { authError } from "../lib/authErrors";
-import { isMissingRoute, useIsMissing } from "../lib/missing";
+import { HttpError } from "../lib/httpError";
 import { useSession } from "../stores/session";
-import { USE_MOCKS } from "../config";
-import { Btn, Mark, useTitle } from "./kit";
+import { useServer } from "../stores/server";
+import { API_URL, USE_MOCKS } from "../config";
+import { demoOutbox } from "../api/mock/router";
+import { Btn, Ib, Mark, useAction, useTitle } from "./kit";
+import { enterDemo } from "./demo";
 import { useMx } from "./state";
 
-const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
+const USERNAME_RE = new RegExp(USERNAME_PATTERN);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** What the person typed on /signup, kept in memory (never storage) so "Change email" can return. */
+const draft = { username: "", email: "", password: "" };
+
+/* ---------- Frame ---------- */
 
 export function AuthFrame({
   children,
@@ -30,114 +50,219 @@ export function AuthFrame({
   children: ReactNode;
   top?: ReactNode;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  // Focus management: the first field marked data-autofocus, else the page title.
+  useEffect(() => {
+    const el =
+      ref.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      ref.current?.querySelector<HTMLElement>("h1");
+    el?.focus({ preventScroll: true });
+  }, [pathname]);
+  let host = API_URL;
+  try {
+    host = new URL(API_URL).host;
+  } catch {
+    /* keep as typed */
+  }
   return (
     <div className="mx m-auth">
       <main className="auth-frame">
         <div className="m-auth-top">
-          <Link
-            to="/hello"
-            className="brand"
-            style={{ flex: "none" }}
-            aria-label="Mercury home"
-          >
+          <Link to="/hello" className="brand" aria-label="Mercury, start page">
             <Mark size={20} />
             Mercury
           </Link>
           {top}
         </div>
-        <div className="m-auth-card">{children}</div>
+        <div className="m-auth-card" ref={ref}>
+          {children}
+        </div>
         <footer className="auth-foot">
           <span>
-            {USE_MOCKS
-              ? "Demo server · data stays in this tab"
-              : "Messages are stored on your Mercury server"}
+            {USE_MOCKS ? (
+              "Demo sandbox. Sample data, resets when you leave."
+            ) : (
+              <>
+                Server <span className="m-mono">{host}</span>
+              </>
+            )}
           </span>
-          <span>
-            <a href={`${import.meta.env.BASE_URL}welcome/`}>About Mercury</a>
-          </span>
+          <a href={`${import.meta.env.BASE_URL}welcome/`}>About Mercury</a>
         </footer>
       </main>
     </div>
   );
 }
 
+function Title({ children }: { children: ReactNode }) {
+  return <h1 tabIndex={-1}>{children}</h1>;
+}
+
+function ErrorLine({ id, children }: { id?: string; children: ReactNode }) {
+  if (!children) return null;
+  return (
+    <div className="error" role="alert" id={id}>
+      {children}
+    </div>
+  );
+}
+
+/* ---------- Fields ---------- */
+
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  hint?: ReactNode;
+  hintTone?: "ok" | "bad";
+  error?: string | null;
+  prefix?: string;
+  end?: ReactNode;
+  autoFocusMe?: boolean;
+};
+
+const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
+  { label, hint, hintTone, error, prefix, end, autoFocusMe, className = "", ...input },
+  ref,
+) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  const msg = error ?? hint;
+  return (
+    <div className="m-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="m-input-wrap">
+        {prefix && (
+          <span className="input-prefix" aria-hidden="true">
+            {prefix}
+          </span>
+        )}
+        <input
+          ref={ref}
+          id={id}
+          className={`m-input ${prefix ? "with-prefix" : ""} ${end ? "with-end" : ""} ${className}`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={msg ? hintId : undefined}
+          data-autofocus={autoFocusMe || undefined}
+          {...input}
+        />
+        {end && <span className="input-end">{end}</span>}
+      </div>
+      {msg && (
+        <span
+          className="hint"
+          id={hintId}
+          data-tone={error ? "bad" : hintTone}
+          aria-live="polite"
+        >
+          {msg}
+        </span>
+      )}
+    </div>
+  );
+});
+
+const PasswordField = forwardRef<
+  HTMLInputElement,
+  Omit<FieldProps, "type" | "end"> & { autoComplete: string }
+>(function PasswordField(props, ref) {
+  const [show, setShow] = useState(false);
+  return (
+    <Field
+      ref={ref}
+      {...props}
+      type={show ? "text" : "password"}
+      spellCheck={false}
+      autoCapitalize="none"
+      end={
+        <Ib
+          label={show ? "Hide password" : "Show password"}
+          pressed={show}
+          onClick={() => setShow((v) => !v)}
+        >
+          {show ? <EyeOff /> : <Eye />}
+        </Ib>
+      }
+    />
+  );
+});
+
 function useAfterAuth() {
   const nav = useNavigate();
   const loc = useLocation();
   return (fallback = "/chats") => {
     const from = (loc.state as { from?: string } | null)?.from;
-    nav(from && !/^\/(hello|login|signup|start)/.test(from) ? from : fallback, {
-      replace: true,
-    });
+    nav(
+      from && !/^\/(hello|login|signup|start|verify|reset|forgot)/.test(from)
+        ? from
+        : fallback,
+      { replace: true },
+    );
   };
 }
 
 /* ---------- /hello ---------- */
 
+function ServerNote() {
+  const { status, check } = useServer();
+  useEffect(() => {
+    if (!USE_MOCKS && useServer.getState().status === "unknown") void check();
+  }, [check]);
+  if (USE_MOCKS || status !== "down") return null;
+  return (
+    <div className="m-note" role="status">
+      <p>
+        Can't reach the Mercury server right now. Accounts need it; the demo
+        doesn't.
+      </p>
+      <Btn tone="ghost" onClick={() => void check()}>
+        Try again
+      </Btn>
+    </div>
+  );
+}
+
 export function Hello() {
-  useTitle("Mercury");
+  useTitle("");
   const nav = useNavigate();
-  const after = useAfterAuth();
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  const demo = async () => {
-    setBusy(true);
-    setErr(null);
-    try {
-      const s = await api("POST /v1/auth/login", {
-        body: { username: "ava", password: "secrets123" },
-      });
-      useSession.getState().setSession(s);
-      after();
-    } catch (e) {
-      setErr(authError(e, "login"));
-      setBusy(false);
-    }
-  };
-
   return (
     <AuthFrame>
-      <div>
-        <h1>Talk to your people, your team and your agents.</h1>
-      </div>
+      <Title>Talk to your people, your team and your agents.</Title>
       <p className="lede">
         Direct messages, team docks and coding agents in one quiet,
         keyboard-first app.
       </p>
-      <div style={{ display: "grid", gap: 8, marginTop: 4 }}>
-        <Btn tone="primary" size="lg" block onClick={() => nav("/signup")}>
+      <ServerNote />
+      <div className="auth-actions">
+        <Btn
+          tone="primary"
+          size="lg"
+          block
+          onClick={() => nav("/signup")}
+          data-autofocus
+        >
           Create account
         </Btn>
         <Btn size="lg" block onClick={() => nav("/login")}>
           Sign in
         </Btn>
       </div>
-      {USE_MOCKS && (
-        <>
-          <div className="divider">or</div>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => void demo()}
-            disabled={busy}
-          >
-            <ArrowRight />
-            <span className="row-main">
-              <b>{busy ? "Opening the demo" : "Try the demo"}</b>
-              <span>
-                Sign in as Ava with sample chats and docks. Nothing is saved.
-              </span>
-            </span>
-            <ChevronRight className="m-chev" />
-          </button>
-        </>
-      )}
-      {err && (
-        <div className="error" role="alert">
-          {err}
-        </div>
-      )}
+      <div className="divider">or</div>
+      <button
+        type="button"
+        className="start-opt"
+        onClick={() => enterDemo()}
+        aria-describedby="demo-sub"
+      >
+        <ArrowRight />
+        <span className="row-main">
+          <b>Try the demo</b>
+          <span id="demo-sub">
+            A sandbox with sample chats, docks and agents. Nothing is sent
+            anywhere and it resets when you leave.
+          </span>
+        </span>
+        <ChevronRight className="m-chev" />
+      </button>
     </AuthFrame>
   );
 }
@@ -145,13 +270,40 @@ export function Hello() {
 /* ---------- /login ---------- */
 
 export function SignIn() {
-  useTitle("Sign in · Mercury");
+  useTitle("Sign in");
   const after = useAfterAuth();
-  const [username, setUsername] = useState("");
+  const expired = !!(useLocation().state as { expired?: boolean } | null)?.expired;
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const noForgot = useIsMissing("POST /v1/auth/forgot-password");
+  const [fieldErr, setFieldErr] = useState<{ id?: string; pw?: string }>({});
+  const act = useAction();
+  const idRef = useRef<HTMLInputElement>(null);
+  const pwRef = useRef<HTMLInputElement>(null);
+
+  const submit = async () => {
+    const ident = identifier.trim().replace(/^@/, "");
+    const errs = {
+      id: ident ? undefined : "Enter your username or email.",
+      pw: password ? undefined : "Enter your password.",
+    };
+    setFieldErr(errs);
+    if (errs.id || errs.pw) {
+      act.fail(errs.id ?? errs.pw ?? "");
+      (errs.id ? idRef : pwRef).current?.focus();
+      return;
+    }
+    const r = await act.run(
+      () =>
+        api("POST /v1/auth/login", {
+          body: { identifier: ident.toLowerCase(), password },
+        }),
+      { message: (e) => authError(e, "login"), success: false },
+    );
+    if (r) {
+      useSession.getState().setAuth(r.value);
+      after();
+    } else pwRef.current?.select();
+  };
 
   return (
     <AuthFrame
@@ -161,82 +313,48 @@ export function SignIn() {
         </span>
       }
     >
-      <h1>Sign in</h1>
+      <Title>Sign in</Title>
+      {expired && (
+        <p className="lede" role="status">
+          Your session ended. Sign in again to pick up where you left off.
+        </p>
+      )}
       <form
         className="form-grid"
         noValidate
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault();
-          const u = username.trim().replace(/^@/, "").toLowerCase();
-          if (!u) return setErr("Enter your username.");
-          if (!password) return setErr("Enter your password.");
-          setBusy(true);
-          setErr(null);
-          try {
-            const s = await api("POST /v1/auth/login", {
-              body: { username: u, password },
-            });
-            useSession.getState().setSession(s);
-            after();
-          } catch (e2) {
-            setErr(authError(e2, "login"));
-            setBusy(false);
-          }
+          void submit();
         }}
       >
-        <label className="m-field">
-          <span>Username</span>
-          <div className="m-input-wrap">
-            <span className="input-prefix">@</span>
-            <input
-              className="m-input with-prefix"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoFocus
-            />
-          </div>
-        </label>
-        <label className="m-field">
-          <span style={{ display: "flex", justifyContent: "space-between" }}>
-            Password
-            {!noForgot && (
-              <Link
-                to="/forgot"
-                className="m-faint"
-                style={{ fontWeight: 400 }}
-              >
-                Forgot?
-              </Link>
-            )}
-          </span>
-          <input
-            className="m-input"
-            type="password"
+        <Field
+          ref={idRef}
+          label="Username or email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          error={fieldErr.id}
+          autoFocusMe
+        />
+        <div className="field-stack">
+          <PasswordField
+            ref={pwRef}
+            label="Password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            error={fieldErr.pw}
           />
-        </label>
-        {err && (
-          <div className="error" role="alert">
-            {err}
-          </div>
-        )}
-        <Btn type="submit" tone="primary" size="lg" block busy={busy}>
+          <Link to="/forgot" className="field-link">
+            Forgot your password?
+          </Link>
+        </div>
+        {!fieldErr.id && !fieldErr.pw && <ErrorLine>{act.error}</ErrorLine>}
+        <Btn type="submit" tone="primary" size="lg" block {...act.btn}>
           Sign in
         </Btn>
-        {USE_MOCKS && (
-          <p
-            className="m-faint"
-            style={{ margin: 0, fontSize: 12.5, textAlign: "center" }}
-          >
-            Demo account: <span className="m-mono">ava</span> /{" "}
-            <span className="m-mono">secrets123</span>
-          </p>
-        )}
       </form>
     </AuthFrame>
   );
@@ -244,58 +362,114 @@ export function SignIn() {
 
 /* ---------- /signup ---------- */
 
-type Avail = "idle" | "checking" | "ok" | "taken" | "invalid";
+type Avail = "idle" | "checking" | "ok" | "taken" | "reserved" | "invalid" | "unknown";
 
-export function SignUp() {
-  useTitle("Create account · Mercury");
-  const nav = useNavigate();
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
-  const [touched, setTouched] = useState(false);
-  const [password, setPassword] = useState("");
-  const [email, setEmail] = useState("");
+function useUsernameCheck(u: string): Avail {
   const [avail, setAvail] = useState<Avail>("idle");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
   const seq = useRef(0);
-
-  const suggested = name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 24);
-  const u = touched ? username : suggested;
-
   useEffect(() => {
-    if (!u) return setAvail("idle");
-    if (!USERNAME_RE.test(u)) return setAvail("invalid");
-    setAvail("checking");
     const n = ++seq.current;
+    if (!u) {
+      setAvail("idle");
+      return;
+    }
+    if (!USERNAME_RE.test(u)) {
+      setAvail("invalid");
+      return;
+    }
+    if (isReservedUsername(u)) {
+      setAvail("reserved");
+      return;
+    }
+    setAvail("checking");
     const t = setTimeout(() => {
-      api("GET /v1/auth/username-available", { query: { username: u } })
-        .then(
-          (r) => n === seq.current && setAvail(r.available ? "ok" : "taken"),
-        )
-        .catch(() => n === seq.current && setAvail("idle"));
+      api("GET /v1/auth/username/:name", { params: { name: u } })
+        .then((r: UsernameCheck) => {
+          if (n !== seq.current) return;
+          setAvail(r.available ? "ok" : (r.reason ?? "taken"));
+        })
+        .catch(() => n === seq.current && setAvail("unknown"));
     }, 250);
     return () => clearTimeout(t);
   }, [u]);
+  return avail;
+}
 
-  const hint: Record<Avail, [string, string | undefined]> = {
-    idle: ["Lowercase letters, numbers and underscores.", undefined],
-    checking: ["Checking", undefined],
-    ok: [`@${u} is yours`, "ok"],
-    taken: [`@${u} is taken`, "bad"],
-    invalid: ["3 to 24 characters: a to z, 0 to 9 and _", "bad"],
+export function SignUp() {
+  useTitle("Create account");
+  const nav = useNavigate();
+  const [username, setUsername] = useState(draft.username);
+  const [email, setEmail] = useState(draft.email);
+  const [password, setPassword] = useState(draft.password);
+  const [errs, setErrs] = useState<{ u?: string; e?: string; p?: string }>({});
+  const act = useAction();
+  const avail = useUsernameCheck(username);
+  const refs = {
+    u: useRef<HTMLInputElement>(null),
+    e: useRef<HTMLInputElement>(null),
+    p: useRef<HTMLInputElement>(null),
   };
 
-  const valid =
-    name.trim() &&
-    avail !== "taken" &&
-    avail !== "invalid" &&
-    USERNAME_RE.test(u) &&
-    password.length >= 8;
+  const uHint: Record<Avail, [string, "ok" | "bad" | undefined]> = {
+    idle: ["3 to 24 characters: a to z, 0 to 9, dots and _. People find you by it.", undefined],
+    checking: [`Checking @${username}`, undefined],
+    ok: [`@${username} is available`, "ok"],
+    taken: [`@${username} is taken. Try another.`, "bad"],
+    reserved: [`@${username} is reserved. Try another.`, "bad"],
+    invalid: [
+      username.length < 3
+        ? "Use at least 3 characters."
+        : /^[._]|[._]$/.test(username)
+          ? "Start and end with a letter or number."
+          : /\.\./.test(username)
+            ? "Use one dot at a time."
+            : "Use a to z, 0 to 9, dots and _.",
+      "bad",
+    ],
+    unknown: ["Couldn't check right now. We'll check when you continue.", undefined],
+  };
+
+  const submit = async () => {
+    const e2 = email.trim().toLowerCase();
+    const next = {
+      u: !username
+        ? "Choose a username."
+        : avail === "invalid" || avail === "taken" || avail === "reserved"
+          ? uHint[avail][0]
+          : undefined,
+      e: !e2 ? "Enter your email." : EMAIL_RE.test(e2) ? undefined : "That email doesn't look right. Check it and try again.",
+      p:
+        password.length > PASSWORD_MAX
+          ? `Use ${PASSWORD_MAX} characters or fewer.`
+          : password.length >= 8
+            ? undefined
+            : password
+              ? `Use at least 8 characters. ${8 - password.length} more.`
+              : "Choose a password.",
+    };
+    setErrs(next);
+    const first = (["u", "e", "p"] as const).find((k) => next[k]);
+    if (first) {
+      act.fail(next[first]!);
+      refs[first].current?.focus();
+      return;
+    }
+    draft.username = username;
+    draft.email = e2;
+    draft.password = password;
+    const r = await act.run(
+      () => api("POST /v1/auth/signup", { body: { username, email: e2, password } }),
+      { message: (e) => authError(e), success: false },
+    );
+    if (r) {
+      draft.password = "";
+      nav("/verify", { state: { sent: e2, from: "signup" } });
+    }
+  };
+
+  // A server-side username error belongs on the username field.
+  const serverU =
+    act.status === "error" && /username/i.test(act.error ?? "") ? act.error : null;
 
   return (
     <AuthFrame
@@ -305,132 +479,443 @@ export function SignUp() {
         </span>
       }
     >
-      <h1>Create your account</h1>
+      <Title>Create your account</Title>
+      <form
+        className="form-grid"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <Field
+          ref={refs.u}
+          label="Username"
+          prefix="@"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={24}
+          value={username}
+          onChange={(e) => {
+            setErrs((x) => ({ ...x, u: undefined }));
+            setUsername(e.target.value.toLowerCase().replace(/^@/, "").replace(/[\s-]/g, "_"));
+          }}
+          hint={uHint[avail][0]}
+          hintTone={uHint[avail][1]}
+          error={errs.u ?? serverU}
+          end={
+            avail === "ok" ? (
+              <Check size={15} className="ok-mark" aria-hidden="true" />
+            ) : undefined
+          }
+          autoFocusMe
+        />
+        <Field
+          ref={refs.e}
+          label="Email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={email}
+          onChange={(e) => {
+            setErrs((x) => ({ ...x, e: undefined }));
+            setEmail(e.target.value);
+          }}
+          hint="We send one link to confirm it. Used for sign-in and resets, never shown to people."
+          error={errs.e}
+        />
+        <PasswordField
+          ref={refs.p}
+          label="Password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => {
+            setErrs((x) => ({ ...x, p: undefined }));
+            setPassword(e.target.value);
+          }}
+          hint={
+            password.length >= 8
+              ? "Long enough."
+              : `At least 8 characters${password ? `, ${8 - password.length} more` : ""}.`
+          }
+          hintTone={password.length >= 8 ? "ok" : undefined}
+          error={errs.p}
+        />
+        {!errs.u && !errs.e && !errs.p && !serverU && (
+          <ErrorLine>{act.error}</ErrorLine>
+        )}
+        <Btn type="submit" tone="primary" size="lg" block {...act.btn}>
+          Create account
+        </Btn>
+        <p className="auth-fine">
+          Messages are stored on the Mercury server and are not end-to-end
+          encrypted.
+        </p>
+      </form>
+    </AuthFrame>
+  );
+}
+
+/* ---------- Check your inbox (after signup, forgot, resend) ---------- */
+
+function DemoInbox({ kind }: { kind: "verify" | "reset" }) {
+  if (!USE_MOCKS) return null;
+  const box = demoOutbox();
+  if (!box || box.kind !== kind) return null;
+  const to = kind === "verify" ? `/verify?token=${box.token}` : `/reset?token=${box.token}`;
+  return (
+    <p className="auth-fine">
+      Demo sandbox, so no email leaves this tab.{" "}
+      <Link to={to}>Open the link</Link>
+    </p>
+  );
+}
+
+function Inbox({
+  email,
+  kind,
+  onChange,
+  resend,
+}: {
+  email: string;
+  kind: "verify" | "reset";
+  onChange: () => void;
+  resend: () => Promise<unknown>;
+}) {
+  const act = useAction();
+  const [sent, setSent] = useState(0);
+  return (
+    <>
+      <Title>Check your inbox</Title>
+      <p className="lede">
+        {kind === "verify" ? (
+          <>
+            We sent a link to <b className="m-ink">{email}</b>. Open it to
+            finish creating your account. It works once and expires in 24 hours.
+          </>
+        ) : (
+          <>
+            If an account uses <b className="m-ink">{email}</b>, a reset link is
+            on its way. It works once.
+          </>
+        )}
+      </p>
+      <p className="auth-fine">
+        Nothing after a few minutes? Check spam, or send it again.
+      </p>
+      <div className="auth-actions">
+        <Btn
+          size="lg"
+          block
+          {...act.btn}
+          onClick={async () => {
+            const ok = await act.run(resend, { message: (e) => authError(e) });
+            if (ok) setSent((n) => n + 1);
+          }}
+        >
+          Send it again
+        </Btn>
+        <Btn tone="ghost" size="lg" block onClick={onChange}>
+          Use a different email
+        </Btn>
+      </div>
+      <div role="status" aria-live="polite" className="auth-fine">
+        {sent > 0 && act.status !== "error" ? `Sent another link to ${email}.` : ""}
+      </div>
+      <ErrorLine>{act.error}</ErrorLine>
+      <DemoInbox kind={kind} />
+    </>
+  );
+}
+
+/* ---------- /verify ---------- */
+
+/** One consume per token, even when React StrictMode runs the effect twice. */
+const consuming = new Map<string, Promise<AuthResult>>();
+
+export function Verify() {
+  useTitle("Confirm your email");
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
+  const loc = useLocation();
+  const nav = useNavigate();
+  const signedIn = useSession((s) => !!s.token);
+  const me = useSession((s) => s.user);
+  const sentTo = (loc.state as { sent?: string } | null)?.sent ?? "";
+  const [state, setState] = useState<"working" | "error" | "form" | "inbox">(
+    token ? "working" : sentTo ? "inbox" : "form",
+  );
+  const [msg, setMsg] = useState("");
+  const [email, setEmail] = useState(sentTo || me?.email || "");
+  const act = useAction();
+
+  useEffect(() => {
+    if (!token) return;
+    let p = consuming.get(token);
+    if (!p) {
+      p = api("POST /v1/auth/verify", { body: { token } });
+      consuming.set(token, p);
+    }
+    let live = true;
+    p.then((r) => {
+      if (!live) return;
+      useSession.getState().setAuth(r);
+      nav("/start", { replace: true });
+    }).catch((e) => {
+      if (!live) return;
+      setMsg(
+        e instanceof HttpError && (e.code === "invalid_token" || e.code === "token_expired" || e.status === 400 || e.status === 404)
+          ? "This link was already used or has expired. Send yourself a new one."
+          : authError(e),
+      );
+      setState("error");
+    });
+    return () => {
+      live = false;
+    };
+  }, [token, nav]);
+
+  const resend = (to: string) =>
+    api("POST /v1/auth/verify/resend", { body: signedIn ? {} : { email: to } });
+
+  if (state === "working")
+    return (
+      <AuthFrame>
+        <Title>Confirming your email</Title>
+        <p className="lede" role="status">
+          <span className="m-spin inline" aria-hidden="true" /> Checking your
+          link. This takes a moment.
+        </p>
+      </AuthFrame>
+    );
+
+  if (state === "inbox")
+    return (
+      <AuthFrame
+        top={
+          <span className="auth-alt">
+            Already confirmed? <Link to="/login">Sign in</Link>
+          </span>
+        }
+      >
+        <Inbox
+          kind="verify"
+          email={email}
+          resend={() => resend(email)}
+          onChange={() => nav("/signup")}
+        />
+      </AuthFrame>
+    );
+
+  return (
+    <AuthFrame
+      top={
+        <Link to={signedIn ? "/chats" : "/login"} className="auth-alt">
+          {signedIn ? "Back to Mercury" : "Sign in"}
+        </Link>
+      }
+    >
+      <Title>{state === "error" ? "That link didn't work" : "Confirm your email"}</Title>
+      <p className="lede">
+        {state === "error"
+          ? msg
+          : "Enter the email you signed up with and we'll send a new link."}
+      </p>
       <form
         className="form-grid"
         noValidate
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!valid)
-            return setErr(
-              password.length < 8
-                ? "Use at least 8 characters for your password."
-                : "Check the fields above.",
-            );
-          setBusy(true);
-          setErr(null);
-          try {
-            const s = await api("POST /v1/auth/signup", {
-              body: {
-                display_name: name.trim(),
-                username: u,
-                password,
-                email: email.trim() || undefined,
-              },
-            });
-            useSession.getState().setSession(s);
-            nav("/start", { replace: true });
-          } catch (e2) {
-            setErr(authError(e2));
-            setBusy(false);
+          const to = email.trim().toLowerCase();
+          if (!signedIn && !EMAIL_RE.test(to))
+            return act.fail("Enter the email you signed up with.");
+          const ok = await act.run(() => resend(to), {
+            message: (er) => authError(er),
+            success: false,
+          });
+          if (ok) {
+            setEmail(to);
+            setState("inbox");
           }
         }}
       >
-        <label className="m-field">
-          <span>Name</span>
-          <input
-            className="m-input"
-            autoComplete="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Ava Chen"
-            autoFocus
-          />
-        </label>
-        <label className="m-field">
-          <span>Username</span>
-          <div className="m-input-wrap">
-            <span className="input-prefix">@</span>
-            <input
-              className="m-input with-prefix"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={u}
-              onChange={(e) => {
-                setTouched(true);
-                setUsername(e.target.value.toLowerCase().replace(/\s/g, "_"));
-              }}
-              aria-describedby="u-hint"
-            />
-            {avail === "ok" && (
-              <span
-                className="input-end"
-                style={{ color: "var(--ok)", paddingRight: 6 }}
-              >
-                <Check size={15} />
-              </span>
-            )}
-          </div>
-          <span
-            className="hint"
-            id="u-hint"
-            data-tone={hint[avail][1]}
-            aria-live="polite"
-          >
-            {hint[avail][0]}
-          </span>
-        </label>
-        <label className="m-field">
-          <span>Password</span>
-          <input
-            className="m-input"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-describedby="p-hint"
-          />
-          <span
-            className="hint"
-            id="p-hint"
-            data-tone={password && password.length < 8 ? "bad" : undefined}
-          >
-            {password.length >= 8
-              ? "Good"
-              : `At least 8 characters${password ? `, ${8 - password.length} more` : ""}.`}
-          </span>
-        </label>
-        <label className="m-field">
-          <span>
-            Email{" "}
-            <span className="m-faint" style={{ fontWeight: 400 }}>
-              optional
-            </span>
-          </span>
-          <input
-            className="m-input"
+        {!signedIn && (
+          <Field
+            label="Email"
             type="email"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="For password resets only"
+            autoFocusMe
           />
-        </label>
-        {err && (
-          <div className="error" role="alert">
-            {err}
-          </div>
         )}
+        <ErrorLine>{act.error}</ErrorLine>
+        <Btn type="submit" tone="primary" size="lg" block {...act.btn}>
+          Send a new link
+        </Btn>
+      </form>
+    </AuthFrame>
+  );
+}
+
+/* ---------- /forgot ---------- */
+
+export function Forgot() {
+  useTitle("Reset your password");
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const act = useAction();
+  const send = (to: string) =>
+    api("POST /v1/auth/password/forgot", { body: { email: to } });
+  return (
+    <AuthFrame
+      top={
+        <Link to="/login" className="auth-alt">
+          Back to sign in
+        </Link>
+      }
+    >
+      {sent ? (
+        <Inbox
+          kind="reset"
+          email={email}
+          resend={() => send(email)}
+          onChange={() => {
+            act.reset();
+            setSent(false);
+          }}
+        />
+      ) : (
+        <>
+          <Title>Reset your password</Title>
+          <p className="lede">
+            Enter the email on your account. We'll send a link to choose a new
+            password.
+          </p>
+          <form
+            className="form-grid"
+            noValidate
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const to = email.trim().toLowerCase();
+              if (!EMAIL_RE.test(to))
+                return act.fail("Enter the email on your account.");
+              const ok = await act.run(() => send(to), {
+                message: (er) => authError(er),
+                success: false,
+              });
+              if (ok) {
+                setEmail(to);
+                setSent(true);
+              }
+            }}
+          >
+            <Field
+              label="Email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={act.status === "error" ? act.error : null}
+              autoFocusMe
+            />
+            <Btn type="submit" tone="primary" size="lg" block {...act.btn}>
+              Send reset link
+            </Btn>
+          </form>
+        </>
+      )}
+    </AuthFrame>
+  );
+}
+
+/* ---------- /reset ---------- */
+
+export function Reset() {
+  useTitle("Choose a new password");
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
+  const nav = useNavigate();
+  const [pw, setPw] = useState("");
+  const [done, setDone] = useState(false);
+  const act = useAction();
+
+  if (!token)
+    return (
+      <AuthFrame>
+        <Title>This link is incomplete</Title>
+        <p className="lede">
+          The reset link is missing its code. Open it again from the email, or
+          request a new one.
+        </p>
+        <Btn tone="primary" size="lg" block onClick={() => nav("/forgot")} data-autofocus>
+          Request a new link
+        </Btn>
+      </AuthFrame>
+    );
+
+  if (done)
+    return (
+      <AuthFrame>
+        <Title>Password changed</Title>
+        <p className="lede">
+          You're signed out on every device, including this one. Sign in with
+          your new password.
+        </p>
         <Btn
-          type="submit"
           tone="primary"
           size="lg"
           block
-          busy={busy}
-          disabled={!valid}
+          onClick={() => nav("/login", { replace: true })}
+          data-autofocus
         >
-          Create account
+          Sign in
+        </Btn>
+      </AuthFrame>
+    );
+
+  return (
+    <AuthFrame>
+      <Title>Choose a new password</Title>
+      <form
+        className="form-grid"
+        noValidate
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (pw.length < 8)
+            return act.fail(
+              pw ? `Use at least 8 characters. ${8 - pw.length} more.` : "Choose a new password.",
+            );
+          const ok = await act.run(
+            () => api("POST /v1/auth/password/reset", { body: { token, password: pw } }),
+            { message: (er) => authError(er), success: false },
+          );
+          if (ok) {
+            useSession.getState().clear();
+            setDone(true);
+          }
+        }}
+      >
+        <PasswordField
+          label="New password"
+          autoComplete="new-password"
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          hint="At least 8 characters. Signing in again is needed on every device."
+          autoFocusMe
+        />
+        <ErrorLine>{act.error}</ErrorLine>
+        {act.error && /link/i.test(act.error) && (
+          <Link to="/forgot" className="field-link">
+            Request a new link
+          </Link>
+        )}
+        <Btn type="submit" tone="primary" size="lg" block {...act.btn}>
+          Set password
         </Btn>
       </form>
     </AuthFrame>
@@ -440,7 +925,7 @@ export function SignUp() {
 /* ---------- /start (first run) ---------- */
 
 export function Start() {
-  useTitle("Welcome · Mercury");
+  useTitle("Welcome");
   const nav = useNavigate();
   const user = useSession((s) => s.user);
   const { openCompose, openJoinDock, openCreateDock } = useMx();
@@ -505,252 +990,5 @@ export function Start() {
         </div>
       </div>
     </div>
-  );
-}
-
-/* ---------- /forgot, /reset, /verify ---------- */
-
-export function Forgot() {
-  useTitle("Reset password · Mercury");
-  const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [missing, setMissing] = useState(false);
-  const [dev, setDev] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <AuthFrame
-      top={
-        <Link to="/login" className="auth-alt">
-          Back to sign in
-        </Link>
-      }
-    >
-      <h1>Reset your password</h1>
-      {missing ? (
-        <p className="lede">
-          Password reset isn't set up on this server. Ask whoever runs it to
-          reset your account.
-        </p>
-      ) : sent ? (
-        <>
-          <p className="lede">
-            If an account uses {email.trim()}, a reset link is on its way. It
-            expires in an hour.
-          </p>
-          {dev && (
-            <Link
-              className="m-btn m-btn-secondary m-btn-lg m-btn-block"
-              to={`/reset?token=${encodeURIComponent(dev)}`}
-            >
-              Open the reset link (demo)
-            </Link>
-          )}
-        </>
-      ) : (
-        <form
-          className="form-grid"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            setErr(null);
-            try {
-              const r = await apiRaw<{ dev_token?: string }>(
-                "POST /v1/auth/forgot-password",
-                { body: { email: email.trim().toLowerCase() } },
-              );
-              setDev(r?.dev_token ?? null);
-              setSent(true);
-            } catch (e2) {
-              if (isMissingRoute(e2)) setMissing(true);
-              else setErr(authError(e2));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <p className="lede" style={{ margin: 0 }}>
-            Enter the email on your account and we'll send a link.
-          </p>
-          <label className="m-field">
-            <span>Email</span>
-            <input
-              className="m-input"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoFocus
-            />
-          </label>
-          {err && (
-            <div className="error" role="alert">
-              {err}
-            </div>
-          )}
-          <Btn
-            type="submit"
-            tone="primary"
-            size="lg"
-            block
-            busy={busy}
-            disabled={!/.+@.+\..+/.test(email)}
-          >
-            Send reset link
-          </Btn>
-        </form>
-      )}
-    </AuthFrame>
-  );
-}
-
-export function Reset() {
-  useTitle("New password · Mercury");
-  const [params] = useSearchParams();
-  const token = params.get("token") ?? "";
-  const nav = useNavigate();
-  const [pw, setPw] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <AuthFrame>
-      <h1>{done ? "Password changed" : "Choose a new password"}</h1>
-      {!token ? (
-        <p className="lede">
-          This link is missing its token.{" "}
-          <Link to="/forgot">Request a new one</Link>.
-        </p>
-      ) : done ? (
-        <>
-          <p className="lede">
-            You've been signed out everywhere else. Sign in with your new
-            password.
-          </p>
-          <Btn
-            tone="primary"
-            size="lg"
-            block
-            onClick={() => nav("/login", { replace: true })}
-          >
-            Sign in
-          </Btn>
-        </>
-      ) : (
-        <form
-          className="form-grid"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            setErr(null);
-            try {
-              await apiRaw("POST /v1/auth/reset-password", {
-                body: { token, password: pw },
-              });
-              useSession.getState().clear();
-              setDone(true);
-            } catch (e2) {
-              setErr(authError(e2));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <label className="m-field">
-            <span>New password</span>
-            <input
-              className="m-input"
-              type="password"
-              autoComplete="new-password"
-              value={pw}
-              onChange={(e) => setPw(e.target.value)}
-              autoFocus
-            />
-            <span className="hint">At least 8 characters.</span>
-          </label>
-          {err && (
-            <div className="error" role="alert">
-              {err}
-            </div>
-          )}
-          <Btn
-            type="submit"
-            tone="primary"
-            size="lg"
-            block
-            busy={busy}
-            disabled={pw.length < 8}
-          >
-            Set password
-          </Btn>
-        </form>
-      )}
-    </AuthFrame>
-  );
-}
-
-export function Verify() {
-  useTitle("Verify email · Mercury");
-  const [params] = useSearchParams();
-  const token = params.get("token") ?? "";
-  const signedIn = useSession((s) => !!s.token);
-  const [state, setState] = useState<
-    "working" | "ok" | "error" | "idle" | "sent" | "missing"
-  >(token ? "working" : "idle");
-  const [msg, setMsg] = useState("");
-  useEffect(() => {
-    if (!token) return;
-    apiRaw("POST /v1/auth/verify-email", { body: { token } })
-      .then(() => setState("ok"))
-      .catch((e) => {
-        if (isMissingRoute(e)) return setState("missing");
-        setMsg(authError(e));
-        setState("error");
-      });
-  }, [token]);
-  const title = {
-    working: "Verifying",
-    ok: "Email verified",
-    error: "That link didn't work",
-    idle: "Verify your email",
-    sent: "Check your inbox",
-    missing: "Not available",
-  }[state];
-  return (
-    <AuthFrame>
-      <h1>{title}</h1>
-      {state === "ok" && (
-        <p className="lede">
-          Thanks. You can use this email to reset your password.
-        </p>
-      )}
-      {state === "error" && <p className="lede">{msg}</p>}
-      {state === "missing" && (
-        <p className="lede">Email verification isn't set up on this server.</p>
-      )}
-      {state === "sent" && (
-        <p className="lede">We sent a new link. It expires in 24 hours.</p>
-      )}
-      {state === "idle" && signedIn && (
-        <Btn
-          tone="primary"
-          size="lg"
-          block
-          onClick={() =>
-            apiRaw("POST /v1/auth/resend-verification", { body: {} })
-              .then(() => setState("sent"))
-              .catch((e) => {
-                setMsg(authError(e));
-                setState(isMissingRoute(e) ? "missing" : "error");
-              })
-          }
-        >
-          Send a new link
-        </Btn>
-      )}
-      <Link to={signedIn ? "/chats" : "/login"} className="auth-alt">
-        {signedIn ? "Back to Mercury" : "Sign in"}
-      </Link>
-    </AuthFrame>
   );
 }

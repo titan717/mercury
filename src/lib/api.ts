@@ -16,9 +16,19 @@ export type ResOf<K extends RouteKey> = Routes[K] extends { res: infer R } ? R :
 
 let tokenGetter: () => string | null = () => null;
 let onUnauthorized: () => void = () => {};
-export function configureApi(opts: { getToken: () => string | null; onUnauthorized: () => void }) {
+let refresher: () => Promise<string | null> = async () => null;
+/**
+ * Wire the client to the session store. `refresh` performs the single-flight POST /v1/auth/refresh
+ * and resolves the new access token, or null when the session is gone.
+ */
+export function configureApi(opts: {
+  getToken: () => string | null;
+  onUnauthorized: () => void;
+  refresh?: () => Promise<string | null>;
+}) {
   tokenGetter = opts.getToken;
   onUnauthorized = opts.onUnauthorized;
+  if (opts.refresh) refresher = opts.refresh;
 }
 
 export interface CallOpts<K extends RouteKey> {
@@ -53,6 +63,9 @@ export function apiRaw<T>(route: string, opts: RawOpts = {}): Promise<T> {
   }) as Promise<T>;
 }
 
+/** Auth calls that must never trigger a refresh-and-retry (they are how you get a token). */
+const NO_RETRY = /^\/v1\/auth\/(login|signup|refresh|logout|verify|password\/(forgot|reset))\b/;
+
 async function request(method: string, rawPath: string, opts: RawOpts): Promise<unknown> {
   let path: string = rawPath;
   for (const [k, v] of Object.entries(opts.params ?? {})) path = path.replace(`:${k}`, encodeURIComponent(v));
@@ -64,8 +77,40 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
     const s = qs.toString();
     if (s) path += `?${s}`;
   }
+  return withRefresh(path, tokenGetter(), (t) => send(method, path, opts, t), refresher, onUnauthorized);
+}
 
-  // Mock mode: every call is answered from the in-memory demo database.
+/**
+ * On a 401 with a token: one refresh (callers share it, see refreshSession), then retry once.
+ * No new token, or a second 401, signs out. Exported for tests.
+ */
+export async function withRefresh<T>(
+  path: string,
+  token: string | null,
+  call: (token: string | null) => Promise<T>,
+  refresh: () => Promise<string | null>,
+  signOut: () => void,
+): Promise<T> {
+  try {
+    return await call(token);
+  } catch (e) {
+    if (!(e instanceof HttpError) || e.status !== 401 || !token || NO_RETRY.test(path)) throw e;
+    const next = await refresh();
+    if (!next) {
+      signOut();
+      throw e;
+    }
+    try {
+      return await call(next);
+    } catch (e2) {
+      if (e2 instanceof HttpError && e2.status === 401) signOut();
+      throw e2;
+    }
+  }
+}
+
+async function send(method: string, path: string, opts: RawOpts, token: string | null): Promise<unknown> {
+  // Demo sandbox: every call is answered from the in-memory database, same contract.
   if (USE_MOCKS) {
     try {
       return await mockRequest(method, path, { body: opts.body });
@@ -76,13 +121,7 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
   }
 
   const headers: Record<string, string> = {};
-  const token = tokenGetter();
   if (token) headers.Authorization = `Bearer ${token}`;
-  // Double-submit CSRF token (readable cookie) for cookie-authenticated mutations.
-  if (method !== "GET" && method !== "HEAD") {
-    const csrf = document.cookie.match(/(?:^|;\s*)secrets_csrf=([^;]+)/)?.[1];
-    if (csrf) headers["x-csrf-token"] = decodeURIComponent(csrf);
-  }
   let body: BodyInit | undefined;
   if (opts.body instanceof FormData) body = opts.body;
   else if (opts.body !== undefined && method !== "GET") {
@@ -95,9 +134,8 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
     markServerDown(`Can't connect to ${API_URL}`);
-    throw new HttpError(0, "network", "Can't reach Secrets right now. Check your connection.");
+    throw new HttpError(0, "network", "Can't reach the server. Check your connection and try again.");
   }
-  if (res.status === 401 && token) onUnauthorized();
   if (!res.ok) {
     let err: Partial<ApiError> = {};
     try {
@@ -105,9 +143,15 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
     } catch {
       /* ignore */
     }
-    throw new HttpError(res.status, err.error ?? "http_error", err.message ?? `Request failed (${res.status})`);
+    const retryAfter = Number(res.headers.get("retry-after") ?? "");
+    throw new HttpError(
+      res.status,
+      err.error ?? "http_error",
+      err.message ?? `Request failed (${res.status})`,
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+    );
   }
-  if (res.status === 204) return undefined;
+  if (res.status === 204 || res.headers.get("content-length") === "0") return undefined;
   const ct = res.headers.get("content-type") ?? "";
   if (ct.includes("application/json")) return await res.json();
   return await res.blob();
@@ -116,5 +160,5 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
 export function errorMessage(e: unknown): string {
   if (e instanceof HttpError) return e.message;
   if (e instanceof Error) return e.message;
-  return "Something went wrong";
+  return "Something went wrong. Try again.";
 }
