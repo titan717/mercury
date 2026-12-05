@@ -52,3 +52,24 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | A bare form on the sky backdrop. | Nothing said what Mercury is. |
 | 1 | 1.6 | Glass form card next to a scene: three voxel blocks (people, chat, agents) bobbing on a grid island, a short conversation that arrives one bubble at a time with a typing indicator, and a gentle pointer parallax. Phones get a three-block crown above the card. Errors shake, inputs lift on focus, the demo option slides its arrow. | The scene is the same on every auth page; signup could show the username preview inside it. |
+
+## Onboarding
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | One "Start" card with two buttons. | Nothing to learn, nothing saved. |
+| 1 | 1.6 | Six-step flow with a block progress track, direction-aware slides, live avatar preview with tone swatches and status ideas, goal toggles, pace radio cards wired to settings, inline AI key, tailored next steps. Resumable per user, Esc finishes later. | No illustration per step beyond the cube trio; Home does not yet offer "pick up where you left off". |
+
+## Agent run detail
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Flat bordered tool rows, raw JSON on expand, a plain "Allow it?" line. | Hard to follow what happened. |
+| 1 | 1.6 | Phase pill and block step meter, dotted timeline with tone cubes per tool kind, pop-in checks, approval card with readable fields and Allow once, readable "asked with / came back with" detail, rose error card, footer chips. | Reasoning panel still plain; no per-step timing. |
+
+## Landing page
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Dark Ember page, unrelated to the new app look. | Two identities. |
+| 1 | 1.6 | Full Voxel Serenity rebuild: hero island of hop-on-press SVG blocks with three live cards and parallax; demos for messages, Docks, agent run, agent picker with the real script, pace and changelog; one closing card with a copyable self-host command. | Island is mostly covered on phones; no scroll-linked storytelling yet; needs real-device motion tuning. |

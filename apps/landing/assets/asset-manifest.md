@@ -2,11 +2,9 @@
 
 | File | Source | Use |
 | --- | --- | --- |
-| `public/logo-mark.webp` | Copied from the repo's `public/brand` | Nav, socket, footer mark |
-| `public/favicon.svg`, `public/favicon-32.png` | Made from the Mercury mark | Browser tab |
-| `public/fonts/general-sans-*.woff2` | General Sans by Indian Type Foundry (Fontshare, free licence) | Body text |
-| `@fontsource-variable/bricolage-grotesque` | Google Fonts via Fontsource (OFL) | Display type |
-| `@fontsource-variable/jetbrains-mono` | Google Fonts via Fontsource (OFL) | Mono labels and terminals |
-| `public/engine.wasm` | Built from `engine/` | Hero 3D orbit |
+| `public/favicon.svg` | Mercury voxel cube in the app's violet | Browser tab |
+| `@fontsource-variable/plus-jakarta-sans` | Google Fonts via Fontsource (OFL) | All text, same as the app |
+| `src/parts/Px.tsx` | Copy of the app's voxel icon set | Every icon on the page |
+| `src/parts/Voxel.tsx` | Drawn in code (SVG) | Hero and closing islands |
 
-No app screenshots are used: they still show older branding and the mascot. Every product view on the page is a live recreation.
+No screenshots or stock images. Every product view on the page is a live recreation built from the app's own data files.

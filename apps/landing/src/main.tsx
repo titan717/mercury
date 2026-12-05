@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./site.css";
 import { App } from "./App";
 import { IN_APP } from "./lib/site";

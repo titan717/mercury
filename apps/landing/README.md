@@ -1,8 +1,10 @@
 # Mercury landing page
 
-The public page for Mercury, in the same dark Ember look as the app. Every section is a
-working demo rather than a picture: you can send a message, switch Dock channels, approve
-a Grace tool call and open a command palette with Ctrl/⌘ K. The page is served by the app at `/welcome/`.
+The public page for Mercury, in the same Voxel Serenity look as the app: a soft lilac sky,
+frosted cards, pastel voxel blocks and springy motion. Every section is a working demo:
+the hero island's blocks hop when you poke them, you can write back to Maya, switch Dock
+channels, approve an agent step, pick coding agents and download the real setup script,
+and try the three notification paces. The page is served by the app at `/welcome/`.
 
 ```bash
 cd apps/landing
@@ -15,12 +17,13 @@ npm run build    # dist/
 
 | File | What it does |
 | --- | --- |
-| `src/App.tsx` | Nav, hero, feature sections, Lenis smooth scroll, reveal observer |
-| `src/parts/AppWindow.tsx` | The hero window: a scripted conversation that types, sends, reads and reacts |
-| `src/parts/Demos.tsx` | `TryMessage` (real composer), `DockDemo` (channels and invite link), `GraceDemo` (agent run with approval) |
-| `src/parts/More.tsx` | Keyboard section with a live palette, changelog teaser, self-host command |
-| `src/lib/hooks.ts` | In-view, tilt, magnetic buttons and typing helpers |
-| `src/site.css` | Tokens shared with `src/m/m.css`, all motion, reduced-motion fallbacks |
+| `src/App.tsx` | Nav, hero, feature rows, workshop, pace, changelog, closing card, Lenis scroll |
+| `src/parts/Hero.tsx` | Hero island with three live floating cards and pointer parallax |
+| `src/parts/Voxel.tsx` | SVG isometric `Cube` and `Island` (painter-sorted blocks that hop on press) |
+| `src/parts/Demos.tsx` | `TryMessage`, `DockDemo`, `AgentDemo`, `AgentPicker`, `PaceDemo`, `ChangelogList` |
+| `src/parts/Px.tsx` | Copy of the app's 7x7 voxel icon set (`src/m/px.tsx`) |
+| `src/lib/hooks.ts` | In-view, magnetic buttons and typing helpers |
+| `src/site.css` | Tokens shared with `src/m/m.css` and `voxel.css`, all motion, reduced-motion fallbacks |
 
-The changelog teaser reads `src/lib/changelogData.ts` from the app, so the page and the
-in-app changelog always show the same entries.
+The changelog reads `src/lib/changelogData.ts` and the agent picker reads
+`src/lib/agents/installers.ts` from the app, so the page always matches what ships.
