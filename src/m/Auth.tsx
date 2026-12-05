@@ -1,18 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Link,
   useLocation,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  ChevronRight,
-  Hash,
-  Link2,
-  Search,
-} from "lucide-react";
 import { api, apiRaw } from "../lib/api";
 import { authError } from "../lib/authErrors";
 import { isMissingRoute, useIsMissing } from "../lib/missing";
@@ -20,6 +12,7 @@ import { useSession } from "../stores/session";
 import { USE_MOCKS } from "../config";
 import { Btn, Mark, useTitle } from "./kit";
 import { useMx } from "./state";
+import { Px } from "./px";
 
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
 
@@ -30,28 +23,42 @@ export function AuthFrame({
   children: ReactNode;
   top?: ReactNode;
 }) {
+  const scene = useRef<HTMLDivElement>(null);
+  // Gentle parallax: the scene leans a few pixels toward the pointer. No re-renders.
+  const lean = (e: React.PointerEvent) => {
+    const el = scene.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    el.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
   return (
-    <div className="mx m-auth">
+    <div className="mx m-auth" onPointerMove={lean}>
       <main className="auth-frame">
         <div className="m-auth-top">
-          <Link
-            to="/hello"
-            className="brand"
-            style={{ flex: "none" }}
-            aria-label="Mercury home"
-          >
+          <Link to="/hello" className="brand" style={{ flex: "none" }} aria-label="Mercury home">
             <Mark size={20} />
             Mercury
           </Link>
           {top}
         </div>
-        <div className="m-auth-card">{children}</div>
+        <div className="auth-stage">
+          <div className="auth-mini" aria-hidden>
+            <span className="as-block" data-tone="peach" style={{ ["--d" as string]: "-1.8s" }}>
+              <Px name="people" size={18} />
+            </span>
+            <span className="as-block" data-tone="lilac" style={{ ["--d" as string]: "0s" }}>
+              <Px name="chat" size={18} />
+            </span>
+            <span className="as-block" data-tone="mint" style={{ ["--d" as string]: "-3.4s" }}>
+              <Px name="code" size={18} />
+            </span>
+          </div>
+          <div className="m-auth-card">{children}</div>
+          <AuthScene ref={scene} />
+        </div>
         <footer className="auth-foot">
-          <span>
-            {USE_MOCKS
-              ? "Demo server · data stays in this tab"
-              : "Messages are stored on your Mercury server"}
-          </span>
+          <span>{USE_MOCKS ? "Demo server · data stays in this tab" : "Messages are stored on your Mercury server"}</span>
           <span>
             <a href={`${import.meta.env.BASE_URL}welcome/`}>About Mercury</a>
           </span>
@@ -60,6 +67,52 @@ export function AuthFrame({
     </div>
   );
 }
+
+const BUBBLES = [
+  { who: "Maya", tone: "rose", text: "Morning. New palette is in #design." },
+  { who: "Agent", tone: "mint", text: "Tests pass. Want me to open the PR?" },
+  { who: "Noah", tone: "sky", text: "No rush, look whenever you're ready." },
+] as const;
+
+/** Right-hand scene: three voxel blocks for people, docks and agents with a soft conversation floating above. */
+const AuthScene = forwardRef<HTMLDivElement>(function AuthScene(_, ref) {
+  return (
+    <div className="auth-scene" ref={ref} aria-hidden>
+      <div className="as-glow" />
+      <div className="as-bubbles">
+        {BUBBLES.map((b, i) => (
+          <div key={b.who} className="as-bubble" data-tone={b.tone} style={{ ["--i" as string]: i }}>
+            <span className="as-who">{b.who.charAt(0)}</span>
+            <span>
+              <b>{b.who}</b>
+              {b.text}
+            </span>
+          </div>
+        ))}
+        <div className="as-typing" style={{ ["--i" as string]: 3 }}>
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+      <div className="as-island">
+        <span className="as-block" data-tone="lilac" style={{ ["--d" as string]: "0s", ["--z" as string]: 1 }}>
+          <Px name="chat" size={30} />
+        </span>
+        <span className="as-block" data-tone="peach" style={{ ["--d" as string]: "-1.8s", ["--z" as string]: 0.6 }}>
+          <Px name="people" size={30} />
+        </span>
+        <span className="as-block" data-tone="mint" style={{ ["--d" as string]: "-3.4s", ["--z" as string]: 1.4 }}>
+          <Px name="code" size={30} />
+        </span>
+        <span className="as-chip" data-tone="sky" style={{ ["--d" as string]: "-0.6s" }} />
+        <span className="as-chip" data-tone="rose" style={{ ["--d" as string]: "-2.2s" }} />
+        <span className="as-shadow" />
+      </div>
+      <p className="as-caption">Your people, your docks and your agents. Take it at your own pace.</p>
+    </div>
+  );
+});
 
 function useAfterAuth() {
   const nav = useNavigate();
@@ -122,14 +175,14 @@ export function Hello() {
             onClick={() => void demo()}
             disabled={busy}
           >
-            <ArrowRight />
+            <span className="cube sm" data-tone="mint"><Px name="play" size={14} bevel={false} /></span>
             <span className="row-main">
               <b>{busy ? "Opening the demo" : "Try the demo"}</b>
               <span>
                 Sign in as Ava with sample chats and docks. Nothing is saved.
               </span>
             </span>
-            <ChevronRight className="m-chev" />
+            <Px name="arrow" size={14} bevel={false} className="m-chev" />
           </button>
         </>
       )}
@@ -371,7 +424,7 @@ export function SignUp() {
                 className="input-end"
                 style={{ color: "var(--ok)", paddingRight: 6 }}
               >
-                <Check size={15} />
+                <Px name="check" size={14} bevel={false} />
               </span>
             )}
           </div>
@@ -467,38 +520,38 @@ export function Start() {
             className="start-opt"
             onClick={() => go(openCompose)}
           >
-            <Search />
+            <span className="cube sm" data-tone="sky"><Px name="search" size={14} bevel={false} /></span>
             <span className="row-main">
               <b>Message someone</b>
               <span>Find a person by name or @username.</span>
             </span>
-            <ChevronRight className="m-chev" />
+            <Px name="arrow" size={14} bevel={false} className="m-chev" />
           </button>
           <button
             type="button"
             className="start-opt"
             onClick={() => go(openJoinDock)}
           >
-            <Link2 />
+            <span className="cube sm" data-tone="peach"><Px name="link" size={14} bevel={false} /></span>
             <span className="row-main">
               <b>Join your team's dock</b>
               <span>Paste an invite link someone sent you.</span>
             </span>
-            <ChevronRight className="m-chev" />
+            <Px name="arrow" size={14} bevel={false} className="m-chev" />
           </button>
           <button
             type="button"
             className="start-opt"
             onClick={() => go(openCreateDock)}
           >
-            <Hash />
+            <span className="cube sm" data-tone="lilac"><Px name="hash" size={14} bevel={false} /></span>
             <span className="row-main">
               <b>Start a dock</b>
               <span>
                 A shared space with channels for your team or community.
               </span>
             </span>
-            <ChevronRight className="m-chev" />
+            <Px name="arrow" size={14} bevel={false} className="m-chev" />
           </button>
         </div>
         <div style={{ marginTop: 20 }}>

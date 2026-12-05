@@ -124,7 +124,8 @@ Agents → Plugins (`/ai/plugins`) connects the outside world. Every part runs o
 (sky, mint, peach, rose, lilac). One deep violet (`#6a4cf0`) marks the next action. Type is Plus
 Jakarta Sans and JetBrains Mono on an 8px grid. Buttons press down like keys, and motion is springy,
 150–450ms and fully reduced under `prefers-reduced-motion`. Tap targets are at least 44px and text
-meets WCAG AA. Details in [docs/MERCURY-APP.md](docs/MERCURY-APP.md) and [cook/BRIEF.md](cook/BRIEF.md).
+meets WCAG AA. Every screen (Home, Messages, Docks, Activity, Calls, Agents, Plugins, Settings and
+sign-in) opens with the same glass hero and voxel art, so the app reads as one place. Details in [docs/MERCURY-APP.md](docs/MERCURY-APP.md) and [cook/BRIEF.md](cook/BRIEF.md).
 
 ## Security
 

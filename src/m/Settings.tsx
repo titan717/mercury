@@ -1,7 +1,6 @@
 import { appUrl } from "../root";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { Download, LogOut, Monitor, Smartphone } from "lucide-react";
 import { api, apiRaw, errorMessage } from "../lib/api";
 import { authError } from "../lib/authErrors";
 import { isMissingRoute } from "../lib/missing";
@@ -11,16 +10,17 @@ import { toast } from "../stores/toast";
 import { ENV_URLS, USE_MOCKS, ENV_USE_MOCKS } from "../config";
 import { useChangelog } from "../lib/changelog";
 import { Avatar, Btn, Dialog, Toggle, shortWhen, useTitle } from "./kit";
+import { Px, type PxName } from "./px";
 
 const SECTIONS = [
-  ["profile", "Profile"],
-  ["account", "Account"],
-  ["devices", "Devices"],
-  ["preferences", "Preferences"],
-  ["notifications", "Notifications"],
-  ["privacy", "Privacy"],
-  ["server", "Server"],
-] as const;
+  ["profile", "Profile", "user", "How you show up to everyone else.", "lilac"],
+  ["account", "Account", "key", "Username, email, password and your data.", "sky"],
+  ["devices", "Devices", "shield", "Where you're signed in right now.", "mint"],
+  ["preferences", "Preferences", "settings", "Small things that make Mercury feel like yours.", "peach"],
+  ["notifications", "Notifications", "bell", "What can reach you, and when it should wait.", "rose"],
+  ["privacy", "Privacy", "eye", "Who sees what about you.", "lilac"],
+  ["server", "Server", "terminal", "Which Mercury server this app talks to.", "sky"],
+] as const satisfies readonly (readonly [string, string, PxName, string, string])[];
 type Section = (typeof SECTIONS)[number][0];
 
 export function useSignOut() {
@@ -39,36 +39,74 @@ export function useSignOut() {
 export function SettingsScreen() {
   const { section } = useParams();
   const s = (section ?? "profile") as Section;
-  const label = SECTIONS.find(([k]) => k === s)?.[1];
-  useTitle(label ? `${label} · Settings` : "Settings");
+  const cur = SECTIONS.find(([k]) => k === s);
+  useTitle(cur ? `${cur[1]} · Settings` : "Settings");
   const clUnseen = useChangelog((st) => st.unseen);
-  if (!label) return <Navigate to="/settings/profile" replace />;
+  const user = useSession((st) => st.user);
+  if (!cur) return <Navigate to="/settings/profile" replace />;
   return (
-    <div className="m-page">
-      <div className="page-inner">
-        <h1 className="m-page-title">Settings</h1>
-        <nav className="m-settings-nav" aria-label="Settings sections">
-          {SECTIONS.map(([k, l]) => (
-            <Link
-              key={k}
-              to={`/settings/${k}`}
-              aria-current={k === s ? "page" : undefined}
-            >
-              {l}
+    <div className="m-page vx-page">
+      <div className="set-shell">
+        <aside className="set-rail">
+          {user && (
+            <Link to="/settings/profile" className="set-me">
+              <span className="set-me-cover" aria-hidden />
+              <Avatar user={user} size={52} />
+              <span className="set-me-name">
+                <strong>{user.display_name}</strong>
+                <span className="m-mono">@{user.username}</span>
+              </span>
             </Link>
-          ))}
-          <Link to="/changelog" className="set-cl">
-            Changelog
-            {clUnseen > 0 && <span className="cl-dot" aria-label="New changes" />}
-          </Link>
-        </nav>
-        {s === "profile" && <Profile />}
-        {s === "account" && <Account />}
-        {s === "devices" && <Devices />}
-        {s === "preferences" && <Preferences />}
-        {s === "notifications" && <Notifications />}
-        {s === "privacy" && <Privacy />}
-        {s === "server" && <Server />}
+          )}
+          <nav className="set-nav" aria-label="Settings sections">
+            {SECTIONS.map(([k, l, icon, , tone], i) => (
+              <Link
+                key={k}
+                to={`/settings/${k}`}
+                aria-current={k === s ? "page" : undefined}
+                data-tone={tone}
+                style={{ ["--i" as string]: i }}
+              >
+                <span className="set-nav-ic" aria-hidden>
+                  <Px name={icon} size={15} bevel={false} />
+                </span>
+                {l}
+              </Link>
+            ))}
+            <span className="set-nav-sep" aria-hidden />
+            <Link to="/ai/plugins" data-tone="mint">
+              <span className="set-nav-ic" aria-hidden>
+                <Px name="plug" size={15} bevel={false} />
+              </span>
+              Plugins
+            </Link>
+            <Link to="/changelog" data-tone="peach">
+              <span className="set-nav-ic" aria-hidden>
+                <Px name="doc" size={15} bevel={false} />
+              </span>
+              Changelog
+              {clUnseen > 0 && <span className="cl-dot" aria-label="New changes" />}
+            </Link>
+          </nav>
+        </aside>
+        <main className="set-main" key={s}>
+          <header className="set-head" data-tone={cur[4]}>
+            <span className="cube" data-tone={cur[4]} aria-hidden>
+              <Px name={cur[2]} size={20} />
+            </span>
+            <div>
+              <h1>{cur[1]}</h1>
+              <p>{cur[3]}</p>
+            </div>
+          </header>
+          {s === "profile" && <Profile />}
+          {s === "account" && <Account />}
+          {s === "devices" && <Devices />}
+          {s === "preferences" && <Preferences />}
+          {s === "notifications" && <Notifications />}
+          {s === "privacy" && <Privacy />}
+          {s === "server" && <Server />}
+        </main>
       </div>
     </div>
   );
@@ -251,12 +289,12 @@ function Account() {
           sub="Profile, conversations, docks and notes as JSON."
         >
           <Btn onClick={() => void exportData()}>
-            <Download /> Export
+            <Px name="download" size={14} /> Export
           </Btn>
         </Row>
         <Row title="Sign out" sub="Sign out on this device.">
           <Btn onClick={() => void signOut()}>
-            <LogOut /> Sign out
+            <Px name="logout" size={14} /> Sign out
           </Btn>
         </Row>
       </div>
@@ -462,10 +500,11 @@ function Devices() {
         {list === null && <Row title="Loading" />}
         {list?.map((d) => {
           const mobile = /iPhone|Android|Mobile/.test(d.user_agent ?? "");
-          const Icon = mobile ? Smartphone : Monitor;
           return (
             <div className="set-row" key={d.device_id}>
-              <Icon size={18} className="m-faint" />
+              <span className="cube sm" data-tone={d.current ? "mint" : "lilac"} aria-hidden>
+                <Px name={mobile ? "phone" : "frame"} size={15} bevel={false} />
+              </span>
               <div className="row-main">
                 <b>
                   {deviceName(d.user_agent)}{" "}

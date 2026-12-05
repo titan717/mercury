@@ -24,3 +24,31 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | 0 | 1.3 | Line icons, a plain lobby, no way to install agents or connect GitHub or a phone outside a settings dialog. | No identity, no plugins. |
 | 1 | 1.6 | Pixel icons across runs; lobby with floating agent tiles and three plugin shortcut cards; pinned Plugins row with live LEDs; new `/ai/plugins` with a hero tower that lights up per connection, status chips, a sliding tab block, voxel agent cards that tilt on hover and pop a check when picked, a packing download animation, a sticky tray listing bundled packages, GitHub token flow with shake-on-error and staggered repos, Android stage with a pulsing cable, phone glow, device facts, AntiGem launch and a shell. | Run detail (steps, tool rows) still in the old flat style; lobby shop cards could show real install state; the Android stage needs a real-device pass. |
 | 2 | 1.9 | Fixed mobile overflow from long commands, made the chips compact on phones, made the tray sticky only once something is picked, and gave the arrow glyphs a chevron head so they stop reading as "+". | Run timeline restyle; hover timing check on touch devices. |
+
+## Docks
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Generic grid of flat cards, line icons, plain search. | No identity. |
+| 1 | 1.6 | Hero with a floating dock island built from your docks, at-a-glance stats, tone-tinted cards with a voxel cover grid and a lifted initial cube that tilts on hover, a springy Join that pops green, a pill search, pixel icons. Dock detail has a badge card and channel pills with tinted hash cubes, and a friendly "pick a channel" scene. | Dock detail auto-opens the first channel so the pick scene is rarely seen on desktop; no stacked member avatars yet (API returns counts only). |
+
+## Activity and Calls
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Title, segmented control and a lined list. | Flat, no hierarchy between unread and read. |
+| 1 | 1.6 | Bell hero that rings while something is unread, unread summary pills, the sliding Plugins tab block with per-tab counts, cards with tinted kind badges, unread LEDs, hover tools that fade over the time, a soft slide-out on remove, sticky day pills. Calls gets the same hero, stats and an empty scene. | Remove is hover-only, so phones can only open and mark read; call history needs a real device pass. |
+
+## Settings
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Text tabs above plain bordered rows. | Looked like a form, not a place. |
+| 1 | 1.6 | Profile card with a pastel cover, icon nav rail (chips on phones) with tinted cubes, Plugins and Changelog links, a tinted section header per page, glass cards, a chunkier voxel toggle whose knob stretches as you press, device rows with cubes and a "This device" pill. Demo mode now lists devices. | Profile form repeats the rail card; no avatar upload preview. |
+
+## Sign in, sign up, hello, reset
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | A bare form on the sky backdrop. | Nothing said what Mercury is. |
+| 1 | 1.6 | Glass form card next to a scene: three voxel blocks (people, chat, agents) bobbing on a grid island, a short conversation that arrives one bubble at a time with a typing indicator, and a gentle pointer parallax. Phones get a three-block crown above the card. Errors shake, inputs lift on focus, the demo option slides its arrow. | The scene is the same on every auth page; signup could show the username preview inside it. |

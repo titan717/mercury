@@ -27,6 +27,10 @@ import {
 } from "./db";
 import { featureRoute } from "./features";
 
+let mockDevices:
+  | { device_id: string; user_agent: string | null; created_at: string; last_seen_at: string; current: boolean }[]
+  | null = null;
+
 interface Opts {
   body?: unknown;
   query?: Record<string, unknown>;
@@ -152,6 +156,23 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
       db.me = user.id;
       saveDB();
       return { token: "mock-session", user, device_id: "d_demo" } satisfies Session;
+    }
+
+    // Devices list for Settings → Devices. Demo devices live in memory for the tab.
+    if (action === "sessions") {
+      requireSession();
+      const now = Date.now();
+      const iso = (min: number) => new Date(now - min * 60_000).toISOString();
+      mockDevices ??= [
+        { device_id: "d_demo", user_agent: navigator.userAgent, created_at: iso(60 * 24 * 3), last_seen_at: iso(0), current: true },
+        { device_id: "d_phone", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1", created_at: iso(60 * 24 * 20), last_seen_at: iso(95), current: false },
+        { device_id: "d_studio", user_agent: "Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0", created_at: iso(60 * 24 * 41), last_seen_at: iso(60 * 26), current: false },
+      ];
+      if (m === "GET") return mockDevices;
+      if (m === "DELETE" && seg[3]) {
+        mockDevices = mockDevices.filter((d) => d.device_id !== seg[3]);
+        return { ok: true as const };
+      }
     }
 
     if (m === "POST" && action === "logout") {

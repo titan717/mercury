@@ -52,15 +52,18 @@ Type: Plus Jakarta Sans Variable for UI and titles, JetBrains Mono for machine t
 
 | Flow | Path | Activation |
 | --- | --- | --- |
-| Create account / sign in | `/signup`, `/login` (username or email) | session |
+| Create account / sign in | `/signup`, `/login` (username or email): glass form beside a voxel scene with arriving bubbles and pointer parallax | session |
 | Home | `/home`: greeting, quick tiles, resume, agent runs, docks, changelog | first action |
 | Message | `/chats`, `/chats/:id`: list, bubbles, reply, react, composer | message sent |
-| Docks | `/docks`, `/docks/:id/:channel` | joined or created |
+| Docks | `/docks`: hero island, tinted dock cards, Join pop, discover search; `/docks/:id/:channel`: badge card and channel pills | joined or created |
 | Agents | `/ai`, `/ai/:id`: lobby with floating agent tiles, starters, plugin shortcuts; runs with streamed reasoning, tool rows with Allow/Deny, effort, stop, regenerate | first run |
 | Plugins | `/ai/plugins?tab=agents\|github\|android`: coding-agent setup scripts, GitHub token connect, Android over WebUSB ADB | agent installed / account or phone connected |
-| Activity | `/activity` | caught up |
+| Activity | `/activity`: ringing bell hero, unread pills, sliding filter tabs with counts, kind-badged cards, hover tools, slide-out remove | caught up |
+| Calls | `/calls`: hero, talk-time stats, redial cubes | call placed |
 | Changelog | `/changelog` | seen |
-| Settings | `/settings/:section` | saved |
+| Settings | `/settings/:section`: profile card, icon nav rail (chips on phones), tinted section header, glass cards, voxel toggles | saved |
+
+Screen styles for Docks, Activity, Calls, Settings and sign-in live in `src/m/screens.css` and share the `vx-*` hero, stats and section classes.
 
 ### Plugins in detail
 
