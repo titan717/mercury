@@ -8,6 +8,7 @@ import {
 import { X } from "lucide-react";
 import type { User } from "@shared";
 import { resolveApiUrl } from "../config";
+import { toneFromAccent } from "../lib/onboarding";
 import { useToasts } from "../stores/toast";
 
 /* ---------- Buttons ---------- */
@@ -92,6 +93,9 @@ const TONES = [
   "#d6edf4",
 ];
 
+/** Tones someone can pick for themselves during setup (stored as user.accent). */
+const AV_TONE = { lilac: "#dcd3fb", sky: "#d6e4fd", mint: "#d3f1e3", peach: "#fde2cc", rose: "#fbd9e6" } as const;
+
 function hash(s: string) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -113,13 +117,14 @@ export function Avatar({
   online,
   square,
 }: {
-  user?: Pick<User, "id" | "display_name" | "username" | "avatar_url"> | null;
+  user?: (Pick<User, "id" | "display_name" | "username" | "avatar_url"> & { accent?: string | null }) | null;
   name?: string;
   url?: string | null;
   size?: number;
   online?: boolean;
   square?: boolean;
 }) {
+  const picked = toneFromAccent(user?.accent);
   const label = name ?? user?.display_name ?? user?.username ?? "?";
   const src = resolveApiUrl(url ?? user?.avatar_url ?? null);
   const seed = user?.id ?? label;
@@ -131,7 +136,7 @@ export function Avatar({
         width: size,
         height: size,
         fontSize: Math.max(10, Math.round(size * 0.38)),
-        ["--av" as string]: TONES[hash(seed) % TONES.length],
+        ["--av" as string]: picked ? AV_TONE[picked] : TONES[hash(seed) % TONES.length],
       }}
       aria-hidden
     >

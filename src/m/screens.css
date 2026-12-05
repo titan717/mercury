@@ -1701,3 +1701,568 @@
     background: var(--mint);
   }
 }
+
+/* ---------- Onboarding (/start) ---------- */
+@keyframes ob-in-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes ob-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes ob-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(3px) rotate(1deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@scope (.mx) to (.legacy) {
+  :scope.ob .ob-stage {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 22px;
+    width: min(600px, 100%);
+    margin: 0 auto;
+    padding: 24px 0;
+  }
+  :scope .ob-later {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font: 600 13px/1 var(--font, inherit);
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition:
+      background 0.2s var(--ease),
+      transform 0.25s var(--spring);
+  }
+  :scope .ob-later:hover {
+    background: #fff;
+    color: var(--ink);
+  }
+  :scope .ob-later:active {
+    transform: scale(0.96);
+  }
+  :scope .ob-track {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :scope .ob-track li {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 -2px 0 rgba(60, 44, 140, 0.08) inset;
+    transition:
+      background 0.3s var(--ease),
+      width 0.4s var(--spring),
+      transform 0.4s var(--spring);
+  }
+  :scope .ob-track li[data-state="done"] {
+    background: var(--ember);
+    animation: sc-pop 0.45s var(--spring);
+  }
+  :scope .ob-track li[data-state="now"] {
+    width: 44px;
+    background: linear-gradient(90deg, var(--ember), #9a85f7);
+    box-shadow: 0 6px 14px -6px rgba(74, 53, 176, 0.7);
+  }
+  :scope .ob-card {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    padding: 32px;
+    border-radius: 30px;
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    animation: ob-in-fwd 0.42s var(--ease) both;
+  }
+  :scope .ob-card[data-dir="back"] {
+    animation-name: ob-in-back;
+  }
+  :scope .ob-head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+  :scope .ob-art {
+    display: grid;
+    place-items: center;
+    min-height: 118px;
+    margin-bottom: 4px;
+  }
+  :scope .ob-head h1 {
+    margin: 0;
+    font: 700 clamp(24px, 3vw, 30px) / 1.15 var(--display);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  :scope .ob-head p {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  :scope .ob-blocks {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  :scope .ob-blocks .as-block {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    animation:
+      ob-drop 0.6s calc(var(--i) * 0.12s + 0.1s) var(--spring) both,
+      sc-bob 6s calc(var(--i) * 0.12s + 0.8s) ease-in-out infinite;
+  }
+  :scope .ob-blocks .as-block:nth-child(2) {
+    width: 80px;
+    height: 80px;
+    border-radius: 24px;
+    margin-bottom: 14px;
+  }
+
+  :scope .ob-body {
+    display: grid;
+    gap: 12px;
+  }
+  :scope .ob-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  :scope .ob-me {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    animation: sc-pop 0.45s var(--spring);
+  }
+  :scope .ob-me .av {
+    border-radius: 28px !important;
+    box-shadow:
+      0 0 0 4px #fff,
+      0 -6px 0 rgba(60, 44, 140, 0.08) inset,
+      0 18px 30px -16px rgba(60, 44, 140, 0.5);
+    font-size: 30px !important;
+  }
+  :scope .ob-me-status {
+    max-width: 260px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--t-ink);
+    background: var(--t-bg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .ob-tones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  :scope .ob-tone {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 15px;
+    color: var(--t-ink);
+    background: var(--t-bg);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -4px 0 rgba(60, 44, 140, 0.1) inset;
+    cursor: pointer;
+    transition: transform 0.3s var(--spring), box-shadow 0.2s var(--ease);
+  }
+  :scope .ob-tone:hover {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+  :scope .ob-tone:active {
+    transform: scale(0.92);
+  }
+  :scope .ob-tone[aria-checked="true"] {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px var(--ember),
+      0 -4px 0 rgba(60, 44, 140, 0.1) inset;
+  }
+  :scope .ob-tone:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 4px;
+  }
+  :scope .ob-ideas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: -4px;
+  }
+  :scope .ob-idea {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font: 550 13px/1 var(--font, inherit);
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.08) inset;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  :scope .ob-idea:hover {
+    background: #fff;
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  :scope .ob-idea[data-on] {
+    color: var(--violet-deep);
+    background: var(--lilac);
+    box-shadow: none;
+  }
+
+  :scope .ob-goals,
+  :scope .ob-paces {
+    display: grid;
+    gap: 10px;
+  }
+  :scope .ob-goal,
+  :scope .ob-pace {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 72px;
+    padding: 12px 16px 12px 12px;
+    border: 0;
+    border-radius: 20px;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.07) inset;
+    cursor: pointer;
+    transition:
+      transform 0.28s var(--spring),
+      background 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+    animation: sc-rise 0.4s calc(var(--i, 0) * 60ms + 0.12s) var(--ease) both;
+  }
+  :scope .ob-goal:hover,
+  :scope .ob-pace:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--lift-hover);
+  }
+  :scope .ob-goal:hover .cube,
+  :scope .ob-pace:hover .cube {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  :scope .ob-goal:active,
+  :scope .ob-pace:active {
+    transform: scale(0.985);
+  }
+  :scope .ob-goal:focus-visible,
+  :scope .ob-pace:focus-visible,
+  :scope .ob-keyhead:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+  }
+  :scope .ob-goal[aria-pressed="true"],
+  :scope .ob-pace[aria-checked="true"] {
+    background: #fff;
+    box-shadow:
+      0 0 0 2px var(--ember) inset,
+      var(--lift);
+  }
+  :scope .ob-goal-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  :scope .ob-goal-text b {
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  :scope .ob-goal-text span {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  :scope .ob-check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    color: #fff;
+    background: rgba(60, 44, 140, 0.07);
+    transition: background 0.2s var(--ease), transform 0.35s var(--spring);
+  }
+  :scope .ob-goal[aria-pressed="true"] .ob-check {
+    background: var(--ember);
+    animation: sc-pop 0.4s var(--spring);
+  }
+  :scope .ob-radio {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(60, 44, 140, 0.18) inset;
+    transition: box-shadow 0.3s var(--spring);
+  }
+  :scope .ob-pace[aria-checked="true"] .ob-radio {
+    box-shadow:
+      0 0 0 7px var(--ember) inset,
+      0 0 0 4px rgba(106, 76, 240, 0.12);
+  }
+  :scope .ob-go {
+    flex: none;
+    color: var(--ink-3);
+    transition: transform 0.25s var(--spring), color 0.2s;
+  }
+  :scope .ob-goal:hover .ob-go {
+    color: var(--ember);
+    transform: translateX(3px);
+  }
+  :scope .ob-pace-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 110px;
+  }
+  :scope .ob-pace-art .as-block {
+    position: relative;
+    left: auto;
+    top: auto;
+    z-index: 1;
+    animation: sc-pop 0.45s var(--spring);
+  }
+  :scope .ob-pace-art .ob-wave {
+    position: absolute;
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+    border: 2px solid rgba(106, 76, 240, 0.25);
+    animation: sc-wave 2.4s ease-out infinite;
+  }
+  :scope .ob-pace-art[data-pace="quiet"] .ob-wave {
+    animation-duration: 4.8s;
+    border-color: rgba(47, 85, 184, 0.2);
+  }
+  :scope .ob-pace-art[data-pace="people"] .ob-wave {
+    animation-duration: 3.4s;
+    border-color: rgba(163, 48, 79, 0.2);
+  }
+
+  :scope .ob-keycard {
+    display: grid;
+    padding: 0;
+    cursor: default;
+  }
+  :scope .ob-keycard:hover {
+    transform: none;
+  }
+  :scope .ob-keyhead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 12px 16px 12px 12px;
+    border: 0;
+    border-radius: 20px;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    background: none;
+    cursor: pointer;
+  }
+  :scope .ob-keybody {
+    display: grid;
+    gap: 10px;
+    padding: 0 16px 16px;
+    animation: sc-rise 0.3s var(--ease) both;
+  }
+  :scope .ob-keybody .seg {
+    width: fit-content;
+  }
+
+  :scope .ob-done {
+    position: relative;
+    width: 170px;
+    height: 112px;
+  }
+  :scope .ob-done-block {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--t-bg);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 -4px 0 rgba(60, 44, 140, 0.1) inset,
+      0 12px 22px -12px rgba(60, 44, 140, 0.45);
+    animation: ob-drop 0.6s calc(var(--i) * 0.1s + 0.1s) var(--spring) both;
+  }
+  :scope .ob-done-block:nth-child(1) {
+    left: 8px;
+    top: 60px;
+  }
+  :scope .ob-done-block:nth-child(2) {
+    left: 62px;
+    top: 60px;
+  }
+  :scope .ob-done-block:nth-child(3) {
+    left: 116px;
+    top: 60px;
+  }
+  :scope .ob-done-block:nth-child(4) {
+    left: 35px;
+    top: 10px;
+  }
+  :scope .ob-done-block:nth-child(5) {
+    left: 89px;
+    top: 10px;
+  }
+  :scope .ob-done-check {
+    position: absolute;
+    left: 61px;
+    top: -26px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    color: #fff;
+    background: var(--ember);
+    box-shadow: 0 12px 24px -10px rgba(74, 53, 176, 0.8);
+    animation: ob-drop 0.6s 0.65s var(--spring) both;
+  }
+
+  :scope .ob-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  :scope .ob-foot-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  :scope .ob-foot .m-btn-lg {
+    min-height: 50px;
+    padding: 0 22px;
+    border-radius: 16px;
+  }
+  :scope .ob-foot .m-btn-lg .px {
+    transition: transform 0.25s var(--spring);
+  }
+  :scope .ob-foot .m-btn-lg:hover .px {
+    transform: translateX(3px);
+  }
+  :scope .ob-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font: 600 13px/1 var(--font, inherit);
+    color: var(--ink-2);
+    background: none;
+    cursor: pointer;
+    transition: background 0.2s var(--ease);
+  }
+  :scope .ob-back:hover {
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--ink);
+  }
+  :scope .ob-keys kbd {
+    padding: 2px 6px;
+    border-radius: 6px;
+    font: 600 11px/1 var(--mono);
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 -1px 0 rgba(60, 44, 140, 0.12) inset;
+  }
+
+  @media (max-width: 640px) {
+    :scope .ob-card {
+      padding: 22px 18px;
+      border-radius: 26px;
+    }
+    :scope .ob-art {
+      min-height: 96px;
+    }
+    :scope .ob-blocks .as-block {
+      width: 52px;
+      height: 52px;
+    }
+    :scope .ob-blocks .as-block:nth-child(2) {
+      width: 66px;
+      height: 66px;
+    }
+    :scope .ob-foot .m-btn-lg {
+      padding: 0 16px;
+    }
+    :scope .ob-keys {
+      display: none;
+    }
+    :scope .ob-foot-main {
+      flex-wrap: wrap-reverse;
+      justify-content: flex-end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :scope .ob-card,
+    :scope .ob-blocks .as-block,
+    :scope .ob-goal,
+    :scope .ob-pace,
+    :scope .ob-done-block,
+    :scope .ob-done-check,
+    :scope .ob-me,
+    :scope .ob-pace-art .ob-wave,
+    :scope .ob-track li {
+      animation: none;
+    }
+  }
+}

@@ -23,7 +23,8 @@ import { ActivityScreen, CallsScreen } from "./m/Activity";
 import { SettingsScreen } from "./m/Settings";
 import { PersonScreen } from "./m/Person";
 import { ChangelogScreen } from "./m/Changelog";
-import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
+import { Hello, SignIn, SignUp, Forgot, Reset, Verify } from "./m/Auth";
+import { Onboarding } from "./m/Onboarding";
 import "./m/m.css";
 import "./m/voxel.css";
 import "./m/plugins.css";
@@ -144,13 +145,20 @@ export function App() {
         <Route path="/reset" element={<Reset />} />
         <Route path="/verify" element={<Verify />} />
         <Route
+          path="/start"
+          element={
+            <RequireAuth>
+              <Onboarding />
+            </RequireAuth>
+          }
+        />
+        <Route
           element={
             <RequireAuth>
               <MxShell />
             </RequireAuth>
           }
         >
-          <Route path="/start" element={<Start />} />
           <Route path="/home" element={<HomeScreen />} />
           <Route path="/chats" element={<ChatsScreen />} />
           <Route path="/chats/:id" element={<ChatsScreen />} />

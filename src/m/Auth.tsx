@@ -11,7 +11,6 @@ import { isMissingRoute, useIsMissing } from "../lib/missing";
 import { useSession } from "../stores/session";
 import { USE_MOCKS } from "../config";
 import { Btn, Mark, useTitle } from "./kit";
-import { useMx } from "./state";
 import { Px } from "./px";
 
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
@@ -493,78 +492,7 @@ export function SignUp() {
   );
 }
 
-/* ---------- /start (first run) ---------- */
-
-export function Start() {
-  useTitle("Welcome · Mercury");
-  const nav = useNavigate();
-  const user = useSession((s) => s.user);
-  const { openCompose, openJoinDock, openCreateDock } = useMx();
-  const go = (fn: () => void) => {
-    nav("/home", { replace: true });
-    setTimeout(fn, 0);
-  };
-  return (
-    <div className="m-page">
-      <div className="page-inner" style={{ maxWidth: 520, paddingTop: "12vh" }}>
-        <h1 className="m-page-title">
-          You're in{user ? `, ${user.display_name.split(" ")[0]}` : ""}.
-        </h1>
-        <p className="page-lede">
-          Mercury gets useful the moment you send your first message. Pick a way
-          in.
-        </p>
-        <div style={{ display: "grid", gap: 8, marginTop: 24 }}>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => go(openCompose)}
-          >
-            <span className="cube sm" data-tone="sky"><Px name="search" size={14} bevel={false} /></span>
-            <span className="row-main">
-              <b>Message someone</b>
-              <span>Find a person by name or @username.</span>
-            </span>
-            <Px name="arrow" size={14} bevel={false} className="m-chev" />
-          </button>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => go(openJoinDock)}
-          >
-            <span className="cube sm" data-tone="peach"><Px name="link" size={14} bevel={false} /></span>
-            <span className="row-main">
-              <b>Join your team's dock</b>
-              <span>Paste an invite link someone sent you.</span>
-            </span>
-            <Px name="arrow" size={14} bevel={false} className="m-chev" />
-          </button>
-          <button
-            type="button"
-            className="start-opt"
-            onClick={() => go(openCreateDock)}
-          >
-            <span className="cube sm" data-tone="lilac"><Px name="hash" size={14} bevel={false} /></span>
-            <span className="row-main">
-              <b>Start a dock</b>
-              <span>
-                A shared space with channels for your team or community.
-              </span>
-            </span>
-            <Px name="arrow" size={14} bevel={false} className="m-chev" />
-          </button>
-        </div>
-        <div style={{ marginTop: 20 }}>
-          <Btn tone="ghost" onClick={() => nav("/home", { replace: true })}>
-            Skip for now
-          </Btn>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- /forgot, /reset, /verify ---------- */
+/* ---------- /forgot ---------- */
 
 export function Forgot() {
   useTitle("Reset password · Mercury");
