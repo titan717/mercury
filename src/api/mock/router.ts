@@ -215,7 +215,8 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
         if (b[key] !== undefined) (me as unknown as Record<string, unknown>)[key] = b[key];
       }
       saveDB();
-      return me;
+      // A fresh object, so stores holding the old one notice the change.
+      return { ...me };
     }
     if (m === "DELETE" && seg.length === 2) {
       setMockSession(false);

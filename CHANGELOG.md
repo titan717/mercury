@@ -5,6 +5,10 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Added
+- **Person profile (`/u/:username`)**: a cover in the person's colour, online light, status, about, joined and in-common chips; Message, Add friend, call and copy link; docks you share and groups together. Your own page shows who can see it.
+- **Settings › Profile** with a live preview of your card, colour swatches, status ideas and a save bar that appears only when something changed.
+- **Settings** rows get icon cubes; Notifications draws quiet hours as a day strip and previews a notification; Privacy previews what a friend sees and sets who can see your about and status; Preferences previews Enter and clock settings; Server shows a live status light, sign-in mode and latency.
+- **Changelog page** redrawn with filters, a calendar cube per week and a tone per kind of change.
 - **Onboarding (`/start`)**: six calm steps after sign-up (hello, how you show up, what brings you here, pace, agents, ready). Colour and status save to `PATCH /v1/me`, pace applies notification and quiet-hour settings, an optional OpenRouter or Gemini key stays on the device. Progress is kept per user, so "Finish later" and Esc resume where you stopped. The last step suggests next moves based on your answers.
 - **Agent run detail**: a run header with a phase pill and block step meter, tool cards with a tone and glyph per tool kind on a dotted timeline, a check that pops when a tool finishes, an approval card that lists what the agent wants to change with "Not now" and "Allow once", a rose error card with a one-tap fix, and token, tool and model chips.
 - **Landing page redesign (`apps/landing`)** in Voxel Serenity: a hero island of SVG voxel blocks that hop when pressed with three live cards (a conversation, an agent asking to draft, a quiet-hours switch) and pointer parallax, plus working demos for messages, Docks, an agent run, the coding-agent picker (downloads the real setup script), notification pace and the latest changelog week.
@@ -127,6 +131,7 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
   the Docks title uses the standard page-title size.
 
 ### Fixed
+- The demo server now returns a fresh user after `PATCH /v1/me`, so the sidebar and avatars pick up a new colour straight away.
 - Page headers no longer shrink and clip their title on short mobile screens (Moments, Tasks, Vault,
   Calls).
 - Demo stories now show their own backgrounds instead of all falling back to the same one.

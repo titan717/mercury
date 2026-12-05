@@ -64,6 +64,15 @@ Vercel domain in its CORS settings.
 
 Pushing to `main` deploys to production; other branches get preview URLs.
 
+### Accounts and data on Supabase
+
+Sign-in, storage and the database run on [Supabase](https://supabase.com) through
+[api.secrets](https://github.com/titan717/api.secrets). The app never holds a Supabase key: it talks to the API,
+and the API keeps passwords in Supabase Auth, files in a private Storage bucket and data in Supabase Postgres
+with row level security on every table. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`,
+`SUPABASE_JWT_SECRET` and `DATABASE_URL` on the API (see its README). Username or email sign-in works the
+same, and Settings › Server shows "Supabase Auth" once it is on.
+
 ## Scripts
 
 | Command | What it does |

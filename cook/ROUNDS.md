@@ -73,3 +73,24 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | Dark Ember page, unrelated to the new app look. | Two identities. |
 | 1 | 1.6 | Full Voxel Serenity rebuild: hero island of hop-on-press SVG blocks with three live cards and parallax; demos for messages, Docks, agent run, agent picker with the real script, pace and changelog; one closing card with a copyable self-host command. | Island is mostly covered on phones; no scroll-linked storytelling yet; needs real-device motion tuning. |
+
+## Person profile
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Lucide icons, a plain avatar row, "No one by that name" for any miss. | Nothing personal about it. |
+| 1 | 1.6 | Shared `ProfileCard` with a cover of blocks seeded by the person and tinted in their colour, online light, status pill, joined and in-common chips; Message, Add friend toggle, call and copy link; side cards for your chat, docks you share and groups together; your own page explains who can see it. Friendly not-found with a way to find people. | No avatar upload; recent activity in shared docks not shown. |
+
+## Settings
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Plain toggle rows, a form with a disabled save button. | Settings felt like a config file. |
+| 1 | 1.6 | Profile editor with the same card as a live preview, colour swatches, status ideas with clear, counters, a save bar that slides up on change. Icon cubes on every row; quiet hours as a 24-hour strip with the current hour marked; a notification preview that follows the previews and sounds toggles; Privacy shows what a friend sees and picks who sees your about; Preferences types a message to show Enter and the clock; Server has a live status light with sign-in and database chips. | Devices still a plain list; no avatar crop or upload. |
+
+## Changelog page
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | A list with a thin rail. | Hard to scan. |
+| 1 | 1.6 | Hero with counts and a block stack, filter by New, Better or Fixed, a calendar cube per week, tone cubes per change with a kind chip and a nudging arrow to try it. | Only two weeks of history to show. |

@@ -1,26 +1,60 @@
 import { appUrl } from "../root";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api, apiRaw, errorMessage } from "../lib/api";
 import { authError } from "../lib/authErrors";
 import { isMissingRoute } from "../lib/missing";
 import { useSession } from "../stores/session";
 import { useSettings } from "../stores/settings";
+import { useChat } from "../stores/chat";
 import { toast } from "../stores/toast";
-import { ENV_URLS, USE_MOCKS, ENV_USE_MOCKS } from "../config";
+import { API_URL, ENV_URLS, USE_MOCKS, ENV_USE_MOCKS } from "../config";
 import { useChangelog } from "../lib/changelog";
-import { Avatar, Btn, Dialog, Toggle, shortWhen, useTitle } from "./kit";
+import { Avatar, Btn, Dialog, MOD, Toggle, shortWhen, useTitle } from "./kit";
 import { Px, type PxName } from "./px";
+import { ProfileCard, personTone } from "./ProfileCard";
+import { TONES, accentFor, type Tone } from "../lib/onboarding";
 
 const SECTIONS = [
   ["profile", "Profile", "user", "How you show up to everyone else.", "lilac"],
-  ["account", "Account", "key", "Username, email, password and your data.", "sky"],
+  [
+    "account",
+    "Account",
+    "key",
+    "Username, email, password and your data.",
+    "sky",
+  ],
   ["devices", "Devices", "shield", "Where you're signed in right now.", "mint"],
-  ["preferences", "Preferences", "settings", "Small things that make Mercury feel like yours.", "peach"],
-  ["notifications", "Notifications", "bell", "What can reach you, and when it should wait.", "rose"],
+  [
+    "preferences",
+    "Preferences",
+    "settings",
+    "Small things that make Mercury feel like yours.",
+    "peach",
+  ],
+  [
+    "notifications",
+    "Notifications",
+    "bell",
+    "What can reach you, and when it should wait.",
+    "rose",
+  ],
   ["privacy", "Privacy", "eye", "Who sees what about you.", "lilac"],
-  ["server", "Server", "terminal", "Which Mercury server this app talks to.", "sky"],
-] as const satisfies readonly (readonly [string, string, PxName, string, string])[];
+  [
+    "server",
+    "Server",
+    "terminal",
+    "Which Mercury server this app talks to.",
+    "sky",
+  ],
+] as const satisfies readonly (readonly [
+  string,
+  string,
+  PxName,
+  string,
+  string,
+])[];
 type Section = (typeof SECTIONS)[number][0];
 
 export function useSignOut() {
@@ -85,7 +119,9 @@ export function SettingsScreen() {
                 <Px name="doc" size={15} bevel={false} />
               </span>
               Changelog
-              {clUnseen > 0 && <span className="cl-dot" aria-label="New changes" />}
+              {clUnseen > 0 && (
+                <span className="cl-dot" aria-label="New changes" />
+              )}
             </Link>
           </nav>
         </aside>
@@ -115,14 +151,23 @@ export function SettingsScreen() {
 function Row({
   title,
   sub,
+  icon,
+  tone,
   children,
 }: {
   title: string;
   sub?: string;
+  icon?: PxName;
+  tone?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div className="set-row">
+    <div className="set-row" data-icon={icon ? "" : undefined}>
+      {icon && (
+        <span className="set-row-ic" data-tone={tone ?? "lilac"} aria-hidden>
+          <Px name={icon} size={15} />
+        </span>
+      )}
       <div className="row-main">
         <b>{title}</b>
         {sub && <span>{sub}</span>}
@@ -134,33 +179,63 @@ function Row({
 
 /* ---------- Profile ---------- */
 
+const STATUS_IDEAS = [
+  "Around",
+  "Heads down until 4",
+  "Out for a walk",
+  "On a call",
+  "Away this week",
+];
+
 function Profile() {
   const user = useSession((s) => s.user);
   const [name, setName] = useState(user?.display_name ?? "");
   const [about, setAbout] = useState(user?.about ?? "");
   const [status, setStatus] = useState(user?.status ?? "");
+  const [tone, setTone] = useState<Tone>(
+    personTone(user ?? { id: "", accent: null }),
+  );
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(0);
   if (!user) return null;
+  const startTone = personTone(user);
   const dirty =
     name !== user.display_name ||
     about !== (user.about ?? "") ||
-    status !== (user.status ?? "");
+    status !== (user.status ?? "") ||
+    tone !== startTone;
+  const draft = {
+    ...user,
+    display_name: name.trim() || user.username,
+    about: about.trim(),
+    status: status.trim() || null,
+    accent: accentFor(tone),
+  };
+  const reset = () => {
+    setName(user.display_name);
+    setAbout(user.about ?? "");
+    setStatus(user.status ?? "");
+    setTone(startTone);
+  };
   return (
     <form
-      className="section form-grid"
-      style={{ maxWidth: 520 }}
+      id="pe-form"
+      className="pe"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (!dirty || !name.trim()) return;
         setBusy(true);
         try {
-          const u = await api("PATCH /v1/me", {
-            body: {
-              display_name: name.trim(),
-              about: about.trim(),
-              status: status.trim() || null,
-            },
-          });
+          const body: Record<string, unknown> = {
+            display_name: name.trim(),
+            about: about.trim(),
+            status: status.trim() || null,
+          };
+          if (tone !== startTone) body.accent = accentFor(tone);
+          const u = await api("PATCH /v1/me", { body: body as never });
           useSession.getState().setUser(u);
+          useChat.getState().rememberUsers([u]);
+          setSaved((n) => n + 1);
           toast.success("Profile saved");
         } catch (e2) {
           toast.error(errorMessage(e2));
@@ -169,59 +244,159 @@ function Profile() {
         }
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <Avatar user={user} size={56} />
-        <div>
-          <div style={{ fontWeight: 600, fontSize: 16 }}>
-            {name || user.display_name}
+      <div className="pe-form">
+        <section className="pe-card">
+          <div className="pe-label" id="pe-tone">
+            Your colour
+            <span>Your avatar, cover and status pill use it.</span>
           </div>
-          <div className="m-mono m-faint">@{user.username}</div>
+          <div className="ob-tones" role="radiogroup" aria-labelledby="pe-tone">
+            {TONES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={tone === t}
+                aria-label={t}
+                className="ob-tone"
+                data-tone={t}
+                onClick={() => setTone(t)}
+              >
+                {tone === t && <Px name="check" size={14} bevel={false} />}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="pe-card">
+          <label className="m-field">
+            <span className="pe-field-top">
+              Display name <em>{48 - name.length}</em>
+            </span>
+            <input
+              className="m-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={48}
+              aria-invalid={!name.trim() || undefined}
+            />
+            <span className="hint" data-tone={!name.trim() ? "bad" : undefined}>
+              {name.trim()
+                ? "What people see on messages and in docks."
+                : "Your name can't be empty."}
+            </span>
+          </label>
+          <div className="pe-handle">
+            <Px name="user" size={13} bevel={false} />
+            <span className="m-mono">@{user.username}</span>
+            <span className="pe-handle-note">
+              Your username stays the same. People find you with it.
+            </span>
+          </div>
+        </section>
+
+        <section className="pe-card">
+          <label className="m-field">
+            <span className="pe-field-top">
+              Status <em>{80 - status.length}</em>
+            </span>
+            <span className="pe-input-wrap">
+              <input
+                className="m-input"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                maxLength={80}
+                placeholder="What are you up to?"
+              />
+              {status && (
+                <button
+                  type="button"
+                  className="pe-clear"
+                  aria-label="Clear status"
+                  onClick={() => setStatus("")}
+                >
+                  <Px name="close" size={12} bevel={false} />
+                </button>
+              )}
+            </span>
+          </label>
+          <div className="ob-ideas pe-ideas">
+            {STATUS_IDEAS.map((x) => (
+              <button
+                key={x}
+                type="button"
+                className="ob-idea"
+                data-on={status === x || undefined}
+                onClick={() => setStatus(x)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="pe-card">
+          <label className="m-field">
+            <span className="pe-field-top">
+              About <em>{280 - about.length}</em>
+            </span>
+            <textarea
+              className="m-input pe-about"
+              rows={4}
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              maxLength={280}
+              placeholder="A line or two about you. What you make, what you like."
+            />
+          </label>
+        </section>
+      </div>
+
+      <aside className="pe-preview" aria-label="Preview">
+        <div className="pe-preview-head">
+          <span>
+            <Px name="eye" size={13} bevel={false} /> How others see you
+          </span>
+          <Link to={`/u/${user.username}`} className="pp-link">
+            Open <Px name="arrow" size={11} />
+          </Link>
         </div>
-      </div>
-      <label className="m-field">
-        <span>Display name</span>
-        <input
-          className="m-input"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={48}
-        />
-      </label>
-      <label className="m-field">
-        <span>Status</span>
-        <input
-          className="m-input"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          maxLength={80}
-          placeholder="Heads down until 4"
-        />
-        <span className="hint">
-          Shown next to your name in chats. {80 - status.length} characters
-          left.
-        </span>
-      </label>
-      <label className="m-field">
-        <span>About</span>
-        <textarea
-          className="m-input"
-          rows={3}
-          value={about}
-          onChange={(e) => setAbout(e.target.value)}
-          maxLength={280}
-          style={{ height: "auto", paddingTop: 8, resize: "vertical" }}
-        />
-      </label>
-      <div>
-        <Btn
-          type="submit"
-          tone="primary"
-          busy={busy}
-          disabled={!dirty || !name.trim()}
+        <ProfileCard user={draft} compact key={saved} />
+      </aside>
+
+      {createPortal(
+        <div
+          className="pe-bar"
+          data-show={dirty || undefined}
+          aria-hidden={!dirty}
         >
-          Save changes
-        </Btn>
-      </div>
+          <span>
+            <span className="pe-bar-dot" aria-hidden />
+            Unsaved changes
+          </span>
+          <div>
+            <Btn
+              type="button"
+              tone="ghost"
+              onClick={reset}
+              tabIndex={dirty ? 0 : -1}
+            >
+              Discard
+            </Btn>
+            <Btn
+              type="submit"
+              form="pe-form"
+              tone="primary"
+              busy={busy}
+              disabled={!name.trim()}
+              tabIndex={dirty ? 0 : -1}
+            >
+              Save changes
+            </Btn>
+          </div>
+        </div>,
+        document.querySelector(".mx") ?? document.body,
+      )}
     </form>
   );
 }
@@ -266,10 +441,17 @@ function Account() {
   return (
     <div className="section">
       <div className="set-card">
-        <Row title="Username" sub="Your handle can't be changed yet.">
+        <Row
+          icon="user"
+          tone="lilac"
+          title="Username"
+          sub="Your handle can't be changed yet."
+        >
           <span className="m-mono m-dim">@{user.username}</span>
         </Row>
         <Row
+          icon="bell"
+          tone="sky"
           title="Email"
           sub={
             user.email
@@ -281,10 +463,17 @@ function Account() {
         >
           <span className="m-dim">{user.email ?? "None"}</span>
         </Row>
-        <Row title="Password" sub="Changing it signs out your other devices.">
+        <Row
+          icon="key"
+          tone="peach"
+          title="Password"
+          sub="Changing it signs out your other devices."
+        >
           <Btn onClick={() => setDlg("password")}>Change</Btn>
         </Row>
         <Row
+          icon="download"
+          tone="mint"
           title="Export your data"
           sub="Profile, conversations, docks and notes as JSON."
         >
@@ -292,17 +481,21 @@ function Account() {
             <Px name="download" size={14} /> Export
           </Btn>
         </Row>
-        <Row title="Sign out" sub="Sign out on this device.">
+        <Row
+          icon="logout"
+          tone="lilac"
+          title="Sign out"
+          sub="Sign out on this device."
+        >
           <Btn onClick={() => void signOut()}>
             <Px name="logout" size={14} /> Sign out
           </Btn>
         </Row>
       </div>
-      <div
-        className="set-card"
-        style={{ marginTop: 16, borderColor: "rgba(244,80,94,.25)" }}
-      >
+      <div className="set-card set-danger" style={{ marginTop: 16 }}>
         <Row
+          icon="trash"
+          tone="rose"
           title="Delete account"
           sub="Removes your profile and signs out everywhere. Messages you sent stay with the people you sent them to."
         >
@@ -502,7 +695,11 @@ function Devices() {
           const mobile = /iPhone|Android|Mobile/.test(d.user_agent ?? "");
           return (
             <div className="set-row" key={d.device_id}>
-              <span className="cube sm" data-tone={d.current ? "mint" : "lilac"} aria-hidden>
+              <span
+                className="cube sm"
+                data-tone={d.current ? "mint" : "lilac"}
+                aria-hidden
+              >
                 <Px name={mobile ? "phone" : "frame"} size={15} bevel={false} />
               </span>
               <div className="row-main">
@@ -548,80 +745,224 @@ function Devices() {
 
 function Preferences() {
   const s = useSettings();
+  const t = new Date();
+  t.setHours(14, 5, 0, 0);
+  const time = t.toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: !s.clock24,
+  });
   return (
-    <div className="section set-card">
-      <Row
-        title="Enter sends"
-        sub="When off, Enter adds a new line and ⌘ Enter sends."
-      >
-        <Toggle
-          label="Enter sends"
-          on={s.enterToSend}
-          onChange={(v) => s.set({ enterToSend: v })}
-        />
-      </Row>
-      <Row
-        title="24-hour clock"
-        sub="Message times like 14:05 instead of 2:05 PM."
-      >
-        <Toggle
-          label="24-hour clock"
-          on={s.clock24}
-          onChange={(v) => s.set({ clock24: v })}
-        />
-      </Row>
-      <Row
-        title="Reduce motion"
-        sub="Turns off transitions and animated presence."
-      >
-        <Toggle
-          label="Reduce motion"
-          on={s.reduceMotion}
-          onChange={(v) => s.set({ reduceMotion: v })}
-        />
-      </Row>
+    <div className="section set-stack">
+      <div className="pf" data-still={s.reduceMotion || undefined} aria-hidden>
+        <div className="pf-thread">
+          <span className="pf-msg">
+            Lunch at the usual place?
+            <i>{time}</i>
+          </span>
+        </div>
+        <div className="pf-composer">
+          <span className="pf-text">
+            Sounds good
+            <span className="pf-caret" />
+          </span>
+          <span className="pf-keys">
+            {s.enterToSend ? (
+              <>
+                <kbd>Enter</kbd> sends
+              </>
+            ) : (
+              <>
+                <kbd>{MOD}</kbd>
+                <kbd>Enter</kbd> sends
+              </>
+            )}
+          </span>
+        </div>
+      </div>
+      <div className="set-card">
+        <Row
+          icon="compose"
+          tone="sky"
+          title="Enter sends"
+          sub={`When off, Enter adds a new line and ${MOD} Enter sends.`}
+        >
+          <Toggle
+            label="Enter sends"
+            on={s.enterToSend}
+            onChange={(v) => s.set({ enterToSend: v })}
+          />
+        </Row>
+        <Row
+          icon="clock"
+          tone="peach"
+          title="24-hour clock"
+          sub="Message times like 14:05 instead of 2:05 PM."
+        >
+          <Toggle
+            label="24-hour clock"
+            on={s.clock24}
+            onChange={(v) => s.set({ clock24: v })}
+          />
+        </Row>
+        <Row
+          icon="pause"
+          tone="mint"
+          title="Reduce motion"
+          sub="Calmer screens: no sliding, bouncing or animated presence."
+        >
+          <Toggle
+            label="Reduce motion"
+            on={s.reduceMotion}
+            onChange={(v) => s.set({ reduceMotion: v })}
+          />
+        </Row>
+      </div>
     </div>
   );
 }
 
 /* ---------- Notifications ---------- */
 
+const hourOf = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return (h || 0) + (m || 0) / 60;
+};
+/** True when hour h (0..23, the start of the cell) falls inside from→to, wrapping past midnight. */
+export function inQuiet(h: number, from: string, to: string) {
+  const f = hourOf(from);
+  const t = hourOf(to);
+  const x = h + 0.5;
+  return f <= t ? x >= f && x < t : x >= f || x < t;
+}
+
+function QuietStrip({
+  from,
+  to,
+  on,
+}: {
+  from: string;
+  to: string;
+  on: boolean;
+}) {
+  const now = new Date().getHours();
+  return (
+    <div className="qh" data-on={on || undefined}>
+      <div
+        className="qh-cells"
+        role="img"
+        aria-label={on ? `Quiet from ${from} to ${to}` : "Quiet hours off"}
+      >
+        {Array.from({ length: 24 }, (_, h) => (
+          <span
+            key={h}
+            className="qh-cell"
+            data-q={on && inQuiet(h, from, to) ? "" : undefined}
+            data-now={h === now ? "" : undefined}
+            style={{ ["--i" as string]: h }}
+          />
+        ))}
+      </div>
+      <div className="qh-scale" aria-hidden>
+        <span>00</span>
+        <span>06</span>
+        <span>12</span>
+        <span>18</span>
+        <span>24</span>
+      </div>
+    </div>
+  );
+}
+
+function NotifPreview({
+  previews,
+  sounds,
+}: {
+  previews: boolean;
+  sounds: boolean;
+}) {
+  return (
+    <div className="np" aria-hidden>
+      <span className="np-av">MP</span>
+      <span className="np-copy">
+        <strong>Maya Patel</strong>
+        <span key={String(previews)}>
+          {previews ? "Still on for 4? I'll bring the mockups." : "New message"}
+        </span>
+      </span>
+      <span className="np-meta">
+        now
+        <Px name={sounds ? "bell" : "stop"} size={11} bevel={false} />
+      </span>
+    </div>
+  );
+}
+
 function Notifications() {
   const s = useSettings();
   const n = s.notif;
   const qh = s.quietHours;
   return (
-    <div className="section">
+    <div className="section set-stack">
       <div className="set-card">
-        <Row title="Direct messages" sub="Notify me when someone messages me.">
+        <div className="set-card-head">
+          <b>What reaches you</b>
+          <NotifPreview previews={n.previews} sounds={n.sounds} />
+        </div>
+        <Row
+          icon="chat"
+          tone="rose"
+          title="Direct messages"
+          sub="When someone messages you."
+        >
           <Toggle
             label="Direct messages"
             on={n.messages}
             onChange={(v) => s.setNotif({ messages: v })}
           />
         </Row>
-        <Row title="Docks" sub="Mentions and replies in docks.">
+        <Row
+          icon="hash"
+          tone="sky"
+          title="Docks"
+          sub="Mentions and replies in docks."
+        >
           <Toggle
             label="Docks"
             on={n.docks}
             onChange={(v) => s.setNotif({ docks: v })}
           />
         </Row>
-        <Row title="Calls" sub="Ring when someone calls me.">
+        <Row
+          icon="phone"
+          tone="mint"
+          title="Calls"
+          sub="Ring when someone calls."
+        >
           <Toggle
             label="Calls"
             on={n.calls}
             onChange={(v) => s.setNotif({ calls: v })}
           />
         </Row>
-        <Row title="Message previews" sub="Show message text in notifications.">
+        <Row
+          icon="eye"
+          tone="peach"
+          title="Message previews"
+          sub="Show the message text, not just who sent it."
+        >
           <Toggle
             label="Message previews"
             on={n.previews}
             onChange={(v) => s.setNotif({ previews: v })}
           />
         </Row>
-        <Row title="Sounds">
+        <Row
+          icon="bell"
+          tone="lilac"
+          title="Sounds"
+          sub="A soft chime with each notification."
+        >
           <Toggle
             label="Sounds"
             on={n.sounds}
@@ -629,10 +970,12 @@ function Notifications() {
           />
         </Row>
       </div>
-      <div className="set-card" style={{ marginTop: 16 }}>
+      <div className="set-card">
         <Row
+          icon="clock"
+          tone="lilac"
           title="Quiet hours"
-          sub="Mute everything except calls during these hours."
+          sub="Everything waits for you during these hours. Calls still ring."
         >
           <Toggle
             label="Quiet hours"
@@ -640,32 +983,35 @@ function Notifications() {
             onChange={(v) => s.set({ quietHours: { ...qh, enabled: v } })}
           />
         </Row>
-        {qh.enabled && (
-          <div className="set-row">
-            <label className="m-field" style={{ flex: 1 }}>
+        <div className="qh-wrap">
+          <QuietStrip from={qh.from} to={qh.to} on={qh.enabled} />
+          <div className="qh-times" data-off={!qh.enabled || undefined}>
+            <label className="m-field">
               <span>From</span>
               <input
                 className="m-input m-mono"
                 type="time"
                 value={qh.from}
+                disabled={!qh.enabled}
                 onChange={(e) =>
                   s.set({ quietHours: { ...qh, from: e.target.value } })
                 }
               />
             </label>
-            <label className="m-field" style={{ flex: 1 }}>
+            <label className="m-field">
               <span>To</span>
               <input
                 className="m-input m-mono"
                 type="time"
                 value={qh.to}
+                disabled={!qh.enabled}
                 onChange={(e) =>
                   s.set({ quietHours: { ...qh, to: e.target.value } })
                 }
               />
             </label>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
@@ -673,40 +1019,179 @@ function Notifications() {
 
 /* ---------- Privacy ---------- */
 
+const VISIBILITY = [
+  {
+    id: "public",
+    label: "Everyone",
+    sub: "Anyone on this server",
+    icon: "people",
+  },
+  {
+    id: "contacts",
+    label: "Friends",
+    sub: "Only people you added",
+    icon: "heart",
+  },
+  {
+    id: "private",
+    label: "Only me",
+    sub: "Name and avatar only",
+    icon: "shield",
+  },
+] as const;
+
+function SeenPreview({
+  read,
+  typing,
+  online,
+}: {
+  read: boolean;
+  typing: boolean;
+  online: boolean;
+}) {
+  return (
+    <div className="sp" aria-hidden>
+      <div className="sp-top">
+        <span className="sp-av">
+          AC
+          {online && <i className="sp-led" />}
+        </span>
+        <span>
+          <strong>Ava Chen</strong>
+          <em>{online ? "online" : "last seen recently"}</em>
+        </span>
+      </div>
+      <div className="sp-msgs">
+        <span className="sp-out">Morning. How's the deck going?</span>
+        <span className="sp-in">
+          Are we still on for 4?
+          <i data-read={read || undefined}>
+            {read ? "Read by Ava" : "Delivered"}
+          </i>
+        </span>
+        {typing && (
+          <span className="sp-typing">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Privacy() {
   const s = useSettings();
   const p = s.privacy;
+  const user = useSession((st) => st.user);
+  const [vis, setVis] = useState(user?.profile_visibility ?? "public");
+  const pick = async (v: typeof vis) => {
+    const prev = vis;
+    setVis(v);
+    try {
+      const u = await api("PATCH /v1/me", {
+        body: { profile_visibility: v } as never,
+      });
+      useSession.getState().setUser(u);
+    } catch (e) {
+      setVis(prev);
+      toast.error(errorMessage(e));
+    }
+  };
   return (
-    <div className="section">
-      <div className="set-card">
-        <Row
-          title="Read receipts"
-          sub="Let people see when you've read their messages. Turning this off hides theirs from you too."
-        >
-          <Toggle
-            label="Read receipts"
-            on={p.readReceipts}
-            onChange={(v) => s.setPrivacy({ readReceipts: v })}
+    <div className="section set-stack">
+      <div className="set-card set-split">
+        <div>
+          <Row
+            icon="check"
+            tone="mint"
+            title="Read receipts"
+            sub="Let people see when you've read their messages. Off hides theirs from you too."
+          >
+            <Toggle
+              label="Read receipts"
+              on={p.readReceipts}
+              onChange={(v) => s.setPrivacy({ readReceipts: v })}
+            />
+          </Row>
+          <Row
+            icon="compose"
+            tone="sky"
+            title="Typing indicator"
+            sub="Show others when you're typing."
+          >
+            <Toggle
+              label="Typing indicator"
+              on={p.typing}
+              onChange={(v) => s.setPrivacy({ typing: v })}
+            />
+          </Row>
+          <Row
+            icon="activity"
+            tone="peach"
+            title="Online status"
+            sub="Show when you're around."
+          >
+            <Toggle
+              label="Online status"
+              on={p.onlineStatus}
+              onChange={(v) => s.setPrivacy({ onlineStatus: v })}
+            />
+          </Row>
+        </div>
+        <div className="set-split-side">
+          <span className="set-split-label">
+            <Px name="eye" size={12} bevel={false} /> What Maya sees
+          </span>
+          <SeenPreview
+            read={p.readReceipts}
+            typing={p.typing}
+            online={p.onlineStatus}
           />
-        </Row>
-        <Row title="Typing indicator" sub="Show others when you're typing.">
-          <Toggle
-            label="Typing indicator"
-            on={p.typing}
-            onChange={(v) => s.setPrivacy({ typing: v })}
-          />
-        </Row>
-        <Row title="Online status" sub="Show when you're active.">
-          <Toggle
-            label="Online status"
-            on={p.onlineStatus}
-            onChange={(v) => s.setPrivacy({ onlineStatus: v })}
-          />
-        </Row>
+        </div>
       </div>
-      <p className="m-faint" style={{ fontSize: 12.5, marginTop: 14 }}>
-        Messages travel over TLS and are stored on your server. End-to-end
-        encryption is on the roadmap and not switched on yet.
+      <div className="set-card">
+        <div className="set-card-head">
+          <b>Who can see your about and status</b>
+        </div>
+        <div className="vis" role="radiogroup" aria-label="Profile visibility">
+          {VISIBILITY.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={vis === o.id}
+              className="vis-opt"
+              onClick={() => void pick(o.id)}
+            >
+              <span
+                className="cube sm"
+                data-tone={vis === o.id ? "lilac" : "sky"}
+                aria-hidden
+              >
+                <Px name={o.icon} size={15} />
+              </span>
+              <strong>{o.label}</strong>
+              <span>{o.sub}</span>
+              {vis === o.id && (
+                <span className="vis-check" aria-hidden>
+                  <Px name="check" size={11} bevel={false} />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        {user && (
+          <Link to={`/u/${user.username}`} className="pp-link vis-link">
+            See your profile as others do <Px name="arrow" size={11} />
+          </Link>
+        )}
+      </div>
+      <p className="set-foot">
+        <Px name="shield" size={12} bevel={false} /> Messages travel over TLS
+        and are stored on your server. Passwords are kept by Supabase Auth when
+        your server has it switched on.
       </p>
     </div>
   );
@@ -714,25 +1199,99 @@ function Privacy() {
 
 /* ---------- Server ---------- */
 
+type Health =
+  | { state: "checking" }
+  | { state: "ok"; db: string; auth: string; ms: number }
+  | { state: "down" };
+
+function useHealth(skip: boolean) {
+  const [h, setH] = useState<Health>({ state: "checking" });
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (skip) return;
+    let live = true;
+    setH({ state: "checking" });
+    const t0 = performance.now();
+    fetch(`${API_URL}/health`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(
+        (j) =>
+          live &&
+          setH({
+            state: "ok",
+            db: j.db ?? "postgres",
+            auth: j.auth ?? "local",
+            ms: Math.round(performance.now() - t0),
+          }),
+      )
+      .catch(() => live && setH({ state: "down" }));
+    return () => {
+      live = false;
+    };
+  }, [skip, n]);
+  return [h, () => setN((x) => x + 1)] as const;
+}
+
 function Server() {
   const s = useSettings();
   const [api, setApi] = useState(s.devUrls.api);
   const [ai, setAi] = useState(s.devUrls.ai);
   const [voice, setVoice] = useState(s.devUrls.voice);
   const demo = s.demoMode ?? ENV_USE_MOCKS;
+  const [health, recheck] = useHealth(USE_MOCKS);
   const apply = (patch: Partial<typeof s>) => {
     s.set(patch);
     // config.ts reads overrides once at boot.
     setTimeout(() => location.reload(), 50);
   };
+  const state = USE_MOCKS ? "demo" : health.state;
   return (
-    <div className="section">
+    <div className="section set-stack">
+      <div className="srv" data-state={state}>
+        <span className="srv-led" aria-hidden />
+        <div className="srv-copy">
+          <strong>
+            {state === "demo"
+              ? "Demo server in this tab"
+              : state === "checking"
+                ? "Checking your server"
+                : state === "ok"
+                  ? "Connected"
+                  : "Can't reach your server"}
+          </strong>
+          <span className="m-mono">
+            {USE_MOCKS ? "Sample data, resets on reload" : API_URL}
+          </span>
+        </div>
+        {health.state === "ok" && !USE_MOCKS && (
+          <div className="srv-chips">
+            <span>
+              {health.auth === "supabase" ? "Supabase Auth" : "Local sign-in"}
+            </span>
+            <span>
+              {health.db === "postgres" ? "Postgres" : "Embedded Postgres"}
+            </span>
+            <span>{health.ms} ms</span>
+          </div>
+        )}
+        {!USE_MOCKS && (
+          <Btn
+            tone="ghost"
+            onClick={recheck}
+            busy={health.state === "checking"}
+          >
+            Check again
+          </Btn>
+        )}
+      </div>
       <div className="set-card">
         <Row
+          icon="play"
+          tone="peach"
           title="Demo mode"
           sub={
             demo
-              ? "Running on in-memory sample data. Nothing leaves this browser."
+              ? "Running on sample data. Nothing leaves this browser."
               : "Connected to a real Mercury server."
           }
         >
@@ -743,15 +1302,8 @@ function Server() {
           />
         </Row>
       </div>
-      {!USE_MOCKS || !demo ? null : (
-        <p className="m-faint" style={{ fontSize: 12.5 }}>
-          Turn demo mode off to point the app at your own api.secrets
-          deployment.
-        </p>
-      )}
       <form
-        className="form-grid"
-        style={{ marginTop: 20, maxWidth: 520 }}
+        className="set-card srv-form"
         onSubmit={(e) => {
           e.preventDefault();
           apply({
@@ -759,6 +1311,13 @@ function Server() {
           });
         }}
       >
+        <div className="set-card-head">
+          <b>Your own deployment</b>
+          <span>
+            Point Mercury at api.secrets running on your server, with Supabase
+            for sign-in and storage.
+          </span>
+        </div>
         <label className="m-field">
           <span>API URL</span>
           <input
