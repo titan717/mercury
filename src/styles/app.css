@@ -43,7 +43,6 @@
 .auth-switch a { color: var(--accent); font-weight: 600; }
 .auth-spacer { height: var(--s-4); }
 .auth-step { gap: var(--s-4); animation: rise var(--t-med) var(--ease-out); }
-.auth-fine { text-align: center; font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; }
 .auth-mobile-brand { display: none; }
 .welcome-card { align-items: center; text-align: center; }
 .welcome-copy h2 { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 10px; }

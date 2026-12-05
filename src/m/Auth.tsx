@@ -469,7 +469,9 @@ export function SignUp() {
 
   // A server-side username error belongs on the username field.
   const serverU =
-    act.status === "error" && /username/i.test(act.error ?? "") ? act.error : null;
+    act.status === "error" && !errs.u && /username/i.test(act.error ?? "")
+      ? act.error
+      : null;
 
   return (
     <AuthFrame
@@ -499,6 +501,7 @@ export function SignUp() {
           value={username}
           onChange={(e) => {
             setErrs((x) => ({ ...x, u: undefined }));
+            if (act.status === "error") act.reset();
             setUsername(e.target.value.toLowerCase().replace(/^@/, "").replace(/[\s-]/g, "_"));
           }}
           hint={uHint[avail][0]}
@@ -522,6 +525,7 @@ export function SignUp() {
           value={email}
           onChange={(e) => {
             setErrs((x) => ({ ...x, e: undefined }));
+            if (act.status === "error") act.reset();
             setEmail(e.target.value);
           }}
           hint="We send one link to confirm it. Used for sign-in and resets, never shown to people."
@@ -534,6 +538,7 @@ export function SignUp() {
           value={password}
           onChange={(e) => {
             setErrs((x) => ({ ...x, p: undefined }));
+            if (act.status === "error") act.reset();
             setPassword(e.target.value);
           }}
           hint={

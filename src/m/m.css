@@ -338,6 +338,7 @@
     display: grid;
     gap: 6px;
   }
+  :scope .m-field > label,
   :scope .m-field > span {
     font-size: 12.5px;
     font-weight: 500;
@@ -396,7 +397,17 @@
   }
   :scope .m-input-wrap > .input-end {
     position: absolute;
-    right: 6px;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+  }
+  :scope .m-input-wrap > .m-input.with-end {
+    padding-right: 40px;
+  }
+  :scope .input-end .ok-mark {
+    margin-right: 8px;
+    color: var(--ok);
+    animation: mx-fade calc(var(--d-hover) * var(--mo-k)) var(--ease-enter);
   }
   :scope .input-prefix {
     position: absolute;
@@ -634,8 +645,54 @@
     border: 1px dashed var(--line-2);
     border-radius: var(--r1);
     font-size: 12px;
-    color: var(--ink-3);
+    color: var(--ink-2);
     line-height: 1.4;
+  }
+  :scope .demo-chip p,
+  :scope .shell-strip p {
+    margin: 0;
+  }
+  :scope .demo-chip b,
+  :scope .shell-strip b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  :scope .demo-chip .m-link {
+    margin-top: 4px;
+  }
+  :scope .shell-strip {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-bottom: 1px dashed var(--line-2);
+    background: var(--s1);
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  :scope .shell-strip .m-link {
+    flex: none;
+  }
+  :scope .m-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--ember-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 138, 61, 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color calc(var(--d-hover) * var(--mo-k)) var(--ease-press);
+  }
+  :scope .m-link:hover {
+    text-decoration-color: currentColor;
+  }
+  :scope .m-ink {
+    color: var(--ink);
   }
   :scope .main {
     flex: 1;
@@ -1714,6 +1771,69 @@
   }
   :scope .auth-foot a:hover {
     color: var(--ink-2);
+  }
+  :scope .m-auth-card {
+    animation: mx-in calc(var(--d-enter) * var(--mo-k)) var(--ease-enter);
+  }
+  :scope .m-auth-card h1:focus {
+    outline: none;
+  }
+  :scope .m-auth-card .m-btn-lg {
+    height: 44px;
+  }
+  :scope .m-auth-top .brand {
+    flex: none;
+  }
+  :scope .auth-actions {
+    display: grid;
+    gap: 8px;
+  }
+  :scope .field-stack {
+    display: grid;
+    gap: 8px;
+  }
+  :scope .field-link {
+    justify-self: start;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+  }
+  :scope .field-link:hover {
+    color: var(--ink);
+  }
+  :scope .auth-fine {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+  :scope .auth-fine:empty {
+    display: none;
+  }
+  :scope .auth-fine a {
+    color: var(--ember-ink);
+    font-weight: 500;
+  }
+  :scope .m-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(242, 193, 78, 0.25);
+    border-radius: var(--r2);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  :scope .m-note p {
+    margin: 0;
+  }
+  :scope .m-spin.inline {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-right: 6px;
   }
   :scope .auth-alt {
     text-align: center;

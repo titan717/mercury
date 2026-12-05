@@ -33,6 +33,9 @@ import { Avatar, Dialog, Kbd, MOD, Mark, Toasts } from "./kit";
 import { ComposeDialog } from "./Chats";
 import { CreateDockDialog, DockGlyph, JoinDockDialog } from "./Docks";
 import { useSignOut } from "./Settings";
+import { DEMO_PINNED, leaveDemo } from "./demo";
+import { api } from "../lib/api";
+import { authError } from "../lib/authErrors";
 import { useMx } from "./state";
 
 const CallOverlay = lazy(() =>
@@ -239,11 +242,7 @@ export function MxShell() {
             </div>
           )}
         </div>
-        {USE_MOCKS && (
-          <div className="demo-chip">
-            Demo mode. Sample data lives in this tab and resets on reload.
-          </div>
-        )}
+        <ShellNotice />
         <div className="side-me">
           {user && <Avatar user={user} size={26} online />}
           <Link to="/settings" className="who">
@@ -261,6 +260,7 @@ export function MxShell() {
         </div>
       </aside>
 
+      <ShellNotice strip />
       <Outlet />
 
       <nav className="m-tabs" aria-label="Sections">
@@ -311,6 +311,57 @@ export function MxShell() {
         <CallOverlay />
       </Suspense>
     </div>
+  );
+}
+
+/* ---------- Demo label and verify banner ---------- */
+
+/**
+ * One quiet, persistent notice. In the demo sandbox: what it is and the way out. For an
+ * unverified real account: confirm your email, with resend. Sidebar on desktop, a strip on
+ * mobile (`strip`).
+ */
+function ShellNotice({ strip }: { strip?: boolean }) {
+  const user = useSession((s) => s.user);
+  const [sent, setSent] = useState<string | null>(null);
+  const cls = strip ? "shell-strip hide-d" : "demo-chip";
+  if (USE_MOCKS)
+    return (
+      <section className={cls} aria-label="Demo sandbox">
+        <p>
+          <b>Demo sandbox.</b> Sample people and data. It resets when you
+          leave.
+        </p>
+        {!DEMO_PINNED && (
+          <button type="button" className="m-link" onClick={() => leaveDemo("/signup")}>
+            Create your account
+          </button>
+        )}
+      </section>
+    );
+  if (!user || user.email_verified !== false) return null;
+  return (
+    <section className={cls} aria-label="Confirm your email">
+      <p>
+        <b>Confirm your email.</b>{" "}
+        {sent ?? (
+          <>
+            We sent a link to <span className="m-ink">{user.email}</span>.
+          </>
+        )}
+      </p>
+      <button
+        type="button"
+        className="m-link"
+        onClick={() =>
+          api("POST /v1/auth/verify/resend", { body: {} })
+            .then(() => setSent(`Sent a new link to ${user.email}.`))
+            .catch((e) => setSent(authError(e)))
+        }
+      >
+        Send it again
+      </button>
+    </section>
   );
 }
 
@@ -476,18 +527,27 @@ function Palette({
       {
         id: "p:devices",
         group: "Go to",
-        label: "Devices and sessions",
+        label: "Signed-in sessions",
         icon: <Settings />,
         run: go("/settings/devices"),
       },
       {
         id: "a:signout",
         group: "Account",
-        label: "Sign out",
+        label: USE_MOCKS && !DEMO_PINNED ? "Leave the demo" : "Sign out",
         icon: <LogOut />,
         run: () => (onClose(), void signOut()),
       },
     );
+    if (USE_MOCKS && !DEMO_PINNED)
+      out.push({
+        id: "a:signup",
+        group: "Account",
+        label: "Create your account",
+        hint: "Leaves the demo",
+        icon: <CircleUser />,
+        run: () => (onClose(), leaveDemo("/signup")),
+      });
     return out;
   }, [
     conversations,
