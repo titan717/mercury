@@ -93,7 +93,7 @@ describe("Mock AI stream", () => {
       if (ev.type === "text") text += ev.delta;
     }
     expect(types).toContain("thinking.summary");
-    expect(text).toMatch(/^Hey! Good (morning|afternoon|evening)\./);
+    expect(text).toMatch(/^Demo run on a sample project/);
   });
 });
 
