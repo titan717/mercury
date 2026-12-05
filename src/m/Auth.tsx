@@ -167,14 +167,16 @@ export function SignIn() {
         noValidate
         onSubmit={async (e) => {
           e.preventDefault();
-          const u = username.trim().replace(/^@/, "").toLowerCase();
-          if (!u) return setErr("Enter your username.");
+          const raw = username.trim();
+          const isEmail = raw.includes("@") && !raw.startsWith("@");
+          const u = isEmail ? raw.toLowerCase() : raw.replace(/^@/, "").toLowerCase();
+          if (!u) return setErr("Enter your username or email.");
           if (!password) return setErr("Enter your password.");
           setBusy(true);
           setErr(null);
           try {
             const s = await api("POST /v1/auth/login", {
-              body: { username: u, password },
+              body: isEmail ? { identifier: u, email: u, password } : { identifier: u, username: u, password },
             });
             useSession.getState().setSession(s);
             after();
@@ -185,13 +187,14 @@ export function SignIn() {
         }}
       >
         <label className="m-field">
-          <span>Username</span>
+          <span>Username or email</span>
           <div className="m-input-wrap">
-            <span className="input-prefix">@</span>
+            {!username.includes("@") || username.startsWith("@") ? <span className="input-prefix">@</span> : null}
             <input
-              className="m-input with-prefix"
+              className={`m-input${!username.includes("@") || username.startsWith("@") ? " with-prefix" : ""}`}
               autoComplete="username"
               autoCapitalize="none"
+              inputMode="email"
               spellCheck={false}
               value={username}
               onChange={(e) => setUsername(e.target.value)}

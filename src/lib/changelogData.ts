@@ -1,0 +1,55 @@
+/** Weekly changelog entries (demo copy of api.secrets meta/changelog.ts). Newest first. */
+export type ChangeKind = "new" | "improved" | "fixed";
+export interface ChangeItem {
+  kind: ChangeKind;
+  title: string;
+  body: string;
+  href?: string;
+}
+export interface ChangelogEntry {
+  id: string;
+  date: string;
+  version: string;
+  title: string;
+  summary: string;
+  items: ChangeItem[];
+  unseen?: boolean;
+}
+export interface ChangelogResponse {
+  entries: ChangelogEntry[];
+  latest: string | null;
+  seen: string | null;
+  unseen?: number;
+}
+
+export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    id: "2026-W49",
+    date: "2026-11-30",
+    version: "0.3.0",
+    title: "Sign in your way, and Grace on the server",
+    summary: "Email sign-in, a real friends list, a weekly changelog and Grace running through your own key.",
+    items: [
+      { kind: "new", title: "Sign in with email or username", body: "Use whichever you remember. Forgot your password? A reset link now lands in your inbox.", href: "/settings/account" },
+      { kind: "new", title: "Grace runs on your key", body: "Add an OpenRouter or Gemini key in Agents settings. Replies stream straight from the model, and the key stays on your device.", href: "/ai" },
+      { kind: "new", title: "Friends", body: "Add people by @username. They get a notification, and adding each other back makes it mutual." },
+      { kind: "new", title: "This changelog", body: "Every week, what shipped and where to try it. A dot on Changelog and on You tells you when there is something new." },
+      { kind: "improved", title: "Safer accounts", body: "Ten wrong passwords lock sign-in for 15 minutes, and resetting a password signs out every other device." },
+      { kind: "fixed", title: "Email confirmation works", body: "Confirmation links now arrive by email and open straight into the app.", href: "/settings/account" },
+    ],
+  },
+  {
+    id: "2026-W48",
+    date: "2026-11-23",
+    version: "0.2.0",
+    title: "Ember, everywhere",
+    summary: "A redesign of every screen, with calmer surfaces and motion that responds to you.",
+    items: [
+      { kind: "improved", title: "Every flow redrawn", body: "Sign-in, first run, chats, Docks, activity, calls, agents and settings share one quiet visual language." },
+      { kind: "new", title: "Bubbles that feel sent", body: "A sent message lifts from the composer and settles; its tick fills as a ring when it is read.", href: "/chats" },
+      { kind: "new", title: "Notifications", body: "Mentions, reactions, invites and calls in one list, live over the socket.", href: "/activity" },
+      { kind: "fixed", title: "Steadier reconnects", body: "Messages queued offline send in order when you come back, without duplicates." },
+    ],
+  },
+];
+

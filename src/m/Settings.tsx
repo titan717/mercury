@@ -9,6 +9,7 @@ import { useSession } from "../stores/session";
 import { useSettings } from "../stores/settings";
 import { toast } from "../stores/toast";
 import { ENV_URLS, USE_MOCKS, ENV_USE_MOCKS } from "../config";
+import { useChangelog } from "../lib/changelog";
 import { Avatar, Btn, Dialog, Toggle, shortWhen, useTitle } from "./kit";
 
 const SECTIONS = [
@@ -40,6 +41,7 @@ export function SettingsScreen() {
   const s = (section ?? "profile") as Section;
   const label = SECTIONS.find(([k]) => k === s)?.[1];
   useTitle(label ? `${label} · Settings` : "Settings");
+  const clUnseen = useChangelog((st) => st.unseen);
   if (!label) return <Navigate to="/settings/profile" replace />;
   return (
     <div className="m-page">
@@ -55,6 +57,10 @@ export function SettingsScreen() {
               {l}
             </Link>
           ))}
+          <Link to="/changelog" className="set-cl">
+            Changelog
+            {clUnseen > 0 && <span className="cl-dot" aria-label="New changes" />}
+          </Link>
         </nav>
         {s === "profile" && <Profile />}
         {s === "account" && <Account />}

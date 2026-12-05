@@ -116,7 +116,7 @@ describe("Onboarding (p38–47)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "nope" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Wrong username or password."));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("That username, email or password isn't right."));
   });
 
   it("rejects birthdays under 13", () => {

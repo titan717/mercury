@@ -1,5 +1,12 @@
 import type { AiChatRequest, AiProvider, AiStreamEvent } from "@shared";
 import { AI_URL } from "../../config";
+import { useSession } from "../../stores/session";
+
+/** Session bearer so the core API's /ai routes know who is asking. */
+function auth(): Record<string, string> {
+  const t = useSession.getState().token;
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
 import { mockChatStream, mockConfirm, mockStop } from "../../api/mock/ai";
 import { MODELS, modelDisplayName } from "./catalog";
 
@@ -29,7 +36,7 @@ export interface StreamHeaders {
 }
 
 function headersFor(h: StreamHeaders): Record<string, string> {
-  const out: Record<string, string> = { "Content-Type": "application/json", Accept: "text/event-stream" };
+  const out: Record<string, string> = { "Content-Type": "application/json", Accept: "text/event-stream", ...auth() };
   if (h.providerKey) out["x-provider-key"] = h.providerKey;
   if (h.githubToken) out["x-github-token"] = h.githubToken;
   if (h.secretsToken) out["x-secrets-token"] = h.secretsToken;
@@ -89,7 +96,7 @@ export async function* streamChat(body: AiChatRequest, h: StreamHeaders, signal:
 export async function stopRun(runId: string) {
   mockStop(runId);
   try {
-    await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/stop`, { method: "POST" });
+    await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/stop`, { method: "POST", headers: auth() });
   } catch {
     /* closing the stream also stops the run */
   }
@@ -99,7 +106,7 @@ export async function confirmCall(runId: string, call_id: string, approve: boole
   if (provider === "mock") return mockConfirm(runId, call_id, approve);
   const res = await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/confirm`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...auth() },
     body: JSON.stringify({ call_id, approve }),
   }).catch((e) => {
     throw new Error(networkMessage(e));
@@ -114,7 +121,7 @@ export interface ModelOption {
 
 export async function fetchModels(provider: AiProvider, key: string, signal?: AbortSignal): Promise<ModelOption[]> {
   if (provider === "mock") return MODELS.map((m) => ({ id: m.id, name: modelDisplayName(m) }));
-  const res = await fetch(`${AI_URL}/v1/models?provider=${provider}`, { headers: key ? { "x-provider-key": key } : {}, signal }).catch((e) => {
+  const res = await fetch(`${AI_URL}/v1/models?provider=${provider}`, { headers: { ...auth(), ...(key ? { "x-provider-key": key } : {}) }, signal }).catch((e) => {
     throw new Error(networkMessage(e));
   });
   if (!res.ok) throw new AiHttpError(res.status, await readError(res));

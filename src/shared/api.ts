@@ -8,7 +8,7 @@ import type { MessageEnvelope, Attachment } from "./envelope";
 export interface Routes {
   "POST /v1/auth/signup": { body: { username: string; email?: string; password?: string; display_name?: string; birthday?: string }; res: Session };
   "POST /v1/auth/google": { body: { email: string }; res: Session };
-  "POST /v1/auth/login": { body: { username: string; password: string }; res: Session };
+  "POST /v1/auth/login": { body: { identifier?: string; username?: string; email?: string; password: string }; res: Session };
   "POST /v1/auth/logout": { body: {}; res: { ok: true } };
   "GET /v1/auth/session": { res: { user: User; device_id: string; token: string } };
   "GET /v1/auth/username-available": { query: { username: string }; res: { available: boolean } };
@@ -32,6 +32,9 @@ export interface Routes {
   "GET /v1/friends": { res: User[] };
   "POST /v1/friends": { body: { user_id: string }; res: { ok: true } };
   "DELETE /v1/friends/:id": { res: { ok: true } };
+
+  "GET /v1/changelog": { res: import("../lib/changelogData").ChangelogResponse };
+  "POST /v1/changelog/seen": { body: { id?: string }; res: { ok: true; seen: string } };
 
   "GET /v1/conversations": { res: Conversation[] };
   "POST /v1/conversations/dm": { body: { user_id: string }; res: Conversation };

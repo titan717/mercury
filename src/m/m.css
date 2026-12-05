@@ -2198,3 +2198,243 @@
     }
   }
 }
+
+/* ---------- Changelog ---------- */
+@keyframes cl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes cl-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes cl-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(254, 113, 29, 0.45);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(254, 113, 29, 0);
+  }
+}
+@scope (.mx) to (.legacy) {
+  :scope .cl-weeks {
+    list-style: none;
+    margin: 36px 0 0;
+    padding: 0;
+  }
+  :scope .cl-week {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 18px;
+    padding-bottom: 40px;
+    animation: cl-rise 0.6s var(--ease) both;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+  :scope .cl-rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  :scope .cl-rail::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    bottom: -40px;
+    width: 1px;
+    background: var(--line-2);
+    transform-origin: top;
+    animation: cl-draw 0.9s var(--ease) both;
+    animation-delay: calc(var(--i) * 90ms + 150ms);
+  }
+  :scope .cl-week:last-child .cl-rail::before {
+    bottom: 0;
+    background: linear-gradient(var(--line-2), transparent);
+  }
+  :scope .cl-node {
+    position: relative;
+    margin-top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--s4);
+    border: 1px solid var(--line-3);
+  }
+  :scope .cl-week[data-fresh] .cl-node {
+    background: var(--ember);
+    border-color: var(--ember);
+    animation: cl-ping 1.8s var(--ease) 0.6s 2;
+  }
+  :scope .cl-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  :scope .cl-ver {
+    font: 500 12px/1 var(--mono);
+    color: var(--ink-2);
+    padding: 3px 6px;
+    border-radius: var(--r1);
+    background: var(--s3);
+  }
+  :scope .cl-fresh {
+    color: var(--ember-ink);
+    font-weight: 500;
+  }
+  :scope .cl-week h2 {
+    margin: 10px 0 0;
+    font: 600 22px/1.2 var(--display);
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  :scope .cl-sum {
+    margin: 6px 0 0;
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+  :scope .cl-items {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r3);
+    background: var(--s1);
+    overflow: hidden;
+  }
+  :scope .cl-items > li {
+    animation: cl-rise 0.5s var(--ease) both;
+    animation-delay: calc(var(--i) * 90ms + 200ms + var(--j) * 45ms);
+  }
+  :scope .cl-items > li + li {
+    border-top: 1px solid var(--line);
+  }
+  :scope .cl-item {
+    display: grid;
+    grid-template-columns: 64px 1fr 16px;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 16px;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s var(--ease);
+  }
+  :scope a.cl-item:hover {
+    background: var(--s2);
+  }
+  :scope a.cl-item:active {
+    background: var(--s3);
+    transition-duration: 0.05s;
+  }
+  :scope a.cl-item:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: -2px;
+  }
+  :scope .cl-kind {
+    justify-self: start;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--ink-2);
+    background: var(--s3);
+    margin-top: 1px;
+  }
+  :scope .cl-kind[data-kind="new"] {
+    color: var(--ember-ink);
+    background: var(--ember-tint);
+  }
+  :scope .cl-kind[data-kind="fixed"] {
+    color: var(--ok);
+    background: rgba(87, 211, 140, 0.1);
+  }
+  :scope .cl-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  :scope .cl-text b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  :scope .cl-text span {
+    color: var(--ink-2);
+    font-size: 13.5px;
+  }
+  :scope .cl-go {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+    margin-top: 2px;
+    transition: transform 0.25s var(--ease), color 0.2s;
+  }
+  :scope a.cl-item:hover .cl-go {
+    color: var(--ember-ink);
+    transform: translate(2px, -2px);
+  }
+  :scope .nav .live-dot.cl-dot,
+  :scope .m-tab .cl-dot {
+    background: var(--ember);
+  }
+  :scope .m-tab {
+    position: relative;
+  }
+  :scope .m-tab .cl-dot {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 16px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  @media (max-width: 560px) {
+    :scope .cl-week {
+      grid-template-columns: 14px 1fr;
+      gap: 12px;
+    }
+    :scope .cl-item {
+      grid-template-columns: 1fr 16px;
+    }
+    :scope .cl-kind {
+      grid-column: 1 / -1;
+    }
+    :scope .cl-text {
+      grid-column: 1;
+    }
+  }
+}
+[data-reduce-motion="true"] .cl-week,
+[data-reduce-motion="true"] .cl-items > li,
+[data-reduce-motion="true"] .cl-rail::before,
+[data-reduce-motion="true"] .cl-node {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-week,
+  .cl-items > li,
+  .cl-rail::before,
+  .cl-node {
+    animation: none !important;
+  }
+}
+@scope (.mx) to (.legacy) {
+  :scope .set-cl {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  :scope .set-cl .cl-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ember);
+  }
+}

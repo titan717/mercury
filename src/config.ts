@@ -33,7 +33,9 @@ const dev = readOverrides();
 const env = import.meta.env;
 
 export const DEFAULT_API_URL = "http://localhost:8080";
-export const DEFAULT_AI_URL = "http://127.0.0.1:8790";
+/** Grace is served by the core API under /ai, so the AI URL follows the API URL unless set. */
+const API_BASE_FOR_AI = trim(dev.devUrls.api.trim() || env.VITE_API_URL || "http://localhost:8080");
+export const DEFAULT_AI_URL = `${API_BASE_FOR_AI}/ai`;
 export const DEFAULT_VOICE_URL = "http://localhost:8791";
 
 /** What the build asked for: mocks on unless VITE_USE_MOCKS=false. */
@@ -52,7 +54,7 @@ export const VOICE_URL = trim(dev.devUrls.voice.trim() || env.VITE_VOICE_URL || 
 /** Build-time defaults, shown as placeholders in Settings > Developer. */
 export const ENV_URLS = {
   api: trim(env.VITE_API_URL || DEFAULT_API_URL),
-  ai: trim(env.VITE_AI_URL || DEFAULT_AI_URL),
+  ai: trim(env.VITE_AI_URL || `${trim(env.VITE_API_URL || "http://localhost:8080")}/ai`),
   voice: trim(env.VITE_VOICE_URL || DEFAULT_VOICE_URL),
 };
 

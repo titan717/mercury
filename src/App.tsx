@@ -21,6 +21,7 @@ import { DocksIndex, DockScreen } from "./m/Docks";
 import { ActivityScreen, CallsScreen } from "./m/Activity";
 import { SettingsScreen } from "./m/Settings";
 import { PersonScreen } from "./m/Person";
+import { ChangelogScreen } from "./m/Changelog";
 import { Hello, SignIn, SignUp, Start, Forgot, Reset, Verify } from "./m/Auth";
 import "./m/m.css";
 
@@ -177,6 +178,7 @@ export function App() {
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/settings/:section" element={<SettingsScreen />} />
           <Route path="/u/:username" element={<PersonScreen />} />
+          <Route path="/changelog" element={<ChangelogScreen />} />
           <Route path="/moments" element={exp(<MomentsPage />)} />
           <Route path="/notes" element={exp(<NotesPage />)} />
           <Route path="/notes/:id" element={exp(<NotesPage />)} />

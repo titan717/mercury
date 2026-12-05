@@ -8,7 +8,7 @@ import { Group, PillButton, Screen, ScreenBody, ScreenHeader, SectionLabel, Swit
 type Probe = "checking" | "ok" | "down" | null;
 const SERVICES = [
   { key: "api", label: "API", hint: "api.secrets: REST, WebSocket, uploads", live: API_URL },
-  { key: "ai", label: "Grace AI", hint: "ai.secrets bridge: POST /v1/chat", live: AI_URL },
+  { key: "ai", label: "Grace AI", hint: "Grace on the API: POST /ai/v1/chat", live: AI_URL },
   { key: "voice", label: "Voice", hint: "voice.secretsapi: LiveKit rooms", live: VOICE_URL },
 ] as const;
 

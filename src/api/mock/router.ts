@@ -6,6 +6,7 @@ import type { Attachment, Dock, DockRole, Session, User } from "@shared";
 import { openBody } from "@shared";
 import { HttpError } from "../../lib/httpError";
 import { uuid } from "../../lib/id";
+import { CHANGELOG_ENTRIES } from "../../lib/changelogData";
 import {
   addDockChannel,
   addMessage,
@@ -72,6 +73,24 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
     return { features: { calls: true, ai: true, docks: true, attachments: true, emailVerification: false, experimental: true } };
   }
 
+  if (seg[1] === "changelog") {
+    const key = "mercury.mock.changelogSeen";
+    const seen = typeof localStorage === "undefined" ? null : localStorage.getItem(key);
+    if (m === "POST" && seg[2] === "seen") {
+      const id = bodyOf<{ id?: string }>(opts).id ?? CHANGELOG_ENTRIES[0].id;
+      try {
+        localStorage.setItem(key, id);
+      } catch {
+        /* private mode */
+      }
+      return { ok: true, seen: id };
+    }
+    if (m === "GET") {
+      const entries = CHANGELOG_ENTRIES.map((e) => ({ ...e, unseen: !seen || e.id > seen }));
+      return { entries, latest: entries[0]?.id ?? null, seen, unseen: entries.filter((e) => e.unseen).length };
+    }
+  }
+
   /* -------------------------------------------------------------------- auth */
 
   if (seg[1] === "auth") {
@@ -110,13 +129,13 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
     }
 
     if (m === "POST" && action === "login") {
-      const b = bodyOf<{ username?: string; password?: string }>(opts);
-      const user = userByUsername(b.username ?? "");
-      if (!user) throw new HttpError(401, "invalid_credentials", "That username and password don’t match.");
+      const b = bodyOf<{ identifier?: string; username?: string; email?: string; password?: string }>(opts);
+      const user = userByUsername(b.identifier ?? b.username ?? b.email ?? "");
+      if (!user) throw new HttpError(401, "invalid_credentials", "That username, email or password isn't right.");
       if (!(b.password ?? "").trim()) throw new HttpError(401, "invalid_credentials", "Enter your password.");
       const stored = db.passwords[user.id];
       if (stored && b.password !== stored && b.password !== DEMO_PASSWORD) {
-        throw new HttpError(401, "invalid_credentials", "That username and password don’t match.");
+        throw new HttpError(401, "invalid_credentials", "That username, email or password isn't right.");
       }
       db.session = true;
       db.me = user.id;

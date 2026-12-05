@@ -37,34 +37,32 @@ How to re-run:
 
 ### Missing on the backend (frontend degrades, nothing crashes)
 
-All return `404 {"error":"not_found","message":"Route not found"}`. The client records the route
-as missing (`src/lib/missing.ts`) and hides the entry or shows "isn't available on this server yet".
+As of api.secrets `c83979d` (2026-12-05) every route the app calls exists, except the demo-only
+`POST /v1/auth/google`, which stays hidden in real mode. Anything a future server lacks still
+404s gracefully: `src/lib/missing.ts` records the route and the UI hides the entry.
 
-| Route | Frontend behaviour |
+| Route | Status |
 | --- | --- |
-| `GET /v1/auth/session` | Falls back to the stored bearer token. No cookie session exists. |
-| `POST /v1/auth/verify-email`, `POST /v1/auth/resend-verification` | Verify screen says email verification isn't available yet. |
-| `POST /v1/auth/forgot-password`, `POST /v1/auth/reset-password` | Reset screens say so; "Forgot password?" hides once the route is known missing. |
-| `POST /v1/auth/change-password` | Settings > Account row shows "Coming soon" and is disabled. |
-| `POST /v1/auth/service-token` | Grace requests go without `x-secrets-token` (the session token is never sent to the AI bridge). |
-| `POST /v1/auth/google` | Demo-only chooser; hidden in real mode. |
-| `GET /v1/config` | Treated as "all modules on" (the backend does ship moments, notes, tasks, vault). |
-| `GET /v1/notifications/*` | See the notifications section below. |
+| `POST /v1/auth/login` | Sends `identifier` (username, `@username` or email). 423 `locked` after repeated failures shows the server's minutes-left line. |
+| `POST /v1/auth/verify-email`, `resend-verification` | Live. Mail goes through Resend when `RESEND_API_KEY` is set; otherwise it is logged and `dev_token` is returned outside production. |
+| `POST /v1/auth/forgot-password`, `reset-password` | Live. Reset revokes every session and clears a lockout. |
+| `POST /v1/auth/change-password` | Live. Reusing the current password returns `same_password`. |
+| `POST /v1/auth/service-token` | Live. Grace also sends the session bearer to `/ai`. |
+| `GET/POST/DELETE /v1/friends` | Live, with an `invite` notification to the person you add. |
+| `GET /v1/config` | Live: feature flags plus `auth`, `ai.server_keys` and `changelog.latest`. |
+| `GET /v1/changelog`, `POST /v1/changelog/seen` | Live. Drives `/changelog` and the ember dot on Changelog and You. |
+| `{API_URL}/ai/v1/chat` (SSE), `/confirm`, `/stop`, `/models`, `/ai/health` | Live in api.secrets. `AI_URL` defaults to `${API_URL}/ai`. Keys come from the user per request (`x-provider-key`). |
 
-### Backend behaviour the frontend works around
+### Backend behaviour the frontend relies on
 
-- Signup ignores `email` and `birthday` (sent anyway, so it starts working when the backend stores them).
-- Login is username only. In real mode the field is labelled "Username" and an `@` gets
-  "Sign in with your username. Email sign-in isn't available on this server yet."
-- CORS allows `content-type, authorization, x-secrets-token`; no `x-csrf-token`, no credentials cookie.
-- Rate limit: 20 signup/login attempts per IP per minute -> `rate_limited` -> "Too many tries. Wait a minute and try again."
+- CORS allows `content-type, authorization, x-secrets-token, x-provider-key, x-github-token` and exposes `x-run-id`.
+- Rate limits: 20 signup/login attempts per IP per minute, 30 Grace chats per user per minute -> `rate_limited`.
 
 ### Not verified here
 
-- Grace AI (`{AI_URL}/v1/chat` SSE): the bridge (ai.secrets) isn't running in this sandbox. The
-  client sends `AiChatRequest` with `x-provider-key`, `x-github-token`, and `x-secrets-token` when
-  available, and renders `thinking.summary`, `activity`, `usage.update`. Local dev needs
-  `SECRETS_AI_CORS_ORIGINS=http://localhost:5173 DISABLE_BRIDGE_AUTH=1`.
+- Grace against a live provider: the agent loop (reasoning, tool call, approval, tool result, text,
+  usage) is verified against a local mock of the OpenAI-compatible stream; the model list is
+  verified against OpenRouter.
 - Calls (`POST {VOICE_URL}/v1/rooms {conversation_id, kind}`): voice service not running. A 503
   or `livekit_not_configured` shows "Calls aren't set up on this server"; a network failure
   says the voice service is unreachable. In demo mode, starting a call shows a one-line notice

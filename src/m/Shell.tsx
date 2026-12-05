@@ -21,7 +21,9 @@ import {
   Users,
   Link2,
   CircleUser,
+  Newspaper,
 } from "lucide-react";
+import { useChangelog } from "../lib/changelog";
 import { useShallow } from "zustand/react/shallow";
 import { useSession } from "../stores/session";
 import { conversationTitle, useChat } from "../stores/chat";
@@ -70,6 +72,10 @@ export function MxShell() {
   const flags = useFlags((s) => s.flags);
   const unread = useUnread();
   const notifUnread = useNotifications((s) => s.unread);
+  const clUnseen = useChangelog((s) => s.unseen);
+  useEffect(() => {
+    void useChangelog.getState().load();
+  }, []);
   const mx = useMx();
   const signOut = useSignOut();
   const { mine, docks } = useDocks(
@@ -191,6 +197,11 @@ export function MxShell() {
                 <span className="label">Calls</span>
               </NavLink>
             )}
+            <NavLink to="/changelog" className="nav">
+              <Newspaper />
+              <span className="label">Changelog</span>
+              {clUnseen > 0 && <span className="live-dot cl-dot" aria-label="New changes" />}
+            </NavLink>
           </div>
           {flags.docks && (
             <div className="side-group">
@@ -299,6 +310,7 @@ export function MxShell() {
         >
           <CircleUser />
           You
+          {clUnseen > 0 && <span className="cl-dot" aria-label="New changes" />}
         </NavLink>
       </nav>
 
@@ -428,6 +440,13 @@ function Palette({
         hint: "G N",
         icon: <Bell />,
         run: go("/activity"),
+      },
+      {
+        id: "p:changelog",
+        group: "Go to",
+        label: "Changelog",
+        icon: <Newspaper />,
+        run: go("/changelog"),
       },
       ...(flags.docks
         ? [

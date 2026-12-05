@@ -5,6 +5,9 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Added
+- **Weekly changelog (`/changelog`)**: one card per week from `GET /v1/changelog`, newest first, with New, Better and Fixed tags and links to try each change. Unseen weeks get an ember node and a dot on the Changelog nav item, the You tab and Settings; opening the page marks them seen. Demo mode serves the same entries from the mock router.
+- **Sign in with username or email**: one field, `@` prefix only while it looks like a username, and calm messages for lockouts and password reuse.
+- **Grace on the core API**: `AI_URL` now defaults to `${API_URL}/ai`, and every Grace request carries the session so stop, confirm and Secrets tools work.
 - **Add friends screen (`/friends/add`)**: search friends by name and anyone by @username, "Add by username" shortcut, a People card with Add buttons, and the friends list with a live count badge and a "No friends match" empty state. Backed by new `GET/POST/DELETE /v1/friends` endpoints in the mock API (demo db bumped to v3) and a `useFriends` store. Reachable from Profile → "Add friends".
 
 ### Polish (P9)

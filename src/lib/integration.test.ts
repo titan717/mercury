@@ -19,7 +19,7 @@ describe("authError", () => {
     expect(authError(new HttpError(409, "username_taken", "That username is taken"))).toMatch(/taken/);
     expect(authError(new HttpError(400, "weak_password", "x"))).toMatch(/8 characters/);
     expect(authError(new HttpError(400, "invalid_username", "x"))).toMatch(/3-24/);
-    expect(authError(new HttpError(401, "unauthorized", "x"))).toBe("Wrong username or password.");
+    expect(authError(new HttpError(401, "unauthorized", "x"))).toBe("That username, email or password isn't right.");
     expect(authError(new HttpError(401, "unauthorized", "x"), "change-password")).toMatch(/current password/);
     expect(authError(new HttpError(0, "network", "x"))).toMatch(/reach the server/);
     expect(authError(new HttpError(404, "not_found", "Route not found"))).toBe(COMING_SOON);
