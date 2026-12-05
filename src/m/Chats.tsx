@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  Check,
-  ChevronLeft,
-  Info,
-  Phone,
-  Search,
-  SquarePen,
-  Users,
-  Video,
-  X,
-} from "lucide-react";
 import type { Conversation, User } from "@shared";
 import { api, errorMessage } from "../lib/api";
 import {
@@ -34,6 +23,7 @@ import {
   shortWhen,
   useTitle,
 } from "./kit";
+import { Px } from "./px";
 import { Thread } from "./Thread";
 import { useMx } from "./state";
 
@@ -83,11 +73,11 @@ function ConversationRow({ c, active }: { c: Conversation; active: boolean }) {
       {c.kind === "dm" ? (
         <Avatar
           user={peer}
-          size={36}
+          size={42}
           online={peer ? presence[peer.id] : false}
         />
       ) : (
-        <Avatar name={title} url={c.avatar_url} size={36} square />
+        <Avatar name={title} url={c.avatar_url} size={42} square />
       )}
       <div className="row-main">
         <div className="row-top">
@@ -142,18 +132,18 @@ export function ChatsScreen() {
     <div className="main" data-split={id ? "detail" : "list"}>
       <section className="pane pane-list" aria-label="Conversations">
         <header className="pane-head">
-          <h1>Chats</h1>
+          <h1>Messages</h1>
           <Ib
             label={`New message (N)`}
             onClick={openCompose}
             className="m-only"
           >
-            <SquarePen />
+            <Px name="compose" />
           </Ib>
         </header>
         <div className="list-tools">
           <div className="m-input-wrap" style={{ flex: 1 }}>
-            <Search />
+            <Px name="search" />
             <input
               className="m-input"
               style={{ height: 30 }}
@@ -209,7 +199,7 @@ export function ChatsScreen() {
               title="No conversations yet"
               action={
                 <Btn tone="primary" onClick={openCompose}>
-                  <SquarePen /> New message
+                  <Px name="compose" /> New message
                 </Btn>
               }
             >
@@ -232,7 +222,7 @@ function NoSelection() {
       title="Pick a conversation"
       action={
         <Btn onClick={openCompose}>
-          <SquarePen /> New message
+          <Px name="compose" /> New message
         </Btn>
       }
     >
@@ -310,7 +300,7 @@ function ConversationPane({ id }: { id: string }) {
       <div className="pane" style={{ flex: 1 }}>
         <header className="pane-head">
           <Ib label="Back" className="back" onClick={() => nav("/chats")}>
-            <ChevronLeft />
+            <Px name="back" />
           </Ib>
           {conv.kind === "dm" ? (
             <Avatar user={peer} size={28} online={online} />
@@ -332,7 +322,7 @@ function ConversationPane({ id }: { id: string }) {
               void startCall({ conversation_id: id, kind: "voice", title })
             }
           >
-            <Phone />
+            <Px name="phone" />
           </Ib>
           <Ib
             label="Video call"
@@ -340,10 +330,10 @@ function ConversationPane({ id }: { id: string }) {
               void startCall({ conversation_id: id, kind: "video", title })
             }
           >
-            <Video />
+            <Px name="video" />
           </Ib>
           <Ib label="Details" pressed={info} onClick={() => setInfo((v) => !v)}>
-            <Info />
+            <Px name="info" />
           </Ib>
         </header>
         <Thread
@@ -408,7 +398,7 @@ function InfoPanel({
       <header className="pane-head">
         <h2>Details</h2>
         <Ib label="Close details" onClick={onClose}>
-          <X />
+          <Px name="close" />
         </Ib>
       </header>
       <div className="info-body">
@@ -441,7 +431,7 @@ function InfoPanel({
                 })
               }
             >
-              <Phone /> Call
+              <Px name="phone" /> Call
             </Btn>
             {conv.kind === "dm" && peer && (
               <Btn onClick={() => nav(`/u/${peer.username}`)}>Profile</Btn>
@@ -615,14 +605,14 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
                 aria-label={`Remove ${u.display_name}`}
                 onClick={() => toggle(u)}
               >
-                <X />
+                <Px name="close" />
               </button>
             </span>
           ))}
         </div>
       )}
       <div className="m-input-wrap">
-        <Search />
+        <Px name="search" />
         <input
           className="m-input"
           placeholder="Search by name or @username"
@@ -687,7 +677,7 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
                 <span className="m-mono m-faint">@{u.username}</span>
               </span>
               <span className="m-check" data-on={on}>
-                {on && <Check />}
+                {on && <Px name="check" />}
               </span>
             </button>
           );
@@ -706,7 +696,7 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
         )}
       </div>
       <p className="m-faint" style={{ margin: 0, fontSize: 12 }}>
-        <Users size={12} style={{ verticalAlign: -1 }} /> Enter opens a chat
+        <Px name="people" size={12} style={{ verticalAlign: -1 }} /> Enter opens a chat
         with the highlighted person. Shift Enter adds them to a group.
       </p>
     </Dialog>

@@ -45,6 +45,12 @@
     opacity: 0;
   }
 }
+@keyframes vx-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
 @keyframes vx-breathe {
   50% {
     opacity: 0.45;
@@ -766,6 +772,226 @@
     margin-top: 6px;
   }
 
+  /* ---------- Messages list ---------- */
+  :scope .list-tools {
+    padding: 12px 14px 8px;
+  }
+  :scope .seg {
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.6);
+    border-color: var(--line);
+  }
+  :scope .seg button {
+    border-radius: 9px;
+    transition: background 0.18s, color 0.18s, transform 0.2s var(--spring);
+  }
+  :scope .seg button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--ember-ink);
+    box-shadow: 0 1px 2px rgba(60, 44, 140, 0.1);
+  }
+  :scope .pane-list .pane-body {
+    padding: 4px 10px 12px;
+  }
+  :scope .m-row {
+    border-radius: 16px;
+    padding: 10px 12px;
+    transition: background 0.18s, box-shadow 0.18s, transform 0.25s var(--spring);
+  }
+  :scope .m-row + .m-row {
+    margin-top: 2px;
+  }
+  :scope .m-row:hover {
+    background: rgba(255, 255, 255, 0.72);
+  }
+  :scope .m-row:active {
+    transform: scale(0.99);
+  }
+  :scope .m-row[aria-current="page"] {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(60, 44, 140, 0.07), 0 10px 22px -14px rgba(60, 44, 140, 0.4);
+  }
+  :scope .m-row[aria-current="page"]::before {
+    display: none;
+  }
+  :scope .row-title {
+    font-weight: 600;
+  }
+
+  /* ---------- Thread: bubbles ---------- */
+  :scope .thread-intro {
+    justify-items: center;
+    text-align: center;
+    padding: 36px 24px 16px;
+  }
+  :scope .thread-intro p {
+    color: var(--ink-3);
+  }
+  :scope .day {
+    justify-content: center;
+    margin: 20px 24px 10px;
+    font: 600 11.5px/1 var(--ui);
+  }
+  :scope .day::before,
+  :scope .day::after {
+    display: none;
+  }
+  :scope .day {
+    width: max-content;
+    margin-inline: auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 1px 2px rgba(60, 44, 140, 0.06);
+  }
+  :scope .msg {
+    padding: 2px 24px;
+    column-gap: 10px;
+  }
+  :scope .msg:hover {
+    background: none;
+  }
+  :scope .msg > div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: min(78%, 620px);
+  }
+  :scope .msg-head {
+    margin: 0 0 4px 4px;
+  }
+  :scope .msg-head b {
+    font-size: 13px;
+  }
+  :scope .m-msg-text {
+    padding: 9px 14px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(60, 44, 140, 0.06), 0 6px 16px -12px rgba(60, 44, 140, 0.35);
+    font-size: 14.5px;
+    line-height: 1.45;
+    animation: vx-bubble 0.42s var(--spring) both;
+    transform-origin: left bottom;
+  }
+  :scope .msg.first .m-msg-text {
+    border-top-left-radius: 6px;
+  }
+  :scope .msg[data-mine="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :scope .msg[data-mine="true"] .gutter {
+    display: none;
+  }
+  :scope .msg[data-mine="true"] > div:nth-child(2) {
+    justify-self: end;
+    align-items: flex-end;
+  }
+  :scope .msg[data-mine="true"] .msg-head {
+    margin: 0 4px 4px 0;
+  }
+  :scope .msg[data-mine="true"] .msg-head b {
+    display: none;
+  }
+  :scope .msg[data-mine="true"] .m-msg-text {
+    background: linear-gradient(180deg, #7a5ff6, #6248e8);
+    color: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px -10px rgba(91, 63, 214, 0.8);
+    transform-origin: right bottom;
+  }
+  :scope .msg[data-mine="true"].first .m-msg-text {
+    border-top-left-radius: 18px;
+    border-top-right-radius: 6px;
+  }
+  :scope .msg[data-mine="true"] .m-msg-text .edited {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  :scope .msg[data-mine="true"][data-state="pending"] .m-msg-text {
+    color: #fff;
+    opacity: 0.7;
+  }
+  :scope .msg[data-mine="true"][data-state="failed"] .m-msg-text {
+    background: var(--rose);
+    color: var(--bad);
+  }
+  :scope .msg .m-msg-text.deleted {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-3);
+  }
+  :scope .msg .time-hover {
+    padding-top: 10px;
+  }
+  :scope .m-quote {
+    margin: 0 0 4px;
+    padding: 6px 10px;
+    border-left: 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.6);
+    max-width: 100%;
+  }
+  :scope .react {
+    height: 26px;
+    border-radius: 13px;
+    background: #fff;
+    border-color: var(--line);
+    transition: transform 0.25s var(--spring);
+  }
+  :scope .react:hover {
+    transform: translateY(-1px);
+  }
+  :scope .react:active {
+    transform: scale(0.92);
+  }
+  :scope .msg-tools {
+    background: #fff;
+    border-color: var(--line);
+    border-radius: 14px;
+    padding: 3px;
+  }
+  :scope .msg[data-mine="true"] .msg-tools {
+    right: auto;
+    left: 20px;
+  }
+
+  /* ---------- Composer ---------- */
+  :scope .m-composer {
+    padding: 0 16px 16px;
+  }
+  :scope .composer-box {
+    background: #fff;
+    border-color: var(--line);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(60, 44, 140, 0.06), 0 14px 30px -22px rgba(60, 44, 140, 0.45);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  :scope .composer-box:focus-within {
+    border-color: rgba(106, 76, 240, 0.35);
+    box-shadow: 0 0 0 4px rgba(106, 76, 240, 0.1), 0 14px 30px -22px rgba(60, 44, 140, 0.45);
+  }
+  :scope .send {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--s3);
+    transition: background 0.18s, color 0.18s, transform 0.25s var(--spring), box-shadow 0.18s;
+  }
+  :scope .send[data-ready="true"] {
+    background: linear-gradient(180deg, #7a5ff6, #6248e8);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 -2px 0 rgba(40, 24, 120, 0.25) inset,
+      0 8px 16px -8px rgba(91, 63, 214, 0.85);
+  }
+  :scope .send[data-ready="true"]:hover {
+    transform: translateY(-1px) rotate(-4deg);
+  }
+  :scope .send:active {
+    transform: scale(0.9);
+  }
+  :scope .m-empty .keys {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
   @media (max-width: 1180px) {
     :scope .home-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -898,6 +1124,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     :scope .hello-island,
+    :scope .m-msg-text,
     :scope .segs i {
       animation: none !important;
     }

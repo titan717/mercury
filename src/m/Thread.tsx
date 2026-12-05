@@ -7,23 +7,13 @@ import {
   useState,
   type KeyboardEvent as RKE,
 } from "react";
-import {
-  ArrowUp,
-  Copy,
-  CornerUpLeft,
-  MoreHorizontal,
-  Pencil,
-  Pin,
-  SmilePlus,
-  Trash2,
-  X,
-} from "lucide-react";
 import type { MessageView, User } from "@shared";
 import { openBody } from "@shared";
 import { useChat } from "../stores/chat";
 import { useSession } from "../stores/session";
 import { toast } from "../stores/toast";
 import { Avatar, Ib, clock, dayLabel } from "./kit";
+import { Px } from "./px";
 
 const QUICK = ["👍", "❤️", "😂", "🎉", "👀", "🙏"];
 const GROUP_MS = 5 * 60_000;
@@ -376,7 +366,7 @@ export function Thread({
                         label="Reply"
                         onClick={() => (setEditing(null), setReplyTo(m))}
                       >
-                        <CornerUpLeft />
+                        <Px name="reply" />
                       </Ib>
                     )}
                     <div style={{ position: "relative" }}>
@@ -387,7 +377,7 @@ export function Thread({
                           setMenuFor(menuFor === m.id ? null : m.id)
                         }
                       >
-                        <MoreHorizontal />
+                        <Px name="more" />
                       </Ib>
                       {menuFor === m.id && (
                         <div
@@ -407,7 +397,7 @@ export function Thread({
                               setMenuFor(null);
                             }}
                           >
-                            <Copy /> <span className="label">Copy text</span>
+                            <Px name="copy" /> <span className="label">Copy text</span>
                           </button>
                           <button
                             type="button"
@@ -418,7 +408,7 @@ export function Thread({
                               setMenuFor(null)
                             )}
                           >
-                            <Pin />{" "}
+                            <Px name="pin" />{" "}
                             <span className="label">
                               {m.pinned ? "Unpin" : "Pin"}
                             </span>
@@ -434,7 +424,7 @@ export function Thread({
                                 setMenuFor(null)
                               )}
                             >
-                              <Pencil /> <span className="label">Edit</span>
+                              <Px name="compose" /> <span className="label">Edit</span>
                             </button>
                           )}
                           {mine && (
@@ -453,7 +443,7 @@ export function Thread({
                                   void remove(m.id);
                               }}
                             >
-                              <Trash2 /> <span className="label">Delete</span>
+                              <Px name="trash" /> <span className="label">Delete</span>
                             </button>
                           )}
                         </div>
@@ -521,7 +511,7 @@ function ReactMore({ onPick }: { onPick: (e: string) => void }) {
         pressed={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <SmilePlus />
+        <Px name="smile" />
       </Ib>
       {open && (
         <div
@@ -627,14 +617,14 @@ function Composer({
           <div className="composer-reply">
             {editing !== null ? (
               <>
-                <Pencil size={13} />
+                <Px name="compose" size={13} />
                 <span>
                   <b>Editing message</b> · Esc to cancel
                 </span>
               </>
             ) : (
               <>
-                <CornerUpLeft size={13} />
+                <Px name="reply" size={13} />
                 <span>
                   Replying to <b>{replyTo!.name}</b> · {replyTo!.text}
                 </span>
@@ -648,7 +638,7 @@ function Composer({
               }}
               style={{ width: 24, height: 24 }}
             >
-              <X />
+              <Px name="close" />
             </Ib>
           </div>
         )}
@@ -678,7 +668,7 @@ function Composer({
             disabled={!ready}
             onClick={go}
           >
-            <ArrowUp />
+            <Px name="up" />
           </button>
         </div>
       </div>
