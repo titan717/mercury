@@ -105,7 +105,7 @@ export async function checkForUpdate(): Promise<PendingUpdate | null> {
     if (!u) return null;
     return {
       version: u.version,
-      notes: u.body ?? "",
+      notes: u.body?.trim() || (await ghRelease(`tags/v${u.version}`).catch(() => null))?.body || "",
       date: u.date,
       install: async (onProgress) => {
         let total = 0;
