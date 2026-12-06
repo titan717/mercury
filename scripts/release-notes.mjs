@@ -34,6 +34,7 @@ if (out.length === 2) out.push("Fixes and polish across the app.", "");
 out.push(
   "## Install",
   "- Windows: download `Mercury_" + version + "_x64-setup.exe` and run it.",
+  "- macOS: download `Mercury_" + version + "_universal.dmg`, drag Mercury to Applications, then right-click it and choose Open the first time.",
   "- Linux: `sudo apt install ./Mercury_" + version + "_amd64.deb`, or make the AppImage executable and open it.",
   "- Android: download `Mercury-" + version + ".apk`, open it and allow installs from your browser if asked.",
   "",

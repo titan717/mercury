@@ -4,6 +4,26 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+- **End-to-end encryption** for DMs and groups: P-256 identity keys made on the device, private key backed up wrapped with PBKDF2-SHA256 (600k) + AES-256-GCM, per-message AES-256-GCM keys wrapped per member with ECDH + HKDF. Safety codes in chat info, unlock prompt on new devices, TLS-only fallback clearly labelled when someone has no key yet. Attachments are stored privately but not yet end-to-end encrypted.
+- **Friend requests**: DMs, calls and group adds need mutual friendship (403 `friends_only` otherwise). Requests panel in Activity, accept/decline, Add friend in profile peeks.
+- **Night theme** (Settings, Appearance: Day, Night, Match device). Day stays the default.
+- **Animated profile banners**: Aurora, Starfield, Lava lamp, Tide, Equalizer, Orbit (paused under reduced motion).
+- **Connections**: Spotify now playing (needs `SPOTIFY_CLIENT_ID` on the API), verified GitHub, and profile links for YouTube, Twitch, X, Instagram, TikTok, Reddit, Steam, Bluesky, LinkedIn and websites.
+- **macOS app**: universal `.dmg` plus updater bundle in the weekly release.
+- **Landing page downloads** read from the latest GitHub release.
+- **Add people** to existing groups; ToS and Privacy acceptance required at sign-up.
+- **Official @mercury account** and a new pixel Mercury logo everywhere.
+
+### Changed
+- Web builds get a Check for updates button.
+
+### Fixed
+- Agents used a retired Gemini model even after picking another one.
+
+
 ### Added
 - **Desktop and Android apps**: Windows (`.exe`), Linux (`.deb`, `.AppImage`) and Android (`.apk`) builds from `native/`, released every Monday by `.github/workflows/release.yml` after each desktop installer is installed and launched in CI. The apps check GitHub releases for updates, download and restart from inside the app, and show the release notes after an update. Settings › Preferences shows the app version.
 - **Profile photo and banner**: crop to WebP with location data removed, seven banner presets or your own image, upload progress, Undo, drag and drop. Tapping a name in a chat opens a profile peek.

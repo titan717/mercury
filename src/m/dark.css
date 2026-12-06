@@ -119,3 +119,15 @@
 :root[data-mx-theme="dark"] .page-loading {
   background: #100e1a;
 }
+
+/* Home hero: a night sky with a soft moonlit glow behind the island. */
+:root[data-mx-theme="dark"] .mx .hello-card {
+  background:
+    radial-gradient(60% 80% at 85% 20%, rgba(124, 92, 255, 0.28), transparent 70%),
+    linear-gradient(115deg, rgba(34, 28, 62, 0.92) 0%, rgba(28, 24, 52, 0.86) 55%, rgba(22, 30, 58, 0.82) 100%);
+}
+:root[data-mx-theme="dark"] .mx .hello-cloud {
+  background:
+    radial-gradient(closest-side, rgba(150, 128, 255, 0.22), transparent),
+    radial-gradient(40% 30% at 30% 80%, rgba(255, 170, 120, 0.12), transparent 70%);
+}

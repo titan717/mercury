@@ -117,7 +117,7 @@ export function Avatar({
   online,
   square,
 }: {
-  user?: (Pick<User, "id" | "display_name" | "username" | "avatar_url"> & { accent?: string | null }) | null;
+  user?: (Pick<User, "id" | "display_name" | "username" | "avatar_url"> & { accent?: string | null; official?: boolean }) | null;
   name?: string;
   url?: string | null;
   size?: number;
@@ -126,7 +126,8 @@ export function Avatar({
 }) {
   const picked = toneFromAccent(user?.accent);
   const label = name ?? user?.display_name ?? user?.username ?? "?";
-  const src = resolveApiUrl(url ?? user?.avatar_url ?? null);
+  // The official account always wears the Mercury mark, even before its photo is set.
+  const src = resolveApiUrl(url ?? user?.avatar_url ?? (user?.official ? `${location.origin}/brand/logo-mark.png` : null));
   const seed = user?.id ?? label;
   return (
     <span
