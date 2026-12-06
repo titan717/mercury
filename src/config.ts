@@ -49,6 +49,8 @@ export const API_URL = trim(dev.devUrls.api.trim() || env.VITE_API_URL || DEFAUL
 /** Base URL of ai.secrets (Grace bridge). */
 export const AI_URL = trim(dev.devUrls.ai.trim() || env.VITE_AI_URL || DEFAULT_AI_URL);
 /** Base URL of voice.secretsapi (LiveKit rooms). */
+/** Realtime transport: "auto" asks the server, "ws" forces a plain WebSocket, "supabase" forces broadcasts. */
+export const RT_MODE = (env.VITE_RT_MODE as "auto" | "ws" | "supabase" | undefined) ?? "auto";
 export const VOICE_URL = trim(dev.devUrls.voice.trim() || env.VITE_VOICE_URL || DEFAULT_VOICE_URL);
 
 /** Build-time defaults, shown as placeholders in Settings > Developer. */

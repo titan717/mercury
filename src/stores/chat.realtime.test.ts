@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MessageView } from "@shared";
 
-vi.mock("../config", async (orig) => ({ ...(await orig<typeof import("../config")>()), USE_MOCKS: false }));
+vi.mock("../config", async (orig) => ({ ...(await orig<typeof import("../config")>()), USE_MOCKS: false, RT_MODE: "ws" }));
 
 class FakeWS {
   static OPEN = 1;

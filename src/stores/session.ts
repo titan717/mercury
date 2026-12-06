@@ -5,11 +5,9 @@ import { API_URL, USE_MOCKS } from "../config";
 import { getDB } from "../api/mock/db";
 
 /**
- * Session state. Preferred: the token lives in memory only and the durable credential is the
- * httpOnly session cookie, restored on boot via GET /v1/auth/session.
- *
- * Fallback (real mode, backend without cookie sessions, i.e. /v1/auth/session is 404): the bearer
- * token is kept in localStorage under TOKEN_KEY and re-validated with GET /v1/me on boot.
+ * Session state. In real mode the bearer token is kept in localStorage under TOKEN_KEY and
+ * re-validated with GET /v1/me on boot (api.secrets issues bearer sessions, not cookies, so the app
+ * and API can live on different domains). Nothing is requested when no token is stored.
  * See docs/DECISIONS.md. In mock mode the "cookie" is a flag in the demo database.
  */
 interface SessionState {
@@ -49,20 +47,11 @@ const loadToken = () => {
   }
 };
 
-/** Real-mode restore: cookie session first, then the stored bearer token. Exported for tests. */
 /** True when a real-mode bearer token is saved (used to resume after the server comes back). */
 export const hasStoredToken = () => !USE_MOCKS && !!loadToken();
 
+/** Real-mode restore from the stored bearer token. Exported for tests. */
 export async function restoreReal(f: typeof fetch = fetch): Promise<{ user: User; token: string | null } | null> {
-  try {
-    const res = await f(`${API_URL}/v1/auth/session`, { credentials: "include" });
-    if (res.ok) {
-      const data = (await res.json()) as { user: User; token?: string };
-      return { user: data.user, token: data.token ?? null };
-    }
-  } catch {
-    /* fall through to the stored token */
-  }
   const token = loadToken();
   if (!token) return null;
   try {

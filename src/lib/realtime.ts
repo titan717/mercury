@@ -7,8 +7,9 @@
  * conditionals.
  */
 import type { ClientFrame, ServerFrame } from "@shared";
-import { USE_MOCKS, wsUrl } from "../config";
+import { RT_MODE, USE_MOCKS, wsUrl } from "../config";
 import { createMockSocket, type MockSocket } from "../api/mock/socket";
+import { createCloudSocket, fetchRtSession, RtAuthError } from "./cloudSocket";
 
 export type WsStatus = "idle" | "connecting" | "online" | "offline";
 
@@ -120,30 +121,54 @@ export class Realtime {
       return;
     }
 
-    let ws: WebSocket;
-    try {
-      ws = new WebSocket(`${wsUrl(this.token)}`);
-    } catch {
-      this.scheduleRetry();
-      return;
-    }
+    // Ask the server which transport it speaks: Supabase Realtime (serverless) or a WebSocket.
+    const token = this.token;
+    const openWs = () => {
+      let ws: WebSocket;
+      try {
+        ws = new WebSocket(`${wsUrl(token)}`);
+      } catch {
+        return this.scheduleRetry();
+      }
+      this.attach(ws);
+    };
+    if (RT_MODE === "ws") return openWs();
+    fetchRtSession(token)
+      .then((sess) => {
+        if (this.token !== token || this.ws) return;
+        if (sess.mode === "supabase") return this.attach(createCloudSocket(token, sess));
+        openWs();
+      })
+      .catch((e) => {
+        if (this.token !== token) return;
+        if (e instanceof RtAuthError) {
+          this.token = null;
+          this.setStatus("idle");
+          this.onAuthFailed();
+          return;
+        }
+        this.scheduleRetry();
+      });
+  }
+
+  private attach(ws: WebSocket | MockSocket) {
     this.ws = ws;
     ws.onopen = () => {
       this.attempt = 0;
       this.lastFrameAt = Date.now();
       this.setStatus("online");
       clearInterval(this.watchdog);
-      // Server pings every 25s; if we hear nothing for 65s, assume a dead socket.
+      // The server (or the presence hello) speaks at least every 30s; 65s of silence means a dead link.
       this.watchdog = window.setInterval(() => {
         if (Date.now() - this.lastFrameAt > 65_000) ws.close();
       }, 10_000);
       this.onOpenHooks.forEach((h) => h());
     };
-    ws.onmessage = (ev) => {
+    ws.onmessage = (ev: { data: unknown }) => {
       this.lastFrameAt = Date.now();
       this.receive(ev.data as string);
     };
-    ws.onclose = (ev) => {
+    ws.onclose = (ev: { code: number }) => {
       clearInterval(this.watchdog);
       if (this.ws === ws) this.ws = null;
       if (ev.code === 4001) {

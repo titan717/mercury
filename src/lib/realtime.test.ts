@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Exercise the real-mode socket path (tests otherwise run with mocks on).
-vi.mock("../config", async (orig) => ({ ...(await orig<typeof import("../config")>()), USE_MOCKS: false }));
+vi.mock("../config", async (orig) => ({ ...(await orig<typeof import("../config")>()), USE_MOCKS: false, RT_MODE: "ws" }));
 
 class FakeWS {
   static CONNECTING = 0;
