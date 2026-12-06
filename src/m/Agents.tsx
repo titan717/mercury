@@ -962,8 +962,12 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
           <Btn
             tone="primary"
             onClick={() => {
-              s.set({ keys, models });
-              toast.success("Saved");
+              const prov = s.provider as "gemini" | "openrouter";
+              const typed = (models[prov] ?? "").trim();
+              const changed = typed && typed !== s.models[prov];
+              // A model typed here is the one agents use: pin it so "Best" doesn't override it.
+              s.set({ keys, models: { ...models, [prov]: typed || DEFAULT_MODELS[prov] }, ...(changed ? { modelChoice: "pinned" as const } : {}) });
+              toast.success(changed ? `Agents now use ${typed}` : "Saved");
               onClose();
             }}
           >

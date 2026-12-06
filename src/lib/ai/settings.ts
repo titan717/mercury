@@ -95,7 +95,10 @@ export function currentModel(s: AiSettingsState, override?: string): string {
   if (override) return override;
   if (s.provider === "mock") return findModel(s.pick)?.id ?? bestFor(s.effort).id;
   if (s.modelChoice === "best") return s.effort === "instant" ? FAST_MODELS[s.provider] : DEFAULT_MODELS[s.provider];
-  return s.models[s.provider] || DEFAULT_MODELS[s.provider];
+  const pinned = s.models[s.provider];
+  // Gemini 1.x and 2.x are retired; never send them even if an old setting lingers.
+  if (s.provider === "gemini" && pinned && /^gemini-(1|2)\./.test(pinned)) return DEFAULT_MODELS.gemini;
+  return pinned || DEFAULT_MODELS[s.provider];
 }
 
 /** Short display name for the header chip. */
