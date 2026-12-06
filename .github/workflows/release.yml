@@ -66,6 +66,8 @@ jobs:
             args: --bundles nsis
           - os: ubuntu-22.04
             args: --bundles deb,appimage
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -76,6 +78,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: swatinem/rust-cache@v2
         with: { workspaces: native/desktop/src-tauri -> target }
       - name: Linux build dependencies
@@ -110,6 +114,17 @@ jobs:
           xvfb-run -a bash -c 'mercury & pid=$!; sleep 12; kill -0 $pid && echo "Mercury is running" && kill $pid'
           appimage=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -1)
           test -s "$appimage" && ls -la "$appimage"
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          app=$(ls -d src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app | head -1)
+          dmg=$(ls src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg | head -1)
+          test -s "$dmg" && ls -la "$dmg"
+          bin="$app/Contents/MacOS/$(ls "$app/Contents/MacOS" | head -1)"
+          lipo -archs "$bin" | tee /dev/stderr | grep -q arm64
+          "$bin" & pid=$!
+          sleep 12
+          kill -0 $pid && echo "Mercury is running" && kill $pid
       - name: Smoke test (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -176,12 +191,12 @@ jobs:
           v=${{ needs.prepare.outputs.version }}
           assets=$(gh release view "v$v" -R ${{ github.repository }} --json assets --jq '.assets[].name')
           echo "$assets"
-          for want in latest.json '.exe$' '.deb$' '.AppImage$' '.apk$'; do echo "$assets" | grep -q -- "$want" || { echo "missing $want"; exit 1; }; done
+          for want in latest.json '.exe$' '.deb$' '.AppImage$' '.apk$' '.dmg$' '.app.tar.gz$'; do echo "$assets" | grep -q -- "$want" || { echo "missing $want"; exit 1; }; done
           # Put the release notes into the updater manifest so the in-app update card can show them.
           gh release download "v$v" -R ${{ github.repository }} -p latest.json -D m
           gh release view "v$v" -R ${{ github.repository }} --json body --jq .body > notes.md
           jq --rawfile n notes.md '.notes = $n' m/latest.json > latest.json
-          jq -e '.platforms["windows-x86_64"].signature and .platforms["linux-x86_64"].signature' latest.json
+          jq -e '.platforms["windows-x86_64"].signature and .platforms["linux-x86_64"].signature and .platforms["darwin-aarch64"].signature and .platforms["darwin-x86_64"].signature' latest.json
           gh release upload "v$v" -R ${{ github.repository }} latest.json --clobber
           gh release edit "v$v" -R ${{ github.repository }} --draft=false --latest
 

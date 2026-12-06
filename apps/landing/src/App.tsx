@@ -1,3 +1,4 @@
+import { Downloads } from "./parts/Downloads";
 import { useEffect, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import { HeroScene } from "./parts/Hero";
@@ -12,6 +13,7 @@ const NAV: [string, string][] = [
   ["Docks", "#docks"],
   ["Agents", "#agents"],
   ["Changelog", "#changelog"],
+  ["Download", "#download"],
 ];
 
 function Mark() {
@@ -254,6 +256,10 @@ export function App() {
             <PaceDemo />
           </Reveal>
         </section>
+
+        <Reveal>
+          <Downloads />
+        </Reveal>
 
         <section id="changelog" className="log-sec">
           <Reveal className="log-copy">
