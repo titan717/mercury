@@ -22,6 +22,10 @@ import {
   Users,
   Link2,
   Newspaper,
+  UserRound,
+  Palette as PaletteIcon,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useChangelog } from "../lib/changelog";
 import { useShallow } from "zustand/react/shallow";
@@ -44,6 +48,8 @@ const DockGlyph = ({ dock, size = 18 }: { dock: { name: string; icon_url?: strin
   <Avatar name={dock.name} url={dock.icon_url} size={size} square />
 );
 import { useMx } from "./state";
+import { MeMenu, setThemeAnimated, useMeMenu } from "./Connected";
+import { useSettings } from "../stores/settings";
 import { Px } from "./px";
 import { useAiRuns } from "../lib/ai/runner";
 
@@ -90,6 +96,7 @@ export function MxShell() {
   }, []);
   const mx = useMx();
   const signOut = useSignOut();
+  const me = useMeMenu();
   const { mine, docks } = useDocks(
     useShallow((s) => ({ mine: s.mine, docks: s.docks })),
   );
@@ -236,6 +243,19 @@ export function MxShell() {
               </NavLink>
             </div>
           )}
+          <div className="side-group">
+            <div className="side-label">
+              <span>You</span>
+            </div>
+            <NavLink to="/settings/profile" className="nav">
+              <Px name="image" />
+              <span className="label">Profile and banner</span>
+            </NavLink>
+            <NavLink to="/settings" end className="nav" aria-current={pathname.startsWith("/settings") && pathname !== "/settings/profile" ? "page" : undefined}>
+              <Px name="settings" />
+              <span className="label">Settings</span>
+            </NavLink>
+          </div>
           {flags.docks && mine.length > 0 && (
             <div className="side-group">
               <div className="side-label">
@@ -283,19 +303,23 @@ export function MxShell() {
           </div>
         )}
         <div className="side-me">
-          {user && <Avatar user={user} size={30} online />}
-          <Link to="/settings" className="who">
-            <b>{user?.display_name ?? "You"}</b>
-            <span className="m-mono m-faint">@{user?.username}</span>
-          </Link>
-          <NavLink
-            to="/settings"
-            className="ib"
-            aria-label="Settings"
-            title="Settings"
+          <button
+            type="button"
+            className="who-btn"
+            onClick={me.toggle}
+            aria-haspopup="dialog"
+            aria-expanded={me.open}
+            title="Your profile, theme and settings"
           >
-            <Px name="settings" size={15} />
-          </NavLink>
+            {user && <Avatar user={user} size={30} online />}
+            <span className="who">
+              <b>{user?.display_name ?? "You"}</b>
+              <span className="m-mono m-faint">@{user?.username}</span>
+            </span>
+            <span className="who-caret" aria-hidden>
+              <Px name="up" size={11} bevel={false} />
+            </span>
+          </button>
         </div>
       </aside>
 
@@ -343,13 +367,21 @@ export function MxShell() {
             Docks
           </NavLink>
         )}
-        <NavLink to="/activity" className="m-tab">
-          <Px name="bell" size={20} />
-          Activity
+        <button
+          type="button"
+          className="m-tab m-tab-me"
+          onClick={me.toggle}
+          aria-haspopup="dialog"
+          aria-expanded={me.open}
+          aria-current={pathname.startsWith("/settings") || pathname.startsWith("/activity") ? "page" : undefined}
+        >
+          {user ? <Avatar user={user} size={22} square /> : <Px name="user" size={20} />}
+          You
           {notifUnread > 0 && <span className="count">{notifUnread}</span>}
-        </NavLink>
+        </button>
       </nav>
 
+      <MeMenu open={me.open} onClose={me.hide} signOut={signOut} />
       {mx.palette && <Palette onClose={mx.close} signOut={signOut} />}
       <Suspense fallback={null}>
         {mx.compose && <ComposeDialog onClose={mx.close} />}
@@ -463,6 +495,24 @@ function Palette({
           run: go(`/docks/${id}/${ch.id}`),
         });
     }
+    const night = (useSettings.getState().mxTheme ?? "light") === "dark";
+    out.push(
+      { id: "y:profile", group: "You", label: "Customize profile and banner", icon: <PaletteIcon />, run: go("/settings/profile") },
+      { id: "y:me", group: "You", label: "View my profile", icon: <UserRound />, run: go(`/u/${useSession.getState().user?.username ?? ""}`) },
+      {
+        id: "y:theme",
+        group: "You",
+        label: night ? "Switch to Day theme" : "Switch to Night theme",
+        icon: night ? <Sun /> : <Moon />,
+        run: () => {
+          onClose();
+          setThemeAnimated(night ? "light" : "dark");
+        },
+      },
+      { id: "y:conn", group: "You", label: "Connections: Spotify, GitHub and more", icon: <Link2 />, run: go("/settings/connections") },
+      { id: "y:settings", group: "You", label: "Settings", icon: <Settings />, run: go("/settings") },
+      { id: "y:docks", group: "You", label: "Docks in Messages", icon: <Users />, run: go("/chats?view=docks") },
+    );
     out.push(
       {
         id: "p:chats",

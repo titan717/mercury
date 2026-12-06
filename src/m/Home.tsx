@@ -13,6 +13,7 @@ import { useAiRuns } from "../lib/ai/runner";
 import { Avatar, shortWhen, useTitle } from "./kit";
 import { DockGlyph } from "./Docks";
 import { useMx } from "./state";
+import { ProfileNudge } from "./Connected";
 import { Px, type PxName } from "./px";
 import island from "../assets/island.webp";
 
@@ -273,6 +274,9 @@ export function HomeScreen() {
         </div>
 
         <aside className="home-rail" aria-label="At a glance">
+          <motion.div variants={rise} initial="hidden" animate="show" custom={0}>
+            <ProfileNudge />
+          </motion.div>
           {flags.ai && runs.length > 0 && (
             <motion.section className="panel" variants={rise} initial="hidden" animate="show" custom={1}>
               <header className="panel-head">

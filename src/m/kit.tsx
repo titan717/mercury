@@ -370,14 +370,18 @@ export function useTitle(t: string) {
   }, [t]);
 }
 
-/** Mercury mark: three orbits around a core. No face, no mascot. */
+/** Mercury mark: the pixel ☿ on a violet tile, same as the app icon and the landing page. */
 export function Mark({ size = 20 }: { size?: number }) {
-  // One violet voxel seen from above: the same mark as the landing page.
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="mark">
-      <path d="M16 3 28 10 16 17 4 10Z" fill="#A99BFA" />
-      <path d="M4 10 16 17V30L4 23Z" fill="#6A4CF0" />
-      <path d="M28 10 16 17V30L28 23Z" fill="#4A35B0" />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}brand/mercury-icon.svg`}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      className="mark"
+      style={{ borderRadius: size * 0.28 }}
+      decoding="async"
+    />
   );
 }

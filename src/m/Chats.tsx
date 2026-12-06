@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Conversation, User } from "@shared";
 import { api, errorMessage } from "../lib/api";
 import {
@@ -28,6 +28,8 @@ import {
 import { Px } from "./px";
 import { Thread } from "./Thread";
 import { useMx } from "./state";
+import { DockStrip, DocksInbox, RequestsRow } from "./Connected";
+import { useFlags } from "../lib/flags";
 
 /* ---------- List ---------- */
 
@@ -115,7 +117,16 @@ export function ChatsScreen() {
   const { id } = useParams();
   const loaded = useChat((s) => s.convLoaded);
   const error = useChat((s) => s.convError);
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [view, setView] = useState<"all" | "unread" | "docks">(() =>
+    new URLSearchParams(location.search).get("view") === "docks" ? "docks" : "all",
+  );
+  const [focusDock, setFocusDock] = useState<string | null>(null);
+  const { search } = useLocation();
+  useEffect(() => {
+    if (new URLSearchParams(search).get("view") === "docks") setView("docks");
+  }, [search]);
+  const filter = view === "unread" ? "unread" : "all";
+  const docksOn = useFlags((s) => s.flags.docks);
   const [q, setQ] = useState("");
   const list = useSortedConversations(filter);
   const uid = useSession((s) => s.user?.id ?? "");
@@ -156,24 +167,34 @@ export function ChatsScreen() {
             />
           </div>
           <div className="seg" role="group" aria-label="Show">
-            <button
-              type="button"
-              aria-pressed={filter === "all"}
-              onClick={() => setFilter("all")}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              aria-pressed={filter === "unread"}
-              onClick={() => setFilter("unread")}
-            >
-              Unread
-            </button>
+            {(["all", "unread", ...(docksOn ? (["docks"] as const) : [])] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => {
+                  setView(v);
+                  setFocusDock(null);
+                }}
+              >
+                {v === "all" ? "All" : v === "unread" ? "Unread" : "Docks"}
+              </button>
+            ))}
           </div>
         </div>
+        {docksOn && view !== "unread" && (
+          <DockStrip
+            active={view === "docks" ? focusDock : null}
+            onPick={(d) => {
+              setView("docks");
+              setFocusDock(d);
+            }}
+          />
+        )}
         <div className="pane-body">
-          {!loaded ? (
+          {view === "docks" ? (
+            <DocksInbox focus={focusDock} />
+          ) : !loaded ? (
             <SkeletonRows />
           ) : error && !list.length ? (
             <Empty
@@ -189,9 +210,12 @@ export function ChatsScreen() {
               {error}
             </Empty>
           ) : shown.length ? (
-            shown.map((c) => (
-              <ConversationRow key={c.id} c={c} active={c.id === id} />
-            ))
+            <>
+              {!q && view === "all" && <RequestsRow />}
+              {shown.map((c) => (
+                <ConversationRow key={c.id} c={c} active={c.id === id} />
+              ))}
+            </>
           ) : filter === "unread" ? (
             <Empty title="All caught up">Nothing unread.</Empty>
           ) : q ? (

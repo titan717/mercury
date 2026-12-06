@@ -7,6 +7,8 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [0.5.0] - 2026-12-07
 
 ### Added
+- **You menu** from the avatar (sidebar and a new You tab on phones): profile card, Customize profile and banner, Day/Night/Auto, Activity, docks, Connections, settings and sign out. Sidebar gains a You group with Profile and banner and Settings. Home gets a Make it yours card with setup progress. Palette commands for profile, theme, connections and settings.
+- **Docks in Messages**: dock strip at the top of the list and a Docks view with every channel, plus a friend-requests row. Accepting a request offers Say hi.
 - **End-to-end encryption** for DMs and groups: P-256 identity keys made on the device, private key backed up wrapped with PBKDF2-SHA256 (600k) + AES-256-GCM, per-message AES-256-GCM keys wrapped per member with ECDH + HKDF. Safety codes in chat info, unlock prompt on new devices, TLS-only fallback clearly labelled when someone has no key yet. Attachments are stored privately but not yet end-to-end encrypted.
 - **Friend requests**: DMs, calls and group adds need mutual friendship (403 `friends_only` otherwise). Requests panel in Activity, accept/decline, Add friend in profile peeks.
 - **Night theme** (Settings, Appearance: Day, Night, Match device). Day stays the default.

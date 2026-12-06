@@ -1,6 +1,8 @@
 /** Friend requests panel: incoming (accept / decline) and sent (cancel). */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { api } from "../lib/api";
+import { useChat } from "../stores/chat";
 import type { User } from "@shared";
 import { useFriends } from "../stores/friends";
 import { toast } from "../stores/toast";
@@ -12,6 +14,7 @@ export function FriendRequests({ hideWhenEmpty }: { hideWhenEmpty?: boolean }) {
   const outgoing = useFriends((s) => s.outgoing);
   const loaded = useFriends((s) => s.loaded);
   const [tab, setTab] = useState<"in" | "out">("in");
+  const nav = useNavigate();
   const [leaving, setLeaving] = useState<Record<string, true>>({});
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => {
@@ -30,7 +33,18 @@ export function FriendRequests({ hideWhenEmpty }: { hideWhenEmpty?: boolean }) {
       const f = useFriends.getState();
       if (kind === "accept") {
         await f.accept(u);
-        toast.success(`You and ${u.display_name} are friends now`);
+        toast.success(`You and ${u.display_name} are friends now`, {
+          action: {
+            label: "Say hi",
+            onClick: () =>
+              void api("POST /v1/conversations/dm", { body: { user_id: u.id } })
+                .then((c) => {
+                  useChat.getState().upsertConversation(c);
+                  nav(`/chats/${c.id}`);
+                })
+                .catch(() => toast.error("Couldn't open the chat. Try again from their profile.")),
+          },
+        });
       } else if (kind === "decline") {
         await f.decline(u.id);
       } else {

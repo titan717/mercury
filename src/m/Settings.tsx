@@ -1,8 +1,9 @@
+import { setThemeAnimated } from "./Connected";
 import { rewrapBackup } from "../lib/e2e";
 import { appUrl } from "../root";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { api, apiRaw, errorMessage } from "../lib/api";
 import { authError } from "../lib/authErrors";
 import { isMissingRoute } from "../lib/missing";
@@ -21,7 +22,7 @@ import { ConnectionsSettings } from "./Connections";
 import { TONES, accentFor, type Tone } from "../lib/onboarding";
 
 const SECTIONS = [
-  ["profile", "Profile", "user", "How you show up to everyone else.", "lilac"],
+  ["profile", "Profile and banner", "user", "Photo, banner, status and how you show up to everyone else.", "lilac"],
   ["appearance", "Appearance", "moon", "Day, night, or follow your device.", "sky"],
   ["connections", "Connections", "link", "Spotify, GitHub and the accounts on your profile.", "mint"],
   [
@@ -855,10 +856,7 @@ function Appearance() {
             onClick={() => {
               if (cur === id) return;
               // Cross-fade the whole app between themes (skipped when motion is reduced).
-              const go = () => s.set({ mxTheme: id });
-              const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
-              if (vt && !s.reduceMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches) vt.call(document, go);
-              else go();
+              setThemeAnimated(id);
             }}
           >
             <span className="ap-prev" aria-hidden>

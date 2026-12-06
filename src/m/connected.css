@@ -1,0 +1,660 @@
+/* The connecting pieces: the "You" menu, Home's make-it-yours card, docks inside
+   Messages and the friend-request row. Same Voxel Serenity language: frosted panels,
+   soft lift, springy presses, one accent. */
+@scope (.mx) to (.legacy) {
+  /* ---------- Sidebar "You" chip ---------- */
+  :scope .side-me {
+    padding: 4px;
+  }
+  :scope .who-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.25s var(--spring);
+  }
+  :scope .who-btn:hover {
+    background: rgba(var(--hi), 0.9);
+  }
+  :scope .who-btn:active {
+    transform: scale(0.97);
+  }
+  :scope .who-btn .who {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+  }
+  :scope .who-btn .who b {
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .who-btn .who span {
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .who-caret {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    color: var(--ink-3);
+    transition: transform 0.3s var(--spring), color 0.18s;
+  }
+  :scope .who-btn[aria-expanded="true"] .who-caret {
+    transform: rotate(180deg);
+    color: var(--ember-ink);
+  }
+  :scope .who-btn:hover .who-caret {
+    color: var(--ember-ink);
+  }
+
+  /* ---------- The menu ---------- */
+  :scope .me-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(20, 14, 40, 0.12);
+  }
+  :scope .me-menu {
+    position: fixed;
+    z-index: 81;
+    left: 18px;
+    bottom: 86px;
+    width: 300px;
+    max-height: calc(100dvh - 110px);
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 22px;
+    background: rgba(var(--hi), 0.92);
+    backdrop-filter: blur(26px) saturate(1.3);
+    -webkit-backdrop-filter: blur(26px) saturate(1.3);
+    box-shadow: var(--lift), 0 24px 60px -18px rgba(40, 24, 110, 0.35);
+    transform-origin: 20% 100%;
+  }
+  :scope .me-card {
+    display: block;
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(var(--hi), 0.7);
+    color: inherit;
+    text-decoration: none;
+  }
+  :scope .me-card .pc-cover {
+    height: 64px;
+    padding: 0 12px;
+  }
+  :scope .me-card-body {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: -26px;
+    padding: 0 12px 12px;
+    position: relative;
+    z-index: 3;
+  }
+  :scope .me-av {
+    position: relative;
+    border-radius: 16px;
+    box-shadow: 0 0 0 3px rgba(var(--hi), 1);
+    transition: transform 0.35s var(--spring);
+  }
+  :scope .me-card:hover .me-av {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+  :scope .me-led {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 2.5px rgba(var(--hi), 1);
+  }
+  :scope .me-id {
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+    padding: 30px 0 2px;
+  }
+  :scope .me-id b {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font: 700 15px/1.2 var(--display);
+    letter-spacing: -0.01em;
+  }
+  :scope .me-id .m-mono {
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  :scope .me-status {
+    font-size: 12px;
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .me-actions {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+  :scope .me-primary,
+  :scope .me-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    border: 0;
+    border-radius: 12px;
+    font: 600 13px/1 var(--sans, inherit);
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), box-shadow 0.2s, background 0.18s;
+  }
+  :scope .me-primary {
+    flex: 1;
+    color: var(--on-ember, #fff);
+    background: linear-gradient(180deg, var(--ember-hi, #8a70ff), var(--ember));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 6px 16px -8px var(--ember);
+  }
+  :scope .me-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 22px -10px var(--ember);
+  }
+  :scope .me-ghost {
+    width: 38px;
+    color: var(--ink-2);
+    background: rgba(var(--hi), 0.8);
+    box-shadow: var(--lift);
+  }
+  :scope .me-ghost:hover {
+    color: var(--ember-ink);
+  }
+  :scope .me-primary:active,
+  :scope .me-ghost:active {
+    transform: scale(0.95);
+  }
+  :scope .me-theme {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: rgba(var(--lo), 0.05);
+  }
+  :scope .me-theme button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  :scope .me-theme button > :not(.me-theme-pill) {
+    position: relative;
+    z-index: 1;
+  }
+  :scope .me-theme button[aria-checked="true"] {
+    color: var(--ink);
+  }
+  :scope .me-theme-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9px;
+    background: rgba(var(--hi), 1);
+    box-shadow: var(--lift);
+  }
+  :scope .me-list {
+    display: grid;
+    gap: 1px;
+  }
+  :scope .me-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 550;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, padding 0.25s var(--spring);
+  }
+  :scope .me-row .px {
+    color: var(--ink-3);
+    transition: color 0.15s, transform 0.3s var(--spring);
+  }
+  :scope .me-row:hover,
+  :scope .me-row:focus-visible {
+    background: rgba(var(--lo), 0.05);
+    padding-left: 13px;
+  }
+  :scope .me-row:hover .px {
+    color: var(--ember-ink);
+    transform: rotate(-8deg);
+  }
+  :scope .me-row[aria-current="page"] {
+    background: var(--ember-tint, rgba(106, 76, 240, 0.1));
+  }
+  :scope .me-row-label {
+    flex: 1;
+  }
+  :scope .me-row-hint {
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  :scope .me-out {
+    margin-top: 4px;
+    border-top: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+    border-radius: 0 0 11px 11px;
+    color: var(--bad, #c43d5a);
+  }
+  :scope .me-out .px {
+    color: currentColor;
+  }
+
+  /* ---------- Home: make it yours ---------- */
+  :scope .nudge {
+    padding: 0 0 16px;
+    overflow: hidden;
+  }
+  :scope .nudge-cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  :scope .nudge-cover .pc-cover {
+    height: 78px;
+  }
+  :scope .nudge-edit {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 99px;
+    background: rgba(20, 14, 40, 0.45);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 0.2s, transform 0.3s var(--spring);
+  }
+  :scope .nudge-cover:hover .nudge-edit,
+  :scope .nudge-cover:focus-visible .nudge-edit {
+    opacity: 1;
+    transform: none;
+  }
+  :scope .nudge-body {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: -22px;
+    padding: 0 18px;
+    position: relative;
+    z-index: 3;
+  }
+  :scope .nudge-av {
+    border-radius: 15px;
+    box-shadow: 0 0 0 3px rgba(var(--hi), 1);
+    transition: transform 0.35s var(--spring);
+  }
+  :scope .nudge-av:hover {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  :scope .nudge-id {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    padding-top: 28px;
+  }
+  :scope .nudge-id b {
+    font: 700 15px/1.2 var(--display);
+  }
+  :scope .nudge-id span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  :scope .nudge-ring {
+    flex: none;
+  }
+  :scope .nudge-ring circle {
+    fill: none;
+    stroke-width: 4;
+  }
+  :scope .nudge-ring-bg {
+    stroke: rgba(var(--lo), 0.08);
+  }
+  :scope .nudge-ring-fg {
+    stroke: var(--ember);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+  :scope .nudge-ring text {
+    font: 700 12px/1 var(--display);
+    fill: var(--ink);
+  }
+  :scope .nudge-steps {
+    display: grid;
+    gap: 2px;
+    margin: 12px 10px 0;
+    padding: 0;
+    list-style: none;
+  }
+  :scope .nudge-steps a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--ink);
+    transition: background 0.15s, padding 0.25s var(--spring);
+  }
+  :scope .nudge-steps a:hover {
+    background: rgba(var(--lo), 0.05);
+    padding-left: 11px;
+  }
+  :scope .nudge-steps li[data-done] a {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    text-decoration-color: rgba(var(--lo), 0.25);
+  }
+  :scope .nudge-tick {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(var(--lo), 0.2);
+    color: #fff;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  :scope .nudge-steps li[data-done] .nudge-tick {
+    border-color: var(--ok);
+    background: var(--ok);
+  }
+  :scope .nudge-foot {
+    display: flex;
+    gap: 8px;
+    margin: 12px 18px 0;
+  }
+
+  /* ---------- Messages: docks strip and inbox ---------- */
+  :scope .dock-strip {
+    display: flex;
+    gap: 6px;
+    padding: 4px 14px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  :scope .dock-strip::-webkit-scrollbar {
+    display: none;
+  }
+  :scope .dock-chip {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    width: 58px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink-2);
+    text-decoration: none;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: background 0.18s;
+  }
+  :scope .dock-chip:hover {
+    background: rgba(var(--hi), 0.85);
+  }
+  :scope .dock-chip-glyph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    transition: transform 0.3s var(--spring), box-shadow 0.2s;
+  }
+  :scope .dock-chip:hover .dock-chip-glyph {
+    transform: translateY(-2px);
+  }
+  :scope .dock-chip[aria-pressed="true"] .dock-chip-glyph {
+    box-shadow: 0 0 0 2px rgba(var(--hi), 1), 0 0 0 4px var(--ember);
+  }
+  :scope .dock-chip-add .dock-chip-glyph {
+    border: 1.5px dashed rgba(var(--lo), 0.22);
+    color: var(--ink-3);
+  }
+  :scope .dock-chip-add:hover .dock-chip-glyph {
+    border-color: var(--ember);
+    color: var(--ember-ink);
+  }
+  :scope .dock-chip-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ember);
+    box-shadow: 0 0 0 2px rgba(var(--hi), 1);
+    animation: cn-pop 0.5s var(--spring) both;
+  }
+  :scope .dock-chip-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  :scope .dock-inbox {
+    display: grid;
+    gap: 10px;
+    padding: 2px 8px 16px;
+  }
+  :scope .dib {
+    border-radius: 16px;
+    padding: 4px;
+    scroll-margin-top: 8px;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  :scope .dib[data-focus] {
+    background: rgba(var(--hi), 0.7);
+    box-shadow: var(--lift);
+  }
+  :scope .dib-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  :scope .dib-head:hover {
+    background: rgba(var(--lo), 0.05);
+  }
+  :scope .dib-head b {
+    flex: 1;
+    font-size: 13.5px;
+  }
+  :scope .dib-head .m-mono {
+    font-size: 11px;
+  }
+  :scope .dib-head > .px:last-child {
+    color: var(--ink-3);
+    transition: transform 0.25s var(--spring);
+  }
+  :scope .dib-head:hover > .px:last-child {
+    transform: translateX(3px);
+    color: var(--ember-ink);
+  }
+  :scope .dib-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px 7px 12px;
+    border-radius: 12px;
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  :scope .dib-row:hover,
+  :scope .dib-row[aria-current="page"] {
+    background: rgba(var(--hi), 0.9);
+  }
+  :scope .dib-hash {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: rgba(var(--lo), 0.05);
+    color: var(--ink-3);
+  }
+  :scope .dib-row[data-unread="true"] .dib-hash {
+    background: var(--ember-tint, rgba(106, 76, 240, 0.12));
+    color: var(--ember-ink);
+  }
+  :scope .dib-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+  :scope .dib-text b {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  :scope .dib-row[data-unread="true"] .dib-text b {
+    font-weight: 750;
+  }
+  :scope .dib-text span {
+    font-size: 12px;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .dib-meta {
+    display: grid;
+    justify-items: end;
+    gap: 3px;
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Friend requests row ---------- */
+  :scope .req-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 8px 6px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: linear-gradient(100deg, var(--ember-tint, rgba(106, 76, 240, 0.1)), rgba(var(--hi), 0.6));
+    color: var(--ink);
+    box-shadow: var(--lift);
+    animation: cn-pop 0.45s var(--spring) both;
+    transition: transform 0.25s var(--spring);
+  }
+  :scope .req-row:hover {
+    transform: translateY(-1px);
+  }
+  :scope .req-stack {
+    display: flex;
+  }
+  :scope .req-stack > * + * {
+    margin-left: -8px;
+  }
+  :scope .req-stack > * {
+    box-shadow: 0 0 0 2px rgba(var(--hi), 1);
+    border-radius: 50%;
+  }
+  :scope .req-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+  :scope .req-text b {
+    font-size: 13px;
+  }
+  :scope .req-text span {
+    font-size: 12px;
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------- Phone ---------- */
+  :scope .m-tab-me .avatar,
+  :scope .m-tab-me img {
+    border-radius: 8px;
+  }
+  :scope .m-tab-me[aria-expanded="true"] {
+    color: var(--ember-ink);
+  }
+  @media (max-width: 760px) {
+    :scope .me-menu {
+      left: 8px;
+      right: 8px;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      width: auto;
+      border-radius: 24px;
+      transform-origin: 90% 100%;
+    }
+    :scope .me-row {
+      height: 44px;
+    }
+  }
+}
