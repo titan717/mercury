@@ -1,0 +1,1557 @@
+/* Device agents, terminal and pairing in the Voxel Serenity language.
+   Same frosted panels, pastel cubes and springy presses as the rest of Mercury. */
+
+@keyframes d-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes d-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes d-tumble {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+@keyframes d-wire {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes d-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 160, 114, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(35, 160, 114, 0);
+  }
+}
+@keyframes d-verb {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@scope (.mx) to (.legacy) {
+  /* ---------- sheet ---------- */
+  .d-sheet-layer {
+    place-items: center;
+    padding: 16px;
+  }
+  :scope .d-sheet {
+    width: min(440px, 100%);
+    max-height: min(78vh, 680px);
+    display: flex;
+    flex-direction: column;
+    background: var(--s2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r3);
+    box-shadow: 0 30px 80px -30px rgba(76, 56, 160, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    animation: d-sheet-in 0.22s var(--ease);
+    overflow: hidden;
+  }
+  :scope .d-sheet[data-wide] {
+    width: min(560px, 100%);
+  }
+  :scope .d-sheet-grip {
+    display: none;
+  }
+  :scope .d-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 16px 8px 20px;
+  }
+  :scope .d-sheet-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  :scope .d-sheet-body {
+    padding: 4px 12px 12px;
+    overflow: auto;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  :scope .d-sheet-foot {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+  }
+  :scope .d-sheet-note {
+    margin: 8px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  :scope .d-sheet-note[data-tone="bad"] {
+    color: var(--bad);
+  }
+  @media (max-width: 640px) {
+    .d-sheet-layer {
+      place-items: end stretch;
+      padding: 0;
+    }
+    :scope .d-sheet,
+    :scope .d-sheet[data-wide] {
+      width: 100%;
+      max-height: 86vh;
+      border-radius: 24px 24px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    :scope .d-sheet-grip {
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--line-3);
+      margin: 8px auto 0;
+    }
+  }
+
+  :scope .d-choice,
+  :scope .d-who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.16s, transform 0.2s var(--spring);
+  }
+  :scope .d-choice:hover,
+  :scope .d-who:hover {
+    background: rgba(255, 255, 255, 0.85);
+  }
+  :scope .d-choice:active,
+  :scope .d-who:active {
+    transform: scale(0.985);
+  }
+  :scope .d-choice:focus-visible,
+  :scope .d-who:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 1px;
+  }
+  :scope .d-choice .cube,
+  :scope .d-who .cube {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  :scope .d-choice-copy,
+  :scope .d-who-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  :scope .d-choice-title {
+    font-size: 14px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  :scope .d-choice-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+  :scope .d-radio {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    border: 1.5px solid var(--line-3);
+    color: transparent;
+    transition: background 0.16s, border-color 0.16s, transform 0.25s var(--spring);
+  }
+  :scope .d-choice[aria-checked="true"] {
+    background: var(--ember-tint);
+  }
+  :scope .d-choice[aria-checked="true"] .d-radio {
+    background: var(--ember);
+    border-color: var(--ember);
+    color: #fff;
+    transform: scale(1.05);
+  }
+  :scope .d-sheet-note + .d-choice {
+    margin-top: 4px;
+  }
+  :scope .d-who[data-off] {
+    opacity: 0.72;
+  }
+  :scope .d-who > svg {
+    color: var(--ink-3);
+    transition: transform 0.2s var(--spring);
+  }
+  :scope .d-who:hover > svg {
+    transform: translateX(3px);
+    color: var(--ember-ink);
+  }
+  :scope .d-who-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 12px 4px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+  :scope .d-folder {
+    margin: 4px 4px 2px;
+  }
+  :scope .d-recent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 4px 6px;
+  }
+  :scope .d-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--line-2);
+    color: var(--ink-3);
+    transition: box-shadow 0.16s, background 0.16s;
+  }
+  :scope .d-search:focus-within {
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(106, 76, 240, 0.14);
+  }
+  :scope .d-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  :scope .d-models {
+    display: grid;
+    gap: 2px;
+    margin-top: 6px;
+  }
+  :scope .d-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    background: var(--s3);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  :scope .d-tag[data-tone="ok"] {
+    background: var(--mint);
+    color: #137452;
+  }
+  :scope .d-tag[data-tone="bad"] {
+    background: var(--rose);
+    color: #a3304f;
+  }
+  :scope .d-linkbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    border: 0;
+    background: none;
+    color: var(--ember-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 0 8px;
+  }
+  :scope .d-linkbtn:hover {
+    background: var(--ember-tint);
+  }
+  :scope .d-prompt {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 14px;
+    transition: background 0.16s;
+  }
+  :scope .d-prompt:hover,
+  :scope .d-prompt[aria-current] {
+    background: rgba(255, 255, 255, 0.85);
+  }
+  :scope .d-prompt-main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 14px;
+  }
+  :scope .d-prompt-main .d-choice-sub {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  :scope .d-term-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  :scope .d-term-row .cube {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  /* ---------- status dot ---------- */
+  :scope .d-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-3);
+    flex: none;
+  }
+  :scope .d-dot[data-on] {
+    background: var(--ok);
+    animation: d-pulse 2.4s ease-in-out infinite;
+  }
+  :scope .d-dot[data-warn] {
+    background: var(--warn);
+  }
+  :scope .d-device-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  /* ---------- list rows ---------- */
+  :scope .d-run-row {
+    align-items: center;
+    gap: 12px;
+  }
+  :scope .d-run-cube {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  :scope .d-run-agent {
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+
+  /* ---------- run view ---------- */
+  :scope .d-head-cube {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  :scope .d-link {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: 1px;
+    background: var(--line-3);
+    transition: background 0.2s;
+  }
+  :scope .d-link[data-link="open"] {
+    background: var(--ok);
+  }
+  :scope .d-link[data-link="connecting"],
+  :scope .d-link[data-link="retrying"] {
+    background: var(--warn);
+  }
+  :scope .d-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 16px 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--sky);
+    color: #2f55b8;
+    font-size: 13px;
+    font-weight: 550;
+    animation: d-rise 0.22s var(--ease);
+  }
+  :scope .d-banner[data-tone="bad"] {
+    background: var(--rose);
+    color: #a3304f;
+    justify-content: space-between;
+  }
+  :scope .d-composer-wrap {
+    padding: 0 16px 16px;
+    box-sizing: border-box;
+    width: min(792px, 100%);
+  }
+  :scope .d-chips-row {
+    align-items: flex-end;
+  }
+  :scope .d-chips {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :scope .d-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.2s var(--spring);
+  }
+  :scope .d-chip:hover {
+    background: #fff;
+    color: var(--ink);
+  }
+  :scope .d-chip:active {
+    transform: scale(0.95);
+  }
+  :scope .d-chip[data-on] {
+    background: var(--ember-tint);
+    border-color: rgba(106, 76, 240, 0.28);
+    color: var(--ember-ink);
+  }
+  :scope .d-chip-model {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (pointer: coarse) {
+    :scope .d-chip {
+      min-height: 40px;
+    }
+  }
+
+  :scope .d-welcome {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 56px 12px 24px;
+    animation: d-rise 0.3s var(--ease);
+  }
+  :scope .d-welcome h3 {
+    margin: 6px 0 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  :scope .d-welcome p {
+    margin: 0;
+    max-width: 440px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  :scope .d-welcome-cube {
+    width: 56px;
+    height: 56px;
+    border-radius: 17px;
+    animation: sc-bob 5s ease-in-out infinite;
+  }
+  :scope .d-starters {
+    display: grid;
+    gap: 8px;
+    width: min(420px, 100%);
+    margin-top: 14px;
+  }
+  :scope .d-starter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), box-shadow 0.2s;
+  }
+  :scope .d-starter:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lift-hover);
+  }
+  :scope .d-starter:active {
+    transform: translateY(0) scale(0.98);
+  }
+  :scope .d-starter svg {
+    color: var(--ember-ink);
+  }
+
+  :scope .d-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    animation: d-rise 0.2s var(--ease);
+  }
+  :scope .d-notice-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line-2);
+  }
+  :scope .d-notice-text {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  :scope .d-turn {
+    animation: d-rise 0.22s var(--ease);
+  }
+  :scope .d-thought .think-body {
+    white-space: pre-wrap;
+  }
+  :scope .d-working {
+    gap: 10px;
+  }
+  :scope .d-working .shimmer {
+    animation: mx-shimmer 2.2s linear infinite, d-verb 0.3s var(--ease);
+    font-weight: 600;
+  }
+  :scope .d-working-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  /* Four little blocks hopping in turn: the run is alive without spinning at you. */
+  :scope .d-cube-spin {
+    display: inline-grid;
+    grid-template-columns: repeat(4, 5px);
+    gap: 2px;
+    align-items: end;
+    height: 12px;
+  }
+  :scope .d-cube-spin i {
+    width: 5px;
+    height: 5px;
+    border-radius: 1.5px;
+    background: var(--ember);
+    animation: d-tumble 1.2s var(--ease) infinite;
+  }
+  :scope .d-cube-spin i:nth-child(2) {
+    animation-delay: 0.12s;
+    background: #8f7cf6;
+  }
+  :scope .d-cube-spin i:nth-child(3) {
+    animation-delay: 0.24s;
+    background: #6fc9a0;
+  }
+  :scope .d-cube-spin i:nth-child(4) {
+    animation-delay: 0.36s;
+    background: #f2b27a;
+  }
+  :scope .d-tool .rt-tool-sub {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+  }
+  :scope .d-pre {
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    max-height: 280px;
+    overflow: auto;
+    border-radius: 10px;
+    background: rgba(30, 27, 46, 0.04);
+    font: 12px/1.5 var(--mono);
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--ink);
+  }
+  :scope .d-pre[data-error] {
+    background: rgba(220, 63, 86, 0.06);
+    color: #8f2338;
+  }
+
+  :scope .d-perm,
+  :scope .d-quiz {
+    margin: 8px 0;
+    padding: 14px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgba(201, 122, 31, 0.28);
+    box-shadow: 0 12px 30px -20px rgba(201, 122, 31, 0.5);
+    animation: d-rise 0.24s var(--spring);
+  }
+  :scope .d-perm-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  :scope .d-perm-head .cube {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  :scope .d-perm-head strong {
+    display: block;
+    font-size: 14px;
+  }
+  :scope .d-perm-sub {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :scope .d-perm-what {
+    margin-top: 10px;
+  }
+  :scope .d-perm .rt-ask-actions,
+  :scope .d-quiz .rt-ask-actions {
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  :scope .d-perm-done {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  :scope .d-perm-done[data-allow="yes"] svg {
+    color: var(--ok);
+  }
+  :scope .d-perm-done[data-allow="no"] svg {
+    color: var(--bad);
+  }
+  :scope .d-quiz {
+    border-color: rgba(106, 76, 240, 0.25);
+    box-shadow: 0 12px 30px -20px rgba(106, 76, 240, 0.5);
+    display: grid;
+    gap: 14px;
+  }
+  :scope .d-quiz-q {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  :scope .d-quiz-q legend {
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  :scope .d-quiz-tag {
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--lilac);
+    color: var(--violet-deep);
+  }
+  :scope .d-quiz-opts {
+    display: grid;
+    gap: 6px;
+  }
+  :scope .d-quiz-opt {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line-2);
+    background: var(--s2);
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, transform 0.2s var(--spring);
+  }
+  :scope .d-quiz-opt:hover {
+    background: #fff;
+  }
+  :scope .d-quiz-opt:active {
+    transform: scale(0.985);
+  }
+  :scope .d-quiz-opt[aria-checked="true"] {
+    background: var(--ember-tint);
+    border-color: rgba(106, 76, 240, 0.35);
+  }
+  :scope .d-quiz-mark {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 1px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    border: 1.5px solid var(--line-3);
+    color: transparent;
+    transition: background 0.16s, transform 0.25s var(--spring);
+  }
+  :scope .d-quiz-opt[aria-checked="true"] .d-quiz-mark {
+    background: var(--ember);
+    border-color: var(--ember);
+    color: #fff;
+    transform: scale(1.08);
+  }
+  :scope .d-quiz-label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  :scope .d-quiz-desc {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  :scope .d-quiz-other {
+    font-size: 13px;
+  }
+  :scope .d-qa {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--line);
+  }
+  :scope .d-qa-row {
+    display: grid;
+    gap: 2px;
+  }
+  :scope .d-qa-q {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  :scope .d-qa-a {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  /* ---------- terminal ---------- */
+  :scope .d-term-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  :scope .d-term-head .title-block {
+    display: flex;
+    justify-content: center;
+  }
+  :scope .d-tabpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.8);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.16s, transform 0.2s var(--spring);
+  }
+  :scope .d-tabpill:hover {
+    background: #fff;
+  }
+  :scope .d-tabpill:active {
+    transform: scale(0.96);
+  }
+  :scope .d-tabpill-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .d-tabpill-n {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--s3);
+    color: var(--ink-2);
+  }
+  :scope .d-tabpill-caret {
+    transform: rotate(90deg);
+    color: var(--ink-3);
+  }
+  :scope .d-term {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 12px 12px;
+    gap: 8px;
+  }
+  :scope .d-term-frame {
+    position: relative;
+    flex: 1;
+    min-height: 200px;
+    border-radius: 18px;
+    background: #1e1b2e;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 40px -24px rgba(30, 27, 46, 0.6);
+    overflow: hidden;
+    animation: d-rise 0.25s var(--ease);
+  }
+  :scope .d-term-host {
+    position: absolute;
+    inset: 12px 6px 8px 12px;
+  }
+  :scope .d-term-host .xterm {
+    height: 100%;
+  }
+  :scope .d-term-host .xterm-rows > div {
+    /* Glyphs can run a pixel or two past xterm's measured cell; let them spill into the gutter. */
+    overflow: visible !important;
+  }
+  :scope .d-term-host .xterm-viewport {
+    background: transparent !important;
+  }
+  :scope .d-term-veil,
+  :scope .d-term-exit {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 8px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+    animation: d-rise 0.2s var(--ease);
+    white-space: nowrap;
+  }
+  :scope .d-term-veil {
+    padding-right: 16px;
+  }
+  :scope .d-keys-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  :scope .d-keys-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.7);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    flex: none;
+  }
+  :scope .d-term-meta {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .d-keys {
+    display: grid;
+    gap: 6px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  :scope .d-keys-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  :scope .d-key {
+    min-height: 44px;
+    border-radius: 11px;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -3px 0 rgba(60, 44, 140, 0.1) inset, 0 2px 6px -3px rgba(60, 44, 140, 0.25);
+    font: 600 12px var(--mono);
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.12s var(--spring), background 0.12s, box-shadow 0.12s;
+  }
+  :scope .d-key:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -1px 0 rgba(60, 44, 140, 0.1) inset;
+  }
+  :scope .d-key[data-state="once"] {
+    background: var(--ember-tint);
+    color: var(--ember-ink);
+  }
+  :scope .d-key[data-state="lock"] {
+    background: var(--ember);
+    color: #fff;
+  }
+  :scope .d-term-empty {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  :scope .d-term-empty h3 {
+    margin: 4px 0 0;
+    font-size: 18px;
+  }
+  :scope .d-term-empty p {
+    margin: 0;
+    max-width: 380px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  :scope .d-progs {
+    flex: 1;
+    overflow: auto;
+    padding: 24px 20px;
+  }
+  :scope .d-progs[data-compact] {
+    padding: 4px;
+  }
+  :scope .d-progs-intro {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  :scope .d-progs-intro h3 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  :scope .d-progs-intro p {
+    margin: 0;
+    font-size: 14px;
+  }
+  :scope .d-progs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  :scope .d-prog {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-hi);
+    box-shadow: var(--lift);
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    animation: d-rise 0.3s var(--ease) both;
+    transition: transform 0.24s var(--spring), box-shadow 0.2s;
+  }
+  :scope .d-prog:nth-child(2) { animation-delay: 30ms; }
+  :scope .d-prog:nth-child(3) { animation-delay: 60ms; }
+  :scope .d-prog:nth-child(4) { animation-delay: 90ms; }
+  :scope .d-prog:nth-child(5) { animation-delay: 120ms; }
+  :scope .d-prog:nth-child(6) { animation-delay: 150ms; }
+  :scope .d-prog:nth-child(7) { animation-delay: 180ms; }
+  :scope .d-prog:nth-child(8) { animation-delay: 210ms; }
+  :scope .d-prog:nth-child(9) { animation-delay: 240ms; }
+  :scope .d-prog:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--lift-hover);
+  }
+  :scope .d-prog:hover .cube {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  :scope .d-prog:active {
+    transform: translateY(0) scale(0.97);
+  }
+  :scope .d-prog .cube {
+    margin-bottom: 6px;
+  }
+  :scope .d-prog-name {
+    font-size: 14px;
+    font-weight: 650;
+  }
+  :scope .d-prog-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.35;
+  }
+  :scope .d-prog[data-missing] {
+    opacity: 0.66;
+  }
+
+  /* ---------- device pages ---------- */
+  :scope .d-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  :scope .d-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: none;
+  }
+  :scope .d-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s, color 0.16s, transform 0.2s var(--spring);
+  }
+  :scope .d-tab:hover {
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--ink);
+  }
+  :scope .d-tab:active {
+    transform: scale(0.96);
+  }
+  :scope .d-tab[aria-current="page"] {
+    background: #fff;
+    color: var(--ember-ink);
+    box-shadow: var(--lift);
+  }
+  :scope .d-page-body {
+    flex: 1;
+    overflow: auto;
+    padding: 4px 16px 24px;
+  }
+  :scope .d-page-col {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+  }
+  :scope .d-page-col > * {
+    animation: d-rise 0.26s var(--ease) both;
+  }
+  :scope .d-page-col > *:nth-child(2) { animation-delay: 50ms; }
+  :scope .d-page-col > *:nth-child(3) { animation-delay: 100ms; }
+  :scope .d-page-col > *:nth-child(n + 4) { animation-delay: 140ms; }
+  :scope .d-card {
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--glass-hi);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--lift);
+  }
+  :scope .d-center {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 32px 20px;
+  }
+  :scope .d-center h3 {
+    margin: 4px 0 0;
+  }
+  :scope .d-center p {
+    margin: 0;
+    max-width: 380px;
+  }
+  :scope .d-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  :scope .d-card-lede {
+    margin: 6px 0 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  :scope .d-card-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  :scope .d-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  :scope .d-device-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  :scope .d-device-cube {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+  }
+  :scope .d-device-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+  }
+  :scope .d-device-copy h3 {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :scope .d-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px 18px;
+    margin: 16px 0 0;
+  }
+  :scope .d-facts div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  :scope .d-facts dt {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  :scope .d-facts dd {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :scope .d-agent-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  :scope .d-agent-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--s3);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  :scope .d-agent-pill[data-on] {
+    background: #fff;
+    color: var(--ink);
+  }
+  :scope .d-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    counter-reset: step;
+  }
+  :scope .d-steps li {
+    display: flex;
+    gap: 12px;
+    counter-increment: step;
+  }
+  :scope .d-step-n {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--lilac);
+    color: var(--violet-deep);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 -2px 0 rgba(60, 44, 140, 0.08) inset;
+  }
+  :scope .d-step-n::before {
+    content: counter(step);
+  }
+  :scope .d-steps li > div {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+  :scope .d-steps strong {
+    font-size: 14px;
+  }
+  :scope .d-steps .m-faint {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  :scope .d-cmd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 4px 14px;
+    border-radius: 12px;
+    background: #1e1b2e;
+    color: #ece8fb;
+  }
+  :scope .d-cmd code {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    font: 13px/1.5 var(--mono);
+    overflow-wrap: anywhere;
+    background: none;
+    color: inherit;
+  }
+  :scope .d-cmd .ib {
+    color: #cfc6f5;
+  }
+  :scope .d-cmd .ib:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+  :scope .d-pair-row {
+    display: flex;
+    gap: 8px;
+  }
+  :scope .d-pair-row .m-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+  }
+  :scope .d-list {
+    display: grid;
+    gap: 2px;
+    margin-top: 8px;
+  }
+  :scope .d-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 6px;
+    border-radius: 14px;
+    transition: background 0.16s;
+  }
+  :scope .d-item:hover {
+    background: rgba(255, 255, 255, 0.7);
+  }
+  :scope .d-item .cube {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  :scope .d-item-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+  }
+  :scope .d-item-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 650;
+    flex-wrap: wrap;
+  }
+  :scope .d-item-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :scope .d-item-act {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  :scope .d-meter {
+    display: block;
+    width: 96px;
+    height: 8px;
+    border-radius: 8px;
+    background: var(--s3);
+    overflow: hidden;
+    flex: none;
+    margin-top: 6px;
+  }
+  :scope .d-rea .d-meter {
+    width: 100%;
+    margin-top: 14px;
+  }
+  :scope .d-meter i {
+    display: block;
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #8f7cf6, var(--ok));
+    transition: width 0.6s var(--ease);
+  }
+  :scope .d-log {
+    margin: 12px 0 0;
+    max-height: 300px;
+    overflow: auto;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #1e1b2e;
+    color: #e6e1f7;
+    font: 12px/1.55 var(--mono);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  :scope .d-job[data-state="failed"] .d-log {
+    box-shadow: 0 0 0 2px rgba(220, 63, 86, 0.35);
+  }
+  :scope .d-check {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--s3);
+    color: transparent;
+  }
+  :scope .d-check[data-on] {
+    background: var(--ok);
+    color: #fff;
+  }
+  :scope .d-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  :scope .d-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+  }
+  :scope .d-form .m-input {
+    min-height: 44px;
+    font-family: var(--ui);
+  }
+  :scope .d-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    min-height: 96px;
+    padding: 12px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    :scope .d-form {
+      grid-template-columns: 1fr;
+    }
+    :scope .d-item {
+      flex-wrap: wrap;
+    }
+    :scope .d-item-act {
+      margin-left: 48px;
+    }
+  }
+
+  /* ---------- pairing confirmation ---------- */
+  :scope .d-connect {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  :scope .d-connect-card {
+    width: min(460px, 100%);
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 32px 24px 24px;
+    animation: d-rise 0.3s var(--ease);
+  }
+  :scope .d-connect-card h2 {
+    margin: 6px 0 0;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  :scope .d-connect-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  :scope .d-connect-card code {
+    word-break: break-all;
+  }
+  :scope .d-connect-pair {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  :scope .d-connect-wire {
+    position: relative;
+    width: 72px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--s3);
+    overflow: hidden;
+  }
+  :scope .d-connect-wire i {
+    position: absolute;
+    inset: 0;
+    width: 30%;
+    border-radius: 4px;
+    background: var(--ember);
+    opacity: 0;
+  }
+  :scope .d-connect-card[data-state="checking"] .d-connect-wire i {
+    opacity: 1;
+    animation: d-wire 1s var(--ease) infinite;
+  }
+  :scope .d-connect-card[data-state="done"] .d-connect-wire {
+    background: var(--ok);
+    transition: background 0.3s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx .d-cube-spin i,
+  .mx .d-dot[data-on],
+  .mx .d-welcome-cube,
+  .mx .d-connect-wire i {
+    animation: none !important;
+  }
+  .mx .d-sheet,
+  .mx .d-turn,
+  .mx .d-prog,
+  .mx .d-page-col > *,
+  .mx .d-perm,
+  .mx .d-quiz {
+    animation: none !important;
+  }
+}
+
+@scope (.mx) to (.legacy) {
+  :scope .title-block .d-link-line {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    :scope .d-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      mask-image: linear-gradient(90deg, #000 88%, transparent);
+      padding-right: 24px;
+    }
+    :scope .d-chips::-webkit-scrollbar {
+      display: none;
+    }
+    :scope .d-chip {
+      flex: none;
+    }
+  }
+}

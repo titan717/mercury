@@ -94,3 +94,30 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | A list with a thin rail. | Hard to scan. |
 | 1 | 1.6 | Hero with counts and a block stack, filter by New, Better or Fixed, a calendar cube per week, tone cubes per change with a kind chip and a nudging arrow to try it. | Only two weeks of history to show. |
+
+## Your device (pairing, tools, skills, REA, GitHub)
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Nothing: agents only ran in the cloud with a BYOK key. | No way to use Claude Code, Codex or Cursor. |
+| 1 | 1.6 | `/connect` asks before pairing and strips the token from history; device card with facts and agent pills; three pairing steps with copyable commands; tools list with install, update and a live log; skills from GitHub; REA from antigem_plugins; GitHub login and commit identity. | Install command pointed at an npm name that was never published. |
+| 2 | 1.9 | Install now uses a prebuilt GitHub release (`secrets-ai.tgz`) checked end to end; long commands wrap instead of scrolling; the tab is called Tools and the card says what it is. | Workspace path truncates without a way to see it all; skills tab has no suggestions when empty. |
+| 3 | 2.1 | Checked against a live bridge on desktop and phone: every tab loads real data, no clipped text. Docked 0.1 because the tunnel was only verified up to URL issuance and real CLI logins were not tested here. | Needs a run on a real phone over `--tunnel`. |
+
+## Device chat (Claude Code, Codex, Cursor)
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Did not exist. | |
+| 1 | 1.6 | Welcome with starter prompts; turns with thought blocks, tool rows timed in ms, permission card (Not now, Allow all in this chat, Allow once), questionnaire with Other, working line with seconds and counts, footer with copy, fork, ask again, tokens, cache, time, cost and model. Chips for Build/Plan, approvals, effort, thinking, model (from the CLI) and saved prompts. | Composer chips took three rows on phones; header subtitle wrapped. |
+| 2 | 1.9 | Chips scroll in one row on phones with a soft fade while send stays put; the subtitle truncates on one line. | Effort chip label could say Default instead of a level when unset. |
+| 3 | 2.1 | Full flow run against the bridge: thinking, three tools, questions answered, edit, finish with real totals. Docked 0.1 since Codex and Cursor were driven by test fixtures, not signed-in CLIs. | Real Codex and Cursor sessions on a user device. |
+
+## Terminal
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Did not exist. | |
+| 1 | 1.6 | xterm with an ink theme and pastel colours, sessions pill, program grid, exit overlay with Start again, key rows with one-shot and locked Ctrl/Alt and hold-to-repeat. | Last column clipped on phones. |
+| 2 | 1.9 | Cells are measured again once the mono font loads, font size follows the screen, and glyphs may spill into the gutter so nothing clips. | Old sessions pile up when opening many program links. |
+| 3 | 2.1 | Shell checked on desktop and a 390px phone with a 60-column line. Docked 0.1: tmux persistence untested here. | Session tidy-up. |

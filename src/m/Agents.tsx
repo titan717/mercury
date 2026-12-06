@@ -1,5 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { DeviceRun, AGENT_ICON } from "./device/DeviceRun";
+import { DevicePage } from "./device/DevicePage";
+import { NewRunSheet } from "./device/NewRun";
+import { useDevice } from "../lib/device/bridge";
+import { AGENT_META, useDeviceChats, useDeviceRuns, type DeviceChat } from "../lib/device/agentChats";
+
+const TerminalScreen = lazy(() => import("./device/Terminal").then((m) => ({ default: m.TerminalScreen })));
 import { Px, type PxName } from "./px";
 import { PluginsPanel } from "./Plugins";
 import { useGithub } from "../lib/agents/github";
@@ -47,21 +55,49 @@ const STARTERS = [
 ] as const;
 
 export function AgentsScreen() {
-  const { id } = useParams();
+  const params = useParams();
+  const { id } = params;
+  const loc = useLocation();
   const nav = useNavigate();
   const chats = useAiChats((s) => s.chats);
   const live = useAiRuns((s) => s.live);
+  const dchats = useDeviceChats((s) => s.chats);
+  const dlive = useDeviceRuns((s) => s.live);
+  const devPhase = useDevice((s) => s.phase);
+  const devName = useDevice((s) => s.info?.name);
+  const devUrl = useDevice((s) => s.url);
   const [settings, setSettings] = useState(false);
-  const plugins = id === "plugins";
-  const chat = plugins ? undefined : chats.find((c) => c.id === id);
+  const [chooser, setChooser] = useState(false);
+  const view = loc.pathname.startsWith("/ai/d/")
+    ? "device-chat"
+    : loc.pathname.startsWith("/ai/term")
+      ? "term"
+      : loc.pathname.startsWith("/ai/device")
+        ? "device"
+        : id === "plugins"
+          ? "plugins"
+          : "cloud";
+  const plugins = view === "plugins";
+  const chat = view === "cloud" ? chats.find((c) => c.id === id) : undefined;
+  const dchat = view === "device-chat" ? dchats.find((c) => c.id === params.chatId) : undefined;
   useTitle(chat ? `${chat.title} · Agents` : "Agents");
   const ghOn = useGithub((s) => s.phase === "connected");
   const phoneOn = useAdb((s) => s.phase === "connected");
 
-  const newChat = () => {
+  useEffect(() => {
+    if (devUrl) void useDevice.getState().refresh();
+  }, [devUrl]);
+
+  const newChat = () => setChooser(true);
+  const newCloud = () => {
     const nid = useAiChats.getState().create();
     nav(`/ai/${nid}`);
   };
+  type Row = { kind: "cloud"; c: (typeof chats)[number]; at: number } | { kind: "device"; c: DeviceChat; at: number };
+  const rows: Row[] = [
+    ...chats.map((c) => ({ kind: "cloud" as const, c, at: Date.parse(c.updatedAt) || 0 })),
+    ...dchats.map((c) => ({ kind: "device" as const, c, at: c.updatedAt })),
+  ].sort((a, b) => b.at - a.at);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -79,7 +115,7 @@ export function AgentsScreen() {
   });
 
   return (
-    <div className="main" data-split={id ? "detail" : "list"}>
+    <div className="main" data-split={view !== "cloud" || id ? "detail" : "list"}>
       <section className="pane pane-list" aria-label="Agent runs">
         <header className="pane-head">
           <h1>Agents</h1>
@@ -111,18 +147,95 @@ export function AgentsScreen() {
               <span className="row-sub">GitHub, Android and coding agents</span>
             </span>
           </button>
+          <button
+            type="button"
+            className="m-row plug-row"
+            aria-current={view === "device" ? "page" : undefined}
+            onClick={() => nav("/ai/device")}
+          >
+            <span className="cube" data-tone={devPhase === "online" ? "mint" : "sky"} aria-hidden>
+              <Px name="link" size={16} />
+            </span>
+            <span className="row-main">
+              <span className="row-top">
+                <span className="row-title">{devName ?? "Your device"}</span>
+                <span className="plug-leds" aria-hidden>
+                  <span className="led" data-on={devPhase === "online" || undefined} />
+                </span>
+              </span>
+              <span className="row-sub">
+                {devPhase === "online"
+                  ? "Claude Code, Codex and Cursor run here"
+                  : devPhase === "none"
+                    ? "Pair a PC, VPS or phone to run coding agents"
+                    : devPhase === "checking"
+                      ? "Checking the connection"
+                      : "Offline. Is secrets-ai still running?"}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="m-row plug-row"
+            aria-current={view === "term" ? "page" : undefined}
+            onClick={() => nav("/ai/term")}
+          >
+            <span className="cube" data-tone="mint" aria-hidden>
+              <Px name="terminal" size={16} />
+            </span>
+            <span className="row-main">
+              <span className="row-top">
+                <span className="row-title">Terminal</span>
+              </span>
+              <span className="row-sub">A real shell on your device, with agent TUIs</span>
+            </span>
+          </button>
           <div className="pane-label">Runs</div>
-          {chats.map((c) => {
+          {rows.map((r) => {
+            if (r.kind === "device") {
+              const c = r.c;
+              const l = dlive[c.id];
+              const lastEv = [...c.events].reverse().find((e) => e.ev.type === "text" || e.ev.type === "user");
+              const preview = lastEv ? (lastEv.ev.type === "text" || lastEv.ev.type === "user" ? lastEv.ev.text : "") : "Empty";
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="m-row d-run-row"
+                  aria-current={c.id === params.chatId ? "page" : undefined}
+                  onClick={() => nav(`/ai/d/${c.id}`)}
+                >
+                  <span className="cube d-run-cube" data-tone={AGENT_META[c.agent].tone} aria-hidden>
+                    <Px name={AGENT_ICON[c.agent]} size={13} />
+                  </span>
+                  <span className="row-main">
+                    <span className="row-top">
+                      <span className="row-title">{c.title}</span>
+                      <span className="row-meta m-mono">
+                        {l?.busy ? <span className="live-dot" aria-label="Running" /> : shortWhen(new Date(c.updatedAt).toISOString())}
+                      </span>
+                    </span>
+                    <span className="row-sub">
+                      <span className="d-run-agent">{AGENT_META[c.agent].short}</span> {preview.slice(0, 120)}
+                    </span>
+                  </span>
+                </button>
+              );
+            }
+            const c = r.c;
             const running = !!live[c.id];
             const last = c.items[c.items.length - 1];
             return (
               <button
                 key={c.id}
                 type="button"
-                className="m-row"
+                className="m-row d-run-row"
                 aria-current={c.id === id ? "page" : undefined}
                 onClick={() => nav(`/ai/${c.id}`)}
               >
+                <span className="cube d-run-cube" data-tone="lilac" aria-hidden>
+                  <Px name="spark" size={13} />
+                </span>
                 <span className="row-main">
                   <span className="row-top">
                     <span className="row-title">{c.title}</span>
@@ -135,6 +248,7 @@ export function AgentsScreen() {
                     </span>
                   </span>
                   <span className="row-sub">
+                    <span className="d-run-agent">Cloud</span>{" "}
                     {last
                       ? last.kind === "user"
                         ? last.text
@@ -145,7 +259,7 @@ export function AgentsScreen() {
               </button>
             );
           })}
-          {!chats.length && (
+          {!rows.length && (
             <p
               className="m-faint"
               style={{ margin: "10px 18px", fontSize: 13 }}
@@ -162,7 +276,24 @@ export function AgentsScreen() {
         </div>
       </section>
       <section className="pane pane-detail m-agent" aria-label="Agent run">
-        {plugins ? (
+        {view === "device-chat" ? (
+          dchat ? (
+            <DeviceRun key={dchat.id} chatId={dchat.id} />
+          ) : (
+            <div className="d-term-empty">
+              <h3>This chat isn't here anymore</h3>
+              <Btn tone="secondary" onClick={() => nav("/ai")}>
+                Back to runs
+              </Btn>
+            </div>
+          )
+        ) : view === "term" ? (
+          <Suspense fallback={<div className="d-term-empty"><span className="shimmer">Loading the terminal</span></div>}>
+            <TerminalScreen />
+          </Suspense>
+        ) : view === "device" ? (
+          <DevicePage />
+        ) : plugins ? (
           <PluginsPanel />
         ) : chat ? (
           <Run
@@ -181,6 +312,7 @@ export function AgentsScreen() {
         )}
       </section>
       {settings && <AgentSettings onClose={() => setSettings(false)} />}
+      {chooser && <NewRunSheet onClose={() => setChooser(false)} onCloud={newCloud} />}
     </div>
   );
 }

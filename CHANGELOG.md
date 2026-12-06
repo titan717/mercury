@@ -5,6 +5,10 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Added
+- **Your device (`/ai/device`)**: pair a PC, VPS or Termux phone running the ai.secrets bridge (`npm install -g https://github.com/titan717/ai.secrets/releases/latest/download/secrets-ai.tgz`, then `secrets-ai pair`, or `--tunnel` from a phone). `/connect` asks before pairing and removes the token from the address bar. Tabs: Device, Tools (install and update CLIs with a live log), Agents (turn agents on or off, global context, notifications), Skills (from GitHub repos), REA (antigem_plugins) and GitHub (login, scopes and commit identity).
+- **Claude Code, Codex and Cursor chats (`/ai/d/:id`)**: thinking, timed tool rows, permission cards, questionnaires, a working line, and a footer with tokens, cache, time, cost and model. Switch Build or Plan, approvals, effort, thinking and model (listed by the CLI itself) from chips. Fork Claude and Codex chats, keep saved prompts, and get a banner, notification or vibration when a run needs you or finishes.
+- **Terminal (`/ai/term`)**: a real shell on your device with tabs, a program grid for Grok Build, OpenCode, Gemini, DeepSeek Harness and Antigravity, and phone key rows with Ctrl and Alt.
+- **New run sheet**: pick the Mercury agent, a device agent or the terminal, with a project folder and recent folders.
 - **Person profile (`/u/:username`)**: a cover in the person's colour, online light, status, about, joined and in-common chips; Message, Add friend, call and copy link; docks you share and groups together. Your own page shows who can see it.
 - **Settings › Profile** with a live preview of your card, colour swatches, status ideas and a save bar that appears only when something changed.
 - **Settings** rows get icon cubes; Notifications draws quiet hours as a day strip and previews a notification; Privacy previews what a friend sees and sets who can see your about and status; Preferences previews Enter and clock settings; Server shows a live status light, sign-in mode and latency.

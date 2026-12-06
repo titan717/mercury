@@ -25,6 +25,8 @@ import { PersonScreen } from "./m/Person";
 import { ChangelogScreen } from "./m/Changelog";
 import { Hello, SignIn, SignUp, Forgot, Reset, Verify } from "./m/Auth";
 import { Onboarding } from "./m/Onboarding";
+import { ConnectScreen } from "./m/device/Connect";
+import "./m/device/device.css";
 import "./m/m.css";
 import "./m/voxel.css";
 import "./m/plugins.css";
@@ -187,6 +189,16 @@ export function App() {
               flags.ai ? <AgentsScreen /> : <Navigate to="/chats" replace />
             }
           />
+          {["/ai/d/:chatId", "/ai/term/:termId?", "/ai/device/:section?"].map((p) => (
+            <Route
+              key={p}
+              path={p}
+              element={
+                flags.ai ? <AgentsScreen /> : <Navigate to="/chats" replace />
+              }
+            />
+          ))}
+          <Route path="/connect" element={<ConnectScreen />} />
           <Route path="/calls" element={<CallsScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/settings/:section" element={<SettingsScreen />} />

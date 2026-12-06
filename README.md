@@ -113,6 +113,24 @@ Agents → Plugins (`/ai/plugins`) connects the outside world. Every part runs o
 - **GitHub.** Paste a fine-grained token and Mercury verifies it against `api.github.com`. The same token powers the agents' GitHub tools and never leaves the browser except to GitHub.
 - **Android.** ADB over WebUSB with [ya-webadb](https://github.com/yume-chan/ya-webadb) in Chrome or Edge, loaded on demand (`src/lib/agents/adb.ts`). It shows device facts and a small shell, and detects or opens [AntiGem](https://github.com/antigem/antigem/releases) to run agents on the phone. Wireless pairing helpers produce `adb pair` and `adb connect` commands.
 
+## Agents on your own device
+
+Claude Code, Codex and Cursor run on a machine you own, not in Mercury. Mercury talks to the [ai.secrets](https://github.com/titan717/ai.secrets) bridge on that machine.
+
+```bash
+npm install -g https://github.com/titan717/ai.secrets/releases/latest/download/secrets-ai.tgz
+secrets-ai pair            # same computer
+secrets-ai pair --tunnel   # phone, Safari, or another machine (an https link through cloudflared)
+```
+
+Open the printed link (it lands on `/connect`, asks first, then removes the token from the address bar). Sign in to each CLI once on the device (`claude`, `codex login`, `cursor-agent login`).
+
+- `/ai/device/:section`: Device, Tools (install and update CLIs with a live log), Agents (on/off, global context, notifications), Skills (from GitHub), REA (antigem_plugins), GitHub (gh login, scopes, commit identity).
+- `/ai/d/:chatId`: a device chat with thinking, timed tools, permissions, questionnaires, model and effort chips, fork (Claude and Codex), saved prompts and usage totals.
+- `/ai/term/:termId?`: real terminals (xterm over WebSocket) with phone key rows. `?program=claude&cwd=...` starts one directly.
+
+Chats are kept in this browser and replayed from the bridge after a reconnect. Cursor's print mode has no per-action approvals and can't be forked.
+
 ## Layout
 
 | Path | What |
