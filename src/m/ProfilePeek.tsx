@@ -12,6 +12,8 @@ import { toast } from "../stores/toast";
 import { Btn } from "./kit";
 import { Px } from "./px";
 import { ProfileCard } from "./ProfileCard";
+import { ProfileConnections } from "./Connections";
+import { useFriends, useFriendStatus } from "../stores/friends";
 
 type Peekable = Pick<User, "id" | "display_name" | "username" | "avatar_url" | "about" | "created_at"> &
   Partial<Pick<User, "status" | "banner" | "accent">>;
@@ -45,7 +47,24 @@ function PeekCard({ user, anchor, onClose }: { user: Peekable; anchor: HTMLEleme
   const full = useChat((s) => s.users[user.id]);
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const [busy, setBusy] = useState<"msg" | "call" | null>(null);
+  const [busy, setBusy] = useState<"msg" | "call" | "friend" | null>(null);
+  const status = useFriendStatus(user.id, me);
+  useEffect(() => {
+    void useFriends.getState().load();
+  }, []);
+
+  const befriend = async () => {
+    setBusy("friend");
+    try {
+      const was = status;
+      const next = was === "incoming" ? (await useFriends.getState().accept(shown as User), "friends") : await useFriends.getState().add(shown as User);
+      toast.success(next === "friends" ? `You and ${shown.display_name} are friends now` : `Request sent to ${shown.display_name}`);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
   const isMe = me === user.id;
   const shown = { ...user, ...(full ?? {}) } as Peekable;
 
@@ -132,16 +151,27 @@ function PeekCard({ user, anchor, onClose }: { user: Peekable; anchor: HTMLEleme
               <Px name="user" size={13} bevel={false} /> Edit profile
             </Btn>
           ) : (
-            <>
-              <Btn tone="primary" busy={busy === "msg"} disabled={!!busy} onClick={() => void message()}>
-                <Px name="chat" size={13} bevel={false} /> Message
+            status === "friends" ? (
+              <>
+                <Btn tone="primary" busy={busy === "msg"} disabled={!!busy} onClick={() => void message()}>
+                  <Px name="chat" size={13} bevel={false} /> Message
+                </Btn>
+                <Btn busy={busy === "call"} disabled={!!busy} onClick={() => void call()} aria-label={`Voice call ${shown.display_name}`}>
+                  <Px name="phone" size={13} bevel={false} />
+                </Btn>
+              </>
+            ) : status === "outgoing" ? (
+              <Btn disabled aria-label="Friend request sent, waiting for them to accept">
+                <Px name="clock" size={13} bevel={false} /> Requested
               </Btn>
-              <Btn busy={busy === "call"} disabled={!!busy} onClick={() => void call()} aria-label={`Voice call ${shown.display_name}`}>
-                <Px name="phone" size={13} bevel={false} />
+            ) : (
+              <Btn tone="primary" busy={busy === "friend"} disabled={!!busy} onClick={() => void befriend()}>
+                <Px name={status === "incoming" ? "check" : "plus"} size={13} bevel={false} /> {status === "incoming" ? "Accept request" : "Add friend"}
               </Btn>
-            </>
+            )
           )
         }
+        extra={isMe ? null : <ProfileConnections userId={user.id} />}
         facts={
           <button type="button" className="peek-more" onClick={() => (onClose(), nav(`/u/${shown.username}`))}>
             Full profile <Px name="arrow" size={11} />

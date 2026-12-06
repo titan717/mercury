@@ -390,6 +390,7 @@ function InfoPanel({
   peer?: User;
   onClose: () => void;
 }) {
+  const [adding, setAdding] = useState(false);
   const nav = useNavigate();
   const uid = useSession((s) => s.user?.id ?? "");
   const presence = useChat((s) => s.presence);
@@ -442,7 +443,15 @@ function InfoPanel({
         </div>
         {conv.kind !== "dm" && (
           <div className="info-sec">
-            <h4>Members</h4>
+            <h4 style={{ display: "flex", alignItems: "center" }}>
+              Members
+              {conv.kind === "group" && (
+                <button type="button" className="cn-btn" style={{ marginLeft: "auto" }} onClick={() => setAdding(true)}>
+                  <Px name="plus" size={11} /> Add people
+                </button>
+              )}
+            </h4>
+            {adding && <AddMembersDialog conv={conv} onClose={() => setAdding(false)} />}
             {conv.members.map((m) => (
               <div key={m.id} className="m-person">
                 <Avatar user={m} size={28} online={presence[m.id]} />
@@ -477,6 +486,88 @@ function InfoPanel({
         <E2EInfo conv={conv} />
       </div>
     </aside>
+  );
+}
+
+/* ---------- Add people to a group ---------- */
+
+function AddMembersDialog({ conv, onClose }: { conv: Conversation; onClose: () => void }) {
+  const friends = useFriends((s) => s.friends);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    void useFriends.getState().load();
+  }, []);
+  const inGroup = new Set(conv.members.map((m) => m.id));
+  const needle = q.trim().toLowerCase().replace(/^@/, "");
+  const options = friends.filter(
+    (f) => !inGroup.has(f.id) && !f.official && (!needle || f.display_name.toLowerCase().includes(needle) || f.username.includes(needle)),
+  );
+  const save = async () => {
+    setBusy(true);
+    try {
+      const c = await api("POST /v1/conversations/:id/members", { params: { id: conv.id }, body: { user_ids: picked } });
+      useChat.getState().upsertConversation(c);
+      toast.success(picked.length > 1 ? `Added ${picked.length} people` : "Added to the group");
+      onClose();
+    } catch (e) {
+      toast.error(errorMessage(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog
+      title="Add people"
+      onClose={onClose}
+      foot={
+        <>
+          <span className="m-faint" style={{ marginRight: "auto", fontSize: 12, alignSelf: "center" }}>
+            Only friends can be added. New members see messages from now on.
+          </span>
+          <Btn tone="ghost" onClick={onClose}>
+            Cancel
+          </Btn>
+          <Btn tone="primary" disabled={!picked.length} busy={busy} onClick={() => void save()}>
+            {picked.length ? `Add ${picked.length}` : "Add"}
+          </Btn>
+        </>
+      }
+    >
+      <div className="m-input-wrap">
+        <Px name="search" />
+        <input className="m-input" placeholder="Search your friends" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search friends" data-autofocus />
+      </div>
+      <div role="listbox" aria-multiselectable="true" aria-label="Friends" style={{ margin: "8px -8px 0" }}>
+        {options.length ? (
+          options.map((u) => {
+            const on = picked.includes(u.id);
+            return (
+              <button
+                key={u.id}
+                type="button"
+                role="option"
+                aria-selected={on}
+                className="opt"
+                onClick={() => setPicked((p) => (on ? p.filter((x) => x !== u.id) : [...p, u.id]))}
+              >
+                <Avatar user={u} size={28} />
+                <span className="label">
+                  {u.display_name} <span className="m-mono m-faint">@{u.username}</span>
+                </span>
+                <span className="m-check" data-on={on}>
+                  {on && <Px name="check" />}
+                </span>
+              </button>
+            );
+          })
+        ) : (
+          <p className="m-faint" style={{ fontSize: 13, margin: "12px 4px" }}>
+            {friends.length ? "Everyone you’re friends with is already here." : "Add friends first, then bring them into the group."}
+          </p>
+        )}
+      </div>
+    </Dialog>
   );
 }
 
