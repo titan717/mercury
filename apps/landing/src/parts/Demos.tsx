@@ -379,9 +379,7 @@ export function ChangelogList() {
     <div className="log">
       <div className="log-head">
         <span className="log-ver">v{e.version}</span>
-        <span className="m-faint">
-          Week of {new Date(e.date + "T12:00:00").toLocaleDateString("en", { month: "long", day: "numeric" })}
-        </span>
+        <span className="m-faint">Mercury v{e.version}, the latest release</span>
       </div>
       <h3>{e.title}</h3>
       <p className="log-sum">{e.summary}</p>
