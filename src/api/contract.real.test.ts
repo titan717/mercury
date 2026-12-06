@@ -46,7 +46,7 @@ describe.skipIf(!REAL)("real backend contract", () => {
   beforeAll(async () => {
     const mk = async (name: string) => {
       const r = await call("POST", "/v1/auth/signup", {
-        body: { username: `${name}_${run}`, password: "correct horse 1", display_name: name, email: `${name}${run}@example.com`, birthday: "2000-01-01" },
+        body: { accept_tos: true, username: `${name}_${run}`, password: "correct horse 1", display_name: name, email: `${name}${run}@example.com`, birthday: "2000-01-01" },
       });
       expect(r.status, JSON.stringify(r.json)).toBeLessThan(300);
       return r.json as Who;
@@ -64,19 +64,19 @@ describe.skipIf(!REAL)("real backend contract", () => {
   it("signup returns token + user and rejects bad input with stable codes", async () => {
     expect(a.token).toBeTruthy();
     expect(a.user.username).toBe(`ca_${run}`);
-    expect((await call("POST", "/v1/auth/signup", { body: { username: `ca_${run}`, password: "correct horse 1" } })).json.error).toBe("username_taken");
-    expect((await call("POST", "/v1/auth/signup", { body: { username: `x${run}z`, password: "short" } })).json.error).toBe("weak_password");
-    expect((await call("POST", "/v1/auth/signup", { body: { username: "No Spaces!", password: "correct horse 1" } })).json.error).toBe("invalid_username");
+    expect((await call("POST", "/v1/auth/signup", { body: { accept_tos: true, username: `ca_${run}`, password: "correct horse 1" } })).json.error).toBe("username_taken");
+    expect((await call("POST", "/v1/auth/signup", { body: { accept_tos: true, username: `x${run}z`, password: "short" } })).json.error).toBe("weak_password");
+    expect((await call("POST", "/v1/auth/signup", { body: { accept_tos: true, username: "No Spaces!", password: "correct horse 1" } })).json.error).toBe("invalid_username");
   });
 
   it("username-available, login, wrong password", async () => {
     const av = await call("GET", `/v1/auth/username-available?username=ca_${run}`);
     expect(av.status).toBe(200);
     expect(av.json.available).toBe(false);
-    const ok = await call("POST", "/v1/auth/login", { body: { username: `ca_${run}`, password: "correct horse 1" } });
+    const ok = await call("POST", "/v1/auth/login", { body: { accept_tos: true, username: `ca_${run}`, password: "correct horse 1" } });
     expect(ok.status).toBe(200);
     expect(ok.json.token).toBeTruthy();
-    const bad = await call("POST", "/v1/auth/login", { body: { username: `ca_${run}`, password: "nope nope nope" } });
+    const bad = await call("POST", "/v1/auth/login", { body: { accept_tos: true, username: `ca_${run}`, password: "nope nope nope" } });
     expect(bad.status).toBe(401);
     expect(bad.json.error).toBe("unauthorized");
   });

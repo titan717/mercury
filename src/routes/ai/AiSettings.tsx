@@ -63,7 +63,8 @@ function ModelPicker() {
     return l.slice(0, 80);
   }, [list, q]);
 
-  const setModel = (id: string) => set({ models: { ...models, [provider]: id } });
+  // Choosing a model pins it; otherwise "Best" would keep sending the default model.
+  const setModel = (id: string) => set({ models: { ...models, [provider]: id }, modelChoice: "pinned" });
 
   return (
     <div className="ai-models col">

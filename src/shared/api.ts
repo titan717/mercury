@@ -6,7 +6,7 @@ import type { Conversation, Dock, DockMember, DockRole, DockVisibility, MessageV
 import type { MessageEnvelope, Attachment } from "./envelope";
 
 export interface Routes {
-  "POST /v1/auth/signup": { body: { username: string; email?: string; password?: string; display_name?: string; birthday?: string }; res: Session };
+  "POST /v1/auth/signup": { body: { username: string; email?: string; password?: string; display_name?: string; birthday?: string; accept_tos?: boolean; tos_version?: string }; res: Session };
   "POST /v1/auth/google": { body: { email: string }; res: Session };
   "POST /v1/auth/login": { body: { identifier?: string; username?: string; email?: string; password: string }; res: Session };
   "POST /v1/auth/logout": { body: {}; res: { ok: true } };

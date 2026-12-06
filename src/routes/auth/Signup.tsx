@@ -281,7 +281,7 @@ function AccountStep() {
     setBusy(true);
     try {
       const s = await api("POST /v1/auth/signup", {
-        body: { username, email: email.trim().toLowerCase(), password, display_name: name.trim(), birthday: birthday ?? undefined },
+        body: { username, email: email.trim().toLowerCase(), password, display_name: name.trim(), birthday: birthday ?? undefined, accept_tos: true, tos_version: "2026-12" },
       });
       // Brand-new accounts see the first-run tour, not What's new.
       useSettings.getState().set({ whatsNewSeen: null });

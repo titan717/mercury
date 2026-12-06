@@ -313,6 +313,8 @@ export function SignUp() {
   const [touched, setTouched] = useState(false);
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [nudge, setNudge] = useState(0);
   const [avail, setAvail] = useState<Avail>("idle");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -355,6 +357,7 @@ export function SignUp() {
     avail !== "invalid" &&
     USERNAME_RE.test(u) &&
     password.length >= 8;
+  const ready = valid && agreed;
 
   return (
     <AuthFrame
@@ -376,6 +379,10 @@ export function SignUp() {
                 ? "Use at least 8 characters for your password."
                 : "Check the fields above.",
             );
+          if (!agreed) {
+            setNudge((n) => n + 1);
+            return setErr("Tick the box to accept the Terms and Privacy Policy.");
+          }
           setBusy(true);
           setErr(null);
           try {
@@ -385,6 +392,8 @@ export function SignUp() {
                 username: u,
                 password,
                 email: email.trim() || undefined,
+                accept_tos: true,
+                tos_version: "2026-12",
               },
             });
             useSession.getState().setSession(s);
@@ -476,6 +485,24 @@ export function SignUp() {
             placeholder="For password resets only"
           />
         </label>
+        <label className="tos-check" data-on={agreed} key={nudge} data-nudge={nudge > 0 || undefined}>
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => {
+              setAgreed(e.target.checked);
+              if (e.target.checked && err?.startsWith("Tick")) setErr(null);
+            }}
+            aria-describedby="tos-hint"
+          />
+          <span className="tos-box" aria-hidden>
+            <Px name="check" size={12} bevel={false} />
+          </span>
+          <span className="tos-text" id="tos-hint">
+            I agree to the <Link to="/legal/terms" target="_blank" rel="noopener">Terms of Service</Link> and the{" "}
+            <Link to="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</Link>. I'm 13 or older, and if I'm under 18 a parent or guardian is okay with it.
+          </span>
+        </label>
         {err && (
           <div className="error" role="alert">
             {err}
@@ -488,13 +515,10 @@ export function SignUp() {
           block
           busy={busy}
           disabled={!valid}
+          aria-disabled={!ready || undefined}
         >
           Create account
         </Btn>
-        <p className="auth-consent">
-          By creating an account you agree to the <Link to="/legal/terms">Terms</Link> and{" "}
-          <Link to="/legal/privacy">Privacy Policy</Link>. Under 18? Ask a parent or guardian first.
-        </p>
       </form>
     </AuthFrame>
   );

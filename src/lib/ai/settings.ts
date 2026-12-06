@@ -34,9 +34,10 @@ export interface AiSettingsState {
   set: (p: Partial<Omit<AiSettingsState, "set">>) => void;
 }
 
-export const DEFAULT_MODELS = { gemini: "gemini-2.5-flash", openrouter: "openrouter/auto", mock: "mock-1" };
+/** Gemini 2.5 Flash was retired on 1 Dec 2026 (requests route to 3.5 Flash-Lite), so defaults follow the current line-up. */
+export const DEFAULT_MODELS = { gemini: "gemini-3.8-flash", openrouter: "openrouter/auto", mock: "mock-1" };
 /** Fast defaults used by instant effort when the user hasn't pinned a model. */
-export const FAST_MODELS = { gemini: "gemini-2.5-flash-lite", openrouter: "openrouter/auto", mock: "mock-1" };
+export const FAST_MODELS = { gemini: "gemini-3.5-flash-lite", openrouter: "openrouter/auto", mock: "mock-1" };
 
 export const ASSISTANT_NAME = "Grace";
 
@@ -72,7 +73,7 @@ export const useAiSettings = create<AiSettingsState>()(
     }),
     {
       name: "secrets.ai.settings",
-      version: 4,
+      version: 5,
       migrate: (state, version) => {
         const s = (state ?? {}) as Partial<AiSettingsState>;
         // v4: the GitHub token no longer lives in localStorage. Hand it to the GitHub store once,
@@ -81,6 +82,8 @@ export const useAiSettings = create<AiSettingsState>()(
         delete s.githubToken;
         // v1 had no instant/ultra and pinned models only; v3 adds the model catalog and plan.
         const base = version < 2 ? { modelChoice: "pinned" as const } : {};
+        // v5: drop retired Gemini 2.x picks so nobody is stuck on a model Google no longer serves.
+        if (s.models && /^gemini-(1|2)\./.test(s.models.gemini ?? "")) s.models = { ...s.models, gemini: DEFAULT_MODELS.gemini };
         return { memoryEnabled: true, bridgeSync: false, bridgeToken: "", ...base, pick: null, plan: "free", ...s } as AiSettingsState;
       },
       partialize: ({ autoApprove: _a, set: _s, githubToken: _g, ...rest }) => rest as Partial<AiSettingsState>,
