@@ -5,6 +5,20 @@ All notable changes. Format: Keep a Changelog. Versions: SemVer (pre-1.0).
 ## [Unreleased]
 
 ### Added
+- **Desktop and Android apps**: Windows (`.exe`), Linux (`.deb`, `.AppImage`) and Android (`.apk`) builds from `native/`, released every Monday by `.github/workflows/release.yml` after each desktop installer is installed and launched in CI. The apps check GitHub releases for updates, download and restart from inside the app, and show the release notes after an update. Settings › Preferences shows the app version.
+- **Profile photo and banner**: crop to WebP with location data removed, seven banner presets or your own image, upload progress, Undo, drag and drop. Tapping a name in a chat opens a profile peek.
+- **Peer-to-peer calls** over WebRTC with the API as signalling (no per-minute provider).
+- **Legal pages**: Terms, Privacy, Cookies and storage, Acceptable use, Community guidelines, Copyright, Account deletion, Security.
+- **Web Vitals** (LCP, INP, CLS) sent to `POST /v1/vitals`.
+
+### Security
+- Session in an httpOnly `__Host-` cookie with a CSRF header; tokens never in localStorage. Strict CSP and HSTS. Dependabot, gitleaks, CodeQL and `pnpm audit` in CI. React Router 7.
+
+### Changed
+- Messages are published right after the insert and the API runs next to the database in Tokyo; delivery between two browsers measured at 0.3 to 0.8 s.
+- Routes and heavy libraries (xterm, WebUSB ADB, QR) load on demand; entry bundle size is checked in CI.
+
+### Added (earlier)
 - **Your device (`/ai/device`)**: pair a PC, VPS or Termux phone running the ai.secrets bridge (`npm install -g https://github.com/titan717/ai.secrets/releases/latest/download/secrets-ai.tgz`, then `secrets-ai pair`, or `--tunnel` from a phone). `/connect` asks before pairing and removes the token from the address bar. Tabs: Device, Tools (install and update CLIs with a live log), Agents (turn agents on or off, global context, notifications), Skills (from GitHub repos), REA (antigem_plugins) and GitHub (login, scopes and commit identity).
 - **Claude Code, Codex and Cursor chats (`/ai/d/:id`)**: thinking, timed tool rows, permission cards, questionnaires, a working line, and a footer with tokens, cache, time, cost and model. Switch Build or Plan, approvals, effort, thinking and model (listed by the CLI itself) from chips. Fork Claude and Codex chats, keep saved prompts, and get a banner, notification or vibration when a run needs you or finishes.
 - **Terminal (`/ai/term`)**: a real shell on your device with tabs, a program grid for Grok Build, OpenCode, Gemini, DeepSeek Harness and Antigravity, and phone key rows with Ctrl and Alt.
