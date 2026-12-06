@@ -138,7 +138,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest ships the Android SDK at $ANDROID_HOME; Gradle fetches any missing platform.
       - run: npm install --no-audit --no-fund && npx cap sync android
       - name: Build signed APK
         env:
