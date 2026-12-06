@@ -225,12 +225,12 @@ export function ActivityScreen() {
   );
 }
 
-function ActEmpty({ title, tone, children, action }: { title: string; tone: string; children: React.ReactNode; action?: React.ReactNode }) {
+function ActEmpty({ title, tone, icon = "check", children, action }: { title: string; tone: string; icon?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="act-empty">
       <div className="act-empty-art" aria-hidden>
         <span className="di-block" data-tone={tone} style={{ left: 30, top: 6, ["--d" as string]: "0s" }}>
-          <Px name="check" size={22} />
+          <Px name={icon as never} size={22} />
         </span>
         <span className="di-block sm" data-tone="lilac" style={{ left: 0, top: 52, ["--d" as string]: "-1.6s" }} />
         <span className="di-block sm" data-tone="sky" style={{ left: 74, top: 56, ["--d" as string]: "-3s" }} />
@@ -326,6 +326,7 @@ export function CallsScreen() {
           <ActEmpty
             title="No calls yet"
             tone="mint"
+            icon="phone"
             action={
               <Btn onClick={() => nav("/chats")}>
                 <Px name="chat" size={14} /> Go to chats

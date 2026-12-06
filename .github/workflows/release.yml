@@ -50,8 +50,9 @@ jobs:
           git tag "v$v" && git push origin "v$v"
           node scripts/release-notes.mjs "$v" > notes.md
           cat notes.md
-          gh release create "v$v" --draft --title "Mercury $v" --notes-file notes.md
-          id=$(gh api "repos/${{ github.repository }}/releases" --jq ".[] | select(.tag_name==\"v$v\") | .id" | head -1)
+          id=$(gh api -X POST "repos/${{ github.repository }}/releases" -f tag_name="v$v" -f name="Mercury $v" -F draft=true -F body=@notes.md --jq .id)
+          test -n "$id"
+          echo "Release id $id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   desktop:
