@@ -10,8 +10,10 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles/legacy.css";
 import { stashPairingHash } from "./m/device/Connect";
+import { reportWebVitals } from "./lib/vitals";
 
 stashPairingHash();
+reportWebVitals();
 
 // Remove the boot splash once React has mounted.
 requestAnimationFrame(() => {
