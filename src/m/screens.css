@@ -4267,3 +4267,192 @@
     }
   }
 }
+
+/* ---------- Profile banners ---------- */
+@scope (.mx) to (.legacy) {
+  :scope .pc-cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: pc-fade 0.5s var(--ease) both;
+  }
+  :scope .pc-cover[data-banner="image"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(20, 14, 40, 0.18));
+    z-index: 1;
+  }
+  :scope .pc-cover[data-banner="image"]::after {
+    z-index: 2;
+  }
+  :scope .pc-cover[data-banner="dusk"] {
+    background:
+      radial-gradient(60% 120% at 85% -10%, color-mix(in srgb, var(--t-bg, var(--lilac)) 60%, #fff), transparent 60%),
+      linear-gradient(180deg, color-mix(in srgb, var(--t-ink, var(--violet-deep)) 85%, #000), var(--t-ink, var(--violet-deep)));
+  }
+  :scope .pc-cover[data-banner="dusk"] .pc-col i {
+    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 60%, #fff 8%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 -4px 0 rgba(0, 0, 0, 0.25) inset;
+  }
+  :scope .pc-cover[data-banner="dusk"] .pc-col i[data-lit] {
+    background: #ffe9a8;
+    box-shadow: 0 0 12px 2px rgba(255, 220, 140, 0.55);
+  }
+  :scope .pc-cover[data-banner="confetti"] .pc-col[data-scatter] {
+    transform: translateY(calc(-1px * (var(--i) * 7 % 36)));
+  }
+  :scope .pc-cover[data-banner="confetti"] .pc-col i:not([data-lit]) {
+    opacity: 0.55;
+  }
+  :scope .pc-cover[data-banner="wave"] .pc-col {
+    animation: pc-stack 0.5s var(--spring) both, pc-bob 4.8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 28ms + 120ms), calc(var(--i) * -320ms);
+  }
+  @keyframes pc-fade {
+    from { opacity: 0; transform: scale(1.03); }
+  }
+  @keyframes pc-bob {
+    50% { transform: translateY(-4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :scope .pc-cover .pc-col,
+    :scope .pc-cover-img {
+      animation: none !important;
+    }
+  }
+
+  /* Editor: photo + banner pickers */
+  :scope .pe-media {
+    display: grid;
+    gap: 14px;
+  }
+  :scope .pe-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  :scope .pe-photo-btn {
+    position: relative;
+    border: 0;
+    padding: 0;
+    background: none;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: transform 0.18s var(--spring);
+  }
+  :scope .pe-photo-btn:hover { transform: translateY(-2px) rotate(-1.5deg); }
+  :scope .pe-photo-btn:active { transform: scale(0.96); }
+  :scope .pe-photo-btn:focus-visible { outline: 3px solid var(--focus, var(--violet)); outline-offset: 3px; }
+  :scope .pe-photo-btn .pe-cam {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: var(--ink, #1b1530);
+    color: #fff;
+    box-shadow: 0 0 0 3px var(--glass-hi, #fff);
+  }
+  :scope .pe-photo-btn[data-busy] .pe-cam { animation: pe-pulse 0.9s ease-in-out infinite; }
+  :scope .pe-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  :scope .pe-banners {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+  }
+  :scope .pe-banner {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 6px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--glass, rgba(255, 255, 255, 0.6));
+    box-shadow: 0 0 0 1px var(--line, rgba(27, 21, 48, 0.08)) inset;
+    font: inherit;
+    font-size: 12px;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.18s var(--spring), box-shadow 0.18s var(--ease);
+  }
+  :scope .pe-banner:hover { transform: translateY(-2px); }
+  :scope .pe-banner:active { transform: scale(0.97); }
+  :scope .pe-banner:focus-visible { outline: 3px solid var(--focus, var(--violet)); outline-offset: 2px; }
+  :scope .pe-banner[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--t-ink, var(--violet-deep)) inset, 0 6px 16px -8px var(--t-ink, var(--violet-deep));
+  }
+  :scope .pe-banner .pc-cover {
+    height: 44px;
+    padding: 0 6px;
+    gap: 2px;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  :scope .pe-banner .pc-cover::after { height: 4px; }
+  :scope .pe-banner .pc-col { margin-bottom: 4px; gap: 2px; max-width: 12px; }
+  :scope .pe-banner .pc-col i { border-radius: 3px; box-shadow: none; }
+  :scope .pe-banner-add {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: 9px;
+    border: 1.5px dashed color-mix(in srgb, currentColor 30%, transparent);
+  }
+  @keyframes pe-pulse {
+    50% { transform: scale(0.88); opacity: 0.7; }
+  }
+}
+
+/* ---------- Profile peek ---------- */
+@scope (.mx) to (.legacy) {
+  :scope .peek-trigger {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: transform 0.16s var(--spring);
+  }
+  :scope .peek-av:hover { transform: translateY(-1px) scale(1.04); }
+  :scope .peek-av:active { transform: scale(0.94); }
+  :scope .peek-name:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  :scope .peek-trigger:focus-visible { outline: 2px solid var(--focus, var(--violet)); outline-offset: 2px; }
+  :scope .peek {
+    position: fixed;
+    z-index: 80;
+    width: min(340px, calc(100vw - 24px));
+    filter: drop-shadow(0 24px 40px rgba(40, 24, 110, 0.22));
+    animation: peek-in 0.26s var(--spring) both;
+    transform-origin: left top;
+  }
+  :scope .peek .pc { animation: none; }
+  :scope .peek-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--t-ink, var(--violet-deep));
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  :scope .peek-more:hover { text-decoration: underline; }
+  @keyframes peek-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :scope .peek { animation: none; }
+  }
+}

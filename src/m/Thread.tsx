@@ -13,6 +13,7 @@ import { useChat } from "../stores/chat";
 import { useSession } from "../stores/session";
 import { toast } from "../stores/toast";
 import { Avatar, Ib, clock, dayLabel } from "./kit";
+import { ProfilePeek } from "./ProfilePeek";
 import { Px } from "./px";
 
 const QUICK = ["👍", "❤️", "😂", "🎉", "👀", "🙏"];
@@ -253,11 +254,13 @@ export function Thread({
               >
                 <div className="gutter">
                   {first ? (
-                    <Avatar
-                      user={sender}
-                      name={sender?.display_name}
-                      size={36}
-                    />
+                    <ProfilePeek user={sender} className="peek-av">
+                      <Avatar
+                        user={sender}
+                        name={sender?.display_name}
+                        size={36}
+                      />
+                    </ProfilePeek>
                   ) : (
                     <span className="time-hover">{clock(m.created_at)}</span>
                   )}
@@ -265,9 +268,11 @@ export function Thread({
                 <div style={{ minWidth: 0 }}>
                   {first && (
                     <div className="msg-head">
-                      <b>
-                        {mine ? "You" : (sender?.display_name ?? "Unknown")}
-                      </b>
+                      <ProfilePeek user={sender} className="peek-name" label={sender ? `${sender.display_name}'s profile` : undefined}>
+                        <b>
+                          {mine ? "You" : (sender?.display_name ?? "Unknown")}
+                        </b>
+                      </ProfilePeek>
                       <span className="m-mono">{clock(m.created_at)}</span>
                       {m.pinned && (
                         <span

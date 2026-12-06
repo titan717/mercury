@@ -307,6 +307,18 @@ export function Toasts() {
         <div key={t.id} className="mx-toast" data-kind={t.kind}>
           <i />
           {t.text}
+          {t.action && (
+            <button
+              type="button"
+              className="mx-toast-act"
+              onClick={() => {
+                t.action!.onClick();
+                useToasts.getState().dismiss(t.id);
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Server } from "lucide-react";
-import { AI_URL, API_URL, ENV_URLS, ENV_USE_MOCKS, USE_MOCKS, VOICE_URL, applyDevSettings } from "../../config";
+import { AI_URL, API_URL, ENV_URLS, ENV_USE_MOCKS, USE_MOCKS, applyDevSettings } from "../../config";
 import { pingHealth } from "../../stores/server";
 import { useSettings } from "../../stores/settings";
 import { Group, PillButton, Screen, ScreenBody, ScreenHeader, SectionLabel, SwitchRow } from "../../ui";
@@ -9,7 +9,6 @@ type Probe = "checking" | "ok" | "down" | null;
 const SERVICES = [
   { key: "api", label: "API", hint: "api.secrets: REST, WebSocket, uploads", live: API_URL },
   { key: "ai", label: "Grace AI", hint: "Grace on the API: POST /ai/v1/chat", live: AI_URL },
-  { key: "voice", label: "Voice", hint: "voice.secretsapi: LiveKit rooms", live: VOICE_URL },
 ] as const;
 
 /** Settings > Developer: demo mode and service URLs for this device. Changes reload the app. */

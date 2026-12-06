@@ -14,6 +14,7 @@ import { useChangelog } from "../lib/changelog";
 import { Avatar, Btn, Dialog, MOD, Toggle, shortWhen, useTitle } from "./kit";
 import { Px, type PxName } from "./px";
 import { ProfileCard, personTone } from "./ProfileCard";
+import { ProfileMedia } from "./ProfileMedia";
 import { TONES, accentFor, type Tone } from "../lib/onboarding";
 
 const SECTIONS = [
@@ -112,6 +113,12 @@ export function SettingsScreen() {
               {clUnseen > 0 && (
                 <span className="cl-dot" aria-label="New changes" />
               )}
+            </Link>
+            <Link to="/legal" data-tone="sky">
+              <span className="set-nav-ic" aria-hidden>
+                <Px name="shield" size={15} bevel={false} />
+              </span>
+              Legal and policies
             </Link>
           </nav>
         </aside>
@@ -235,6 +242,7 @@ function Profile() {
       }}
     >
       <div className="pe-form">
+        <ProfileMedia user={user} tone={tone} />
         <section className="pe-card">
           <div className="pe-label" id="pe-tone">
             Your colour

@@ -210,8 +210,8 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
     const { db, me } = requireSession();
     if (m === "GET" && seg.length === 2) return asUser(me);
     if (m === "PATCH" && seg.length === 2) {
-      const b = bodyOf<Partial<Pick<User, "display_name" | "about" | "avatar_url" | "accent" | "status" | "profile_visibility">>>(opts);
-      for (const key of ["display_name", "about", "avatar_url", "accent", "status", "profile_visibility"] as const) {
+      const b = bodyOf<Partial<Pick<User, "display_name" | "about" | "avatar_url" | "banner" | "accent" | "status" | "profile_visibility">>>(opts);
+      for (const key of ["display_name", "about", "avatar_url", "banner", "accent", "status", "profile_visibility"] as const) {
         if (b[key] !== undefined) (me as unknown as Record<string, unknown>)[key] = b[key];
       }
       saveDB();
