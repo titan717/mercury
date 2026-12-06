@@ -37,7 +37,14 @@ export const BANNERS = [
   { id: "dusk", name: "Dusk" },
   { id: "confetti", name: "Confetti" },
   { id: "plain", name: "Plain" },
+  { id: "aurora", name: "Aurora", animated: true },
+  { id: "starfield", name: "Starfield", animated: true },
+  { id: "lava", name: "Lava lamp", animated: true },
+  { id: "tide", name: "Tide", animated: true },
+  { id: "equalizer", name: "Equalizer", animated: true },
+  { id: "orbit", name: "Orbit", animated: true },
 ] as const;
+export const ANIMATED_BANNERS = new Set<string>(BANNERS.filter((b) => "animated" in b).map((b) => b.id));
 export type BannerId = (typeof BANNERS)[number]["id"];
 
 /** "preset:wave" → { preset: "wave" }; a URL → { image }; nothing → the default blocks. */
@@ -79,6 +86,7 @@ export function Cover({ seed, count, banner }: { seed: string; count: number; ba
   const { preset, image } = parseBanner(banner);
   // Small covers fit three blocks; the full card has room for five.
   const cap = count <= 9 ? 3 : 5;
+  if (!image && ANIMATED_BANNERS.has(preset)) return <AnimatedCover preset={preset} seed={seed} />;
   const cols = image ? [] : heights(preset, seed, count).map((c) => ({ ...c, rise: Math.min(c.rise, cap) }));
   return (
     <div className="pc-cover" data-banner={image ? "image" : preset} aria-hidden>
@@ -99,6 +107,7 @@ export function ProfileCard({
   online,
   actions,
   facts,
+  extra,
   compact,
 }: {
   user: Pick<
@@ -113,10 +122,13 @@ export function ProfileCard({
     | "created_at"
   > & {
     accent?: string | null;
+    official?: boolean;
   };
   online?: boolean;
   actions?: ReactNode;
   facts?: ReactNode;
+  /** Extra blocks under the about text (connections, now playing). */
+  extra?: ReactNode;
   compact?: boolean;
 }) {
   const tone = personTone(user);
@@ -127,6 +139,7 @@ export function ProfileCard({
   return (
     <article
       className="pc"
+      data-official={user.official || undefined}
       data-tone={tone}
       data-compact={compact || undefined}
     >
@@ -137,7 +150,10 @@ export function ProfileCard({
           {online && <span className="pc-led" aria-label="Online" />}
         </div>
         <div className="pc-id">
-          <h1 className="pc-name">{user.display_name || user.username}</h1>
+          <h1 className="pc-name">
+            {user.display_name || user.username}
+            {user.official && <OfficialBadge />}
+          </h1>
           <p className="pc-handle m-mono">
             @{user.username}
             {online ? <span className="pc-on">online</span> : null}
@@ -151,6 +167,7 @@ export function ProfileCard({
           </p>
         ) : null}
         {user.about ? <p className="pc-about">{user.about}</p> : null}
+        {extra}
         <div className="pc-facts">
           <span>
             <Px name="clock" size={11} bevel={false} /> Joined {joined}
@@ -159,5 +176,48 @@ export function ProfileCard({
         </div>
       </div>
     </article>
+  );
+}
+
+/** The official Mercury account's mark: a small winged check. */
+export function OfficialBadge({ size = 18 }: { size?: number }) {
+  return (
+    <span className="pc-official" title="Official Mercury account" aria-label="Official Mercury account" role="img">
+      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden>
+        <path d="M12 1.8l2.6 2.1 3.3-.4 1 3.2 2.9 1.7-1 3.2 1 3.2-2.9 1.7-1 3.2-3.3-.4L12 22.2l-2.6-2.1-3.3.4-1-3.2-2.9-1.7 1-3.2-1-3.2 2.9-1.7 1-3.2 3.3.4z" fill="currentColor" />
+        <path d="M7.8 12.3l2.7 2.7 5.7-5.9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** Moving covers. Pure CSS layers, seeded per person so two Auroras never match exactly. */
+function AnimatedCover({ preset, seed }: { preset: BannerId; seed: string }) {
+  let h = 11;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => ((h = (h * 1103515245 + 12345) >>> 0) % 1000) / 1000;
+  const n = preset === "starfield" ? 34 : preset === "equalizer" ? 22 : preset === "lava" ? 6 : preset === "orbit" ? 3 : preset === "tide" ? 3 : 4;
+  const bits = Array.from({ length: n }, (_, i) => ({
+    i,
+    x: rnd() * 100,
+    y: rnd() * 100,
+    s: 0.6 + rnd() * 1.4,
+    d: rnd() * -12,
+  }));
+  return (
+    <div className="pc-cover pc-anim" data-banner={preset} aria-hidden>
+      {bits.map((b) => (
+        <i
+          key={b.i}
+          style={{
+            ["--x" as string]: `${b.x}%`,
+            ["--y" as string]: `${b.y}%`,
+            ["--s" as string]: b.s,
+            ["--d" as string]: `${b.d}s`,
+            ["--i" as string]: b.i,
+          }}
+        />
+      ))}
+    </div>
   );
 }

@@ -30,8 +30,11 @@ export interface Routes {
   "GET /v1/users/:username": { res: User };
 
   "GET /v1/friends": { res: User[] };
-  "POST /v1/friends": { body: { user_id: string }; res: { ok: true } };
-  "DELETE /v1/friends/:id": { res: { ok: true } };
+  "POST /v1/friends": { body: { user_id: string }; res: { status: "friends" | "outgoing" } };
+  "DELETE /v1/friends/:id": { res: { ok: true; status?: "none" } };
+  "GET /v1/friends/requests": { res: { incoming: User[]; outgoing: User[] } };
+  "GET /v1/friends/status/:id": { res: { status: "none" | "friends" | "incoming" | "outgoing" | "self" } };
+  "POST /v1/friends/:id/decline": { body: {}; res: { status: string } };
 
   "GET /v1/changelog": { res: import("../lib/changelogData").ChangelogResponse };
   "POST /v1/changelog/seen": { body: { id?: string }; res: { ok: true; seen: string } };

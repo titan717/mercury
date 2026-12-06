@@ -23,8 +23,12 @@ export type MascotMotion = "full" | "calm" | "off";
 export interface QuietHours { enabled: boolean; from: string; to: string }
 export interface ThemeOverride { accent?: string; wallpaper?: string }
 
+export type MxTheme = "light" | "dark" | "system";
+
 export interface SettingsState {
   theme: ThemeMode;
+  /** Mercury app look: the lavender day theme, the night theme, or follow the device. */
+  mxTheme: MxTheme;
   accent: string;
   /** Custom colours added under "My Colors" (#rrggbb). */
   myColors: string[];
@@ -77,6 +81,7 @@ export interface SettingsState {
 
 export const SETTINGS_DEFAULTS = {
   theme: "system" as ThemeMode,
+  mxTheme: "light" as MxTheme,
   accent: DEFAULT_ACCENT,
   myColors: [] as string[],
   font: "system" as FontChoice,

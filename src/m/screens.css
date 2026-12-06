@@ -61,19 +61,19 @@
 @scope (.mx) to (.legacy) {
   :scope [data-tone="sky"] {
     --t-bg: var(--sky);
-    --t-ink: #2f55b8;
+    --t-ink: var(--sky-ink, #2f55b8);
   }
   :scope [data-tone="mint"] {
     --t-bg: var(--mint);
-    --t-ink: #137452;
+    --t-ink: var(--ok-ink, #137452);
   }
   :scope [data-tone="peach"] {
     --t-bg: var(--peach);
-    --t-ink: #9a5410;
+    --t-ink: var(--warn-ink, #9a5410);
   }
   :scope [data-tone="rose"] {
     --t-bg: var(--rose);
-    --t-ink: #a3304f;
+    --t-ink: var(--bad-ink, #a3304f);
   }
   :scope [data-tone="lilac"] {
     --t-bg: var(--lilac);
@@ -114,7 +114,7 @@
     font-size: 12px;
     font-weight: 700;
     color: var(--violet-deep);
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(var(--hi), 0.8);
   }
   :scope .vx-hero h1 {
     margin: 12px 0 6px;
@@ -194,7 +194,7 @@
       background 0.2s var(--ease);
   }
   :scope .vx-search:focus-within {
-    background: #fff;
+    background: var(--paper);
     color: var(--ember);
     box-shadow:
       0 0 0 2px rgba(106, 76, 240, 0.35) inset,
@@ -266,7 +266,7 @@
     color: var(--t-ink);
     background: var(--t-bg);
     box-shadow:
-      0 1px 0 #fff inset,
+      0 1px 0 var(--paper) inset,
       0 -5px 0 rgba(60, 44, 140, 0.1) inset,
       0 14px 24px -14px rgba(60, 44, 140, 0.45);
     animation: sc-bob 5.8s ease-in-out infinite;
@@ -327,8 +327,8 @@
     margin: 0 -16px 8px;
     height: 74px;
     background:
-      radial-gradient(70% 140% at 85% 0%, rgba(255, 255, 255, 0.75), transparent 60%),
-      linear-gradient(160deg, var(--t-bg), color-mix(in oklab, var(--t-bg) 70%, #fff));
+      radial-gradient(70% 140% at 85% 0%, rgba(var(--hi), 0.75), transparent 60%),
+      linear-gradient(160deg, var(--t-bg), color-mix(in oklab, var(--t-bg) 70%, var(--paper)));
   }
   :scope .dock-cover::after {
     /* a faint voxel grid on the cover */
@@ -336,8 +336,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+      linear-gradient(rgba(var(--hi), 0.45) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--hi), 0.45) 1px, transparent 1px);
     background-size: 16px 16px;
     mask-image: linear-gradient(to left, #000, transparent 75%);
   }
@@ -354,7 +354,7 @@
     overflow: hidden;
     font: 750 21px/1 var(--display);
     color: var(--t-ink);
-    background: #fff;
+    background: var(--paper);
     box-shadow:
       0 0 0 3px var(--glass-hi),
       0 -4px 0 rgba(60, 44, 140, 0.08) inset,
@@ -502,7 +502,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 48px;
-    background: linear-gradient(160deg, var(--t-bg), color-mix(in oklab, var(--t-bg) 60%, #fff));
+    background: linear-gradient(160deg, var(--t-bg), color-mix(in oklab, var(--t-bg) 60%, var(--paper)));
   }
   :scope .dock-badge .dock-cube {
     left: 14px;
@@ -559,14 +559,14 @@
     height: 28px;
     border-radius: 9px;
     color: var(--ink-3);
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(var(--hi), 0.6);
     transition:
       background 0.2s var(--ease),
       color 0.2s var(--ease),
       transform 0.3s var(--spring);
   }
   :scope .dock-chan:hover {
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     color: var(--ink);
   }
   :scope .dock-chan:hover .dock-chan-hash {
@@ -578,7 +578,7 @@
   :scope .dock-chan[aria-current="page"] {
     color: var(--ink);
     font-weight: 650;
-    background: #fff;
+    background: var(--paper);
     box-shadow: var(--lift);
   }
   :scope .dock-chan[aria-current="page"] .dock-chan-hash {
@@ -687,16 +687,16 @@
     height: 72px;
     border-radius: 22px;
     color: var(--violet-deep);
-    background: linear-gradient(160deg, #fff, var(--lilac));
+    background: linear-gradient(160deg, var(--paper), var(--lilac));
     box-shadow:
-      0 1px 0 #fff inset,
+      0 1px 0 var(--paper) inset,
       0 -6px 0 rgba(60, 44, 140, 0.1) inset,
       0 18px 30px -16px rgba(60, 44, 140, 0.55);
     animation: sc-bob 6s ease-in-out infinite;
   }
   :scope .call-art-phone {
-    color: #137452;
-    background: linear-gradient(160deg, #fff, var(--mint));
+    color: var(--ok-ink, #137452);
+    background: linear-gradient(160deg, var(--paper), var(--mint));
   }
   :scope .act-bell[data-ring] .act-bell-cube .px {
     transform-origin: 50% 10%;
@@ -731,7 +731,7 @@
     color: #fff;
     background: var(--ember);
     box-shadow:
-      0 0 0 3px #fff,
+      0 0 0 3px var(--paper),
       0 6px 14px -6px rgba(74, 53, 176, 0.8);
     animation: sc-pop 0.5s 0.3s var(--spring) both;
   }
@@ -766,7 +766,7 @@
     border-radius: 999px;
     font: 650 12.5px/1 var(--font, inherit);
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(var(--hi), 0.85);
     backdrop-filter: blur(8px);
     box-shadow: 0 1px 0 rgba(60, 44, 140, 0.06);
   }
@@ -789,7 +789,7 @@
     box-shadow: var(--lift);
   }
   :scope .act-card:hover {
-    background: #fff;
+    background: var(--paper);
     transform: translateY(-2px);
     box-shadow: var(--lift-hover);
   }
@@ -839,7 +839,7 @@
     border-radius: 8px;
     color: var(--t-ink);
     background: var(--t-bg);
-    box-shadow: 0 0 0 2.5px #fff;
+    box-shadow: 0 0 0 2.5px var(--paper);
     transition: transform 0.3s var(--spring);
   }
   :scope .act-card:hover .act-kind {
@@ -869,7 +869,7 @@
     white-space: nowrap;
   }
   :scope .act-text > span[data-tone="bad"] {
-    color: #a3304f;
+    color: var(--bad-ink, #a3304f);
   }
   :scope .act-when {
     flex: none;
@@ -1002,7 +1002,7 @@
     align-items: center;
     padding: 0 10px 0 36px;
     border-radius: 0 18px 18px 0;
-    background: linear-gradient(to right, transparent, #fff 32px);
+    background: linear-gradient(to right, transparent, var(--paper) 32px);
   }
   :scope .act-card .act-tools[style] {
     position: static;
@@ -1086,13 +1086,13 @@
     inset: 0 0 auto;
     height: 60px;
     background:
-      radial-gradient(60% 120% at 90% 0%, rgba(255, 255, 255, 0.8), transparent 60%),
+      radial-gradient(60% 120% at 90% 0%, rgba(var(--hi), 0.8), transparent 60%),
       linear-gradient(120deg, var(--lilac), var(--sky) 55%, var(--mint));
   }
   :scope .set-me .m-av,
   :scope .set-me > :nth-child(2) {
     position: relative;
-    box-shadow: 0 0 0 3px #fff;
+    box-shadow: 0 0 0 3px var(--paper);
     border-radius: 50%;
   }
   :scope .set-me-name {
@@ -1143,7 +1143,7 @@
     height: 30px;
     border-radius: 10px;
     color: var(--ink-3);
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     transition:
       background 0.2s var(--ease),
       color 0.2s var(--ease),
@@ -1151,7 +1151,7 @@
   }
   :scope .set-nav a:hover {
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
   }
   :scope .set-nav a:hover .set-nav-ic {
     color: var(--t-ink);
@@ -1164,7 +1164,7 @@
   :scope .set-nav a[aria-current="page"] {
     color: var(--ink);
     font-weight: 650;
-    background: #fff;
+    background: var(--paper);
     box-shadow: var(--lift);
   }
   :scope .set-nav a[aria-current="page"] .set-nav-ic {
@@ -1278,7 +1278,7 @@
     width: 22px;
     height: 22px;
     border-radius: 8px;
-    background: #fff;
+    background: var(--paper);
     box-shadow:
       0 -2px 0 rgba(60, 44, 140, 0.1) inset,
       0 3px 6px -2px rgba(60, 44, 140, 0.35);
@@ -1292,7 +1292,7 @@
   }
   :scope .m-toggle[aria-checked="true"]::after {
     transform: translateX(18px);
-    background: #fff;
+    background: var(--paper);
   }
   :scope .m-toggle[aria-checked="true"]:active::after {
     transform: translateX(14px);
@@ -1425,7 +1425,7 @@
   :scope.m-auth .start-opt {
     border: 0;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.07) inset;
     transition:
       transform 0.25s var(--spring),
@@ -1433,7 +1433,7 @@
       box-shadow 0.2s var(--ease);
   }
   :scope.m-auth .start-opt:hover {
-    background: #fff;
+    background: var(--paper);
     transform: translateY(-2px);
     box-shadow: var(--lift-hover);
   }
@@ -1464,10 +1464,10 @@
     border-radius: 32px;
     overflow: hidden;
     background:
-      radial-gradient(60% 50% at 70% 20%, rgba(255, 255, 255, 0.85), transparent 70%),
+      radial-gradient(60% 50% at 70% 20%, rgba(var(--hi), 0.85), transparent 70%),
       linear-gradient(160deg, rgba(233, 226, 253, 0.85), rgba(223, 233, 253, 0.7) 50%, rgba(251, 224, 234, 0.6));
     box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.7) inset,
+      0 0 0 1px rgba(var(--hi), 0.7) inset,
       var(--lift);
     animation: sc-rise 0.6s 0.1s var(--ease) both;
   }
@@ -1476,8 +1476,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+      linear-gradient(rgba(var(--hi), 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--hi), 0.5) 1px, transparent 1px);
     background-size: 28px 28px;
     mask-image: radial-gradient(70% 60% at 50% 65%, #000, transparent);
     transform: translate(calc(var(--px) * -6px), calc(var(--py) * -6px));
@@ -1503,7 +1503,7 @@
     font-size: 13.5px;
     line-height: 1.45;
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(var(--hi), 0.92);
     box-shadow: 0 14px 30px -18px rgba(60, 44, 140, 0.45);
     animation: as-in 0.55s calc(0.5s + var(--i) * 0.55s) var(--spring) both;
   }
@@ -1532,7 +1532,7 @@
     justify-self: start;
     padding: 10px 14px;
     border-radius: 14px 14px 14px 5px;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(var(--hi), 0.85);
     animation: as-in 0.5s calc(0.5s + var(--i) * 0.55s) var(--spring) both;
   }
   :scope .as-typing i {
@@ -1564,9 +1564,9 @@
     height: 84px;
     border-radius: 26px;
     color: var(--t-ink);
-    background: linear-gradient(160deg, #fff, var(--t-bg) 70%);
+    background: linear-gradient(160deg, var(--paper), var(--t-bg) 70%);
     box-shadow:
-      0 1px 0 #fff inset,
+      0 1px 0 var(--paper) inset,
       0 -8px 0 rgba(60, 44, 140, 0.1) inset,
       0 22px 34px -18px rgba(60, 44, 140, 0.55);
     animation: sc-bob 6.4s ease-in-out infinite;
@@ -1697,7 +1697,7 @@
     font-size: 11.5px;
     font-weight: 650;
     vertical-align: 1px;
-    color: #137452;
+    color: var(--ok-ink, #137452);
     background: var(--mint);
   }
 }
@@ -1745,14 +1745,14 @@
     border-radius: 999px;
     font: 600 13px/1 var(--font, inherit);
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     cursor: pointer;
     transition:
       background 0.2s var(--ease),
       transform 0.25s var(--spring);
   }
   :scope .ob-later:hover {
-    background: #fff;
+    background: var(--paper);
     color: var(--ink);
   }
   :scope .ob-later:active {
@@ -1772,7 +1772,7 @@
     height: 22px;
     border-radius: 7px;
     color: #fff;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     box-shadow: 0 -2px 0 rgba(60, 44, 140, 0.08) inset;
     transition:
       background 0.3s var(--ease),
@@ -1870,7 +1870,7 @@
   :scope .ob-me .av {
     border-radius: 28px !important;
     box-shadow:
-      0 0 0 4px #fff,
+      0 0 0 4px var(--paper),
       0 -6px 0 rgba(60, 44, 140, 0.08) inset,
       0 18px 30px -16px rgba(60, 44, 140, 0.5);
     font-size: 30px !important;
@@ -1902,7 +1902,7 @@
     color: var(--t-ink);
     background: var(--t-bg);
     box-shadow:
-      0 1px 0 #fff inset,
+      0 1px 0 var(--paper) inset,
       0 -4px 0 rgba(60, 44, 140, 0.1) inset;
     cursor: pointer;
     transition: transform 0.3s var(--spring), box-shadow 0.2s var(--ease);
@@ -1915,7 +1915,7 @@
   }
   :scope .ob-tone[aria-checked="true"] {
     box-shadow:
-      0 0 0 3px #fff,
+      0 0 0 3px var(--paper),
       0 0 0 5px var(--ember),
       0 -4px 0 rgba(60, 44, 140, 0.1) inset;
   }
@@ -1936,13 +1936,13 @@
     border-radius: 999px;
     font: 550 13px/1 var(--font, inherit);
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(var(--hi), 0.8);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.08) inset;
     cursor: pointer;
     transition: transform 0.25s var(--spring), background 0.2s var(--ease), color 0.2s var(--ease);
   }
   :scope .ob-idea:hover {
-    background: #fff;
+    background: var(--paper);
     color: var(--ink);
     transform: translateY(-1px);
   }
@@ -1970,7 +1970,7 @@
     text-align: left;
     color: inherit;
     font: inherit;
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(var(--hi), 0.72);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.07) inset;
     cursor: pointer;
     transition:
@@ -1981,7 +1981,7 @@
   }
   :scope .ob-goal:hover,
   :scope .ob-pace:hover {
-    background: #fff;
+    background: var(--paper);
     transform: translateY(-2px);
     box-shadow: var(--lift-hover);
   }
@@ -2001,7 +2001,7 @@
   }
   :scope .ob-goal[aria-pressed="true"],
   :scope .ob-pace[aria-checked="true"] {
-    background: #fff;
+    background: var(--paper);
     box-shadow:
       0 0 0 2px var(--ember) inset,
       var(--lift);
@@ -2134,7 +2134,7 @@
     border-radius: 14px;
     background: var(--t-bg);
     box-shadow:
-      0 1px 0 #fff inset,
+      0 1px 0 var(--paper) inset,
       0 -4px 0 rgba(60, 44, 140, 0.1) inset,
       0 12px 22px -12px rgba(60, 44, 140, 0.45);
     animation: ob-drop 0.6s calc(var(--i) * 0.1s + 0.1s) var(--spring) both;
@@ -2213,7 +2213,7 @@
     transition: background 0.2s var(--ease);
   }
   :scope .ob-back:hover {
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(var(--hi), 0.8);
     color: var(--ink);
   }
   :scope .ob-keys kbd {
@@ -2221,7 +2221,7 @@
     border-radius: 6px;
     font: 600 11px/1 var(--mono);
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(var(--hi), 0.8);
     box-shadow: 0 -1px 0 rgba(60, 44, 140, 0.12) inset;
   }
 
@@ -2294,7 +2294,7 @@
     border-radius: 9px;
     background: var(--lilac);
     color: var(--violet-deep);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -2px 0 rgba(60, 44, 140, 0.1) inset;
+    box-shadow: 0 1px 0 rgba(var(--hi), 0.9) inset, 0 -2px 0 rgba(60, 44, 140, 0.1) inset;
   }
   :scope .rt[data-phase="working"] .rt-me,
   :scope .rt[data-phase="waiting"] .rt-me {
@@ -2310,7 +2310,7 @@
     font-size: 12px;
     font-weight: 500;
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     border: 1px solid var(--line);
   }
   :scope .rt-phase i {
@@ -2324,7 +2324,7 @@
     animation: rt-led 1.2s ease-in-out infinite;
   }
   :scope .rt-phase[data-phase="waiting"] {
-    color: #9a5410;
+    color: var(--warn-ink, #9a5410);
     background: var(--peach);
     border-color: transparent;
   }
@@ -2336,7 +2336,7 @@
     background: #2fb37e;
   }
   :scope .rt-phase[data-phase="error"] {
-    color: #a3304f;
+    color: var(--bad-ink, #a3304f);
     background: var(--rose);
     border-color: transparent;
   }
@@ -2390,7 +2390,7 @@
     margin: 8px 0 12px;
     border-radius: 16px;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(var(--hi), 0.82);
     box-shadow: 0 1px 2px rgba(40, 30, 90, 0.04), 0 6px 18px -10px rgba(40, 30, 90, 0.14);
     animation: rt-in 0.3s var(--spring) both;
     transition: border-color 0.2s, box-shadow 0.25s;
@@ -2412,7 +2412,7 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
-    background: #fff;
+    background: var(--paper);
     border: 2px solid rgba(106, 76, 240, 0.35);
   }
   :scope .rt-tool[data-state="done"]::before {
@@ -2463,7 +2463,7 @@
     border-radius: 5px;
     background: #2fb37e;
     color: #fff;
-    border: 2px solid #fff;
+    border: 2px solid var(--paper);
     animation: sc-pop 0.4s var(--spring) both;
   }
   :scope .rt-tool-copy {
@@ -2487,10 +2487,10 @@
     white-space: nowrap;
   }
   :scope .rt-state[data-state="done"] {
-    color: #137452;
+    color: var(--ok-ink, #137452);
   }
   :scope .rt-state[data-state="pending"] {
-    color: #9a5410;
+    color: var(--warn-ink, #9a5410);
     font-weight: 500;
   }
   :scope .rt-ask {
@@ -2592,7 +2592,7 @@
     color: var(--ink-2);
   }
   :scope .rt-error-copy strong {
-    color: #a3304f;
+    color: var(--bad-ink, #a3304f);
     font-weight: 600;
   }
   :scope .rt-note {
@@ -2679,7 +2679,7 @@
     background: var(--lilac);
     border-color: transparent;
     border-radius: 18px 18px 6px 18px;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -2px 0 rgba(60, 44, 140, 0.07) inset;
+    box-shadow: 0 1px 0 rgba(var(--hi), 0.9) inset, 0 -2px 0 rgba(60, 44, 140, 0.07) inset;
     animation: rt-in 0.28s var(--spring) both;
   }
 }
@@ -2694,10 +2694,10 @@
 @keyframes pc-led {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(31, 168, 110, 0.35), 0 0 0 3px #fff;
+    box-shadow: 0 0 0 0 rgba(31, 168, 110, 0.35), 0 0 0 3px var(--paper);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(31, 168, 110, 0), 0 0 0 3px #fff;
+    box-shadow: 0 0 0 5px rgba(31, 168, 110, 0), 0 0 0 3px var(--paper);
   }
 }
 @scope (.mx) to (.legacy) {
@@ -2718,8 +2718,8 @@
     gap: 6px;
     padding: 0 22px;
     background:
-      radial-gradient(70% 120% at 90% -20%, rgba(255, 255, 255, 0.9), transparent 60%),
-      linear-gradient(180deg, color-mix(in srgb, var(--t-bg, var(--lilac)) 70%, #fff), var(--t-bg, var(--lilac)));
+      radial-gradient(70% 120% at 90% -20%, rgba(var(--hi), 0.9), transparent 60%),
+      linear-gradient(180deg, color-mix(in srgb, var(--t-bg, var(--lilac)) 70%, var(--paper)), var(--t-bg, var(--lilac)));
   }
   :scope .pc-cover::after {
     content: "";
@@ -2746,18 +2746,18 @@
     display: block;
     aspect-ratio: 1;
     border-radius: 7px;
-    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 10%, #fff);
+    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 10%, var(--paper));
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 1px 0 rgba(var(--hi), 0.95) inset,
       0 -4px 0 color-mix(in srgb, var(--t-ink, var(--violet-deep)) 22%, transparent) inset,
       0 3px 6px -3px color-mix(in srgb, var(--t-ink, var(--violet-deep)) 35%, transparent);
   }
   :scope .pc-col i[data-lit] {
-    background: #fff;
+    background: var(--paper);
     opacity: 1;
   }
   :scope .pc-col:nth-child(3n + 1) i:not([data-lit]) {
-    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 20%, #fff);
+    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 20%, var(--paper));
   }
   :scope .pc-body {
     position: relative;
@@ -2777,7 +2777,7 @@
     margin-top: -40px;
     border-radius: 30px;
     padding: 5px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 10px 24px -12px rgba(40, 30, 100, 0.35);
     align-self: start;
     transition: transform 0.25s var(--spring);
@@ -2834,7 +2834,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--mint);
-    color: #137452;
+    color: var(--ok-ink, #137452);
     font-size: 12px;
     font-weight: 600;
   }
@@ -2892,7 +2892,7 @@
     gap: 6px;
     padding: 6px 10px;
     border-radius: 10px;
-    background: rgba(30, 27, 46, 0.04);
+    background: rgba(var(--lo), 0.04);
     font-size: 12.5px;
     color: var(--ink-2);
   }
@@ -2928,7 +2928,7 @@
   }
   :scope .pp-card[data-tone] {
     background:
-      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--t-bg) 90%, #fff), transparent 70%),
+      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--t-bg) 90%, var(--paper)), transparent 70%),
       var(--glass-hi);
   }
   :scope .pp-card h2 {
@@ -3022,14 +3022,14 @@
     width: 52px;
   }
   :scope .pp-stack .av {
-    box-shadow: 0 0 0 2px #fff;
+    box-shadow: 0 0 0 2px var(--paper);
   }
   :scope .pp-stack .av + .av {
     margin-left: -10px;
   }
   :scope .pp-friend[data-on] {
     background: var(--mint);
-    color: #137452;
+    color: var(--ok-ink, #137452);
   }
   :scope .pp-ib {
     width: 44px;
@@ -3061,7 +3061,7 @@
     height: 34px;
     border-radius: 10px;
     background: var(--lilac);
-    box-shadow: 0 1px 0 #fff inset, 0 -4px 0 rgba(74, 53, 176, 0.12) inset;
+    box-shadow: 0 1px 0 var(--paper) inset, 0 -4px 0 rgba(74, 53, 176, 0.12) inset;
     animation: sc-bob 3.2s ease-in-out infinite;
   }
   :scope .pp-missing-art i:nth-child(2) {
@@ -3194,7 +3194,7 @@
     transition: background 0.18s ease, transform 0.2s var(--spring);
   }
   :scope .pe-clear:hover {
-    background: rgba(30, 27, 46, 0.06);
+    background: rgba(var(--lo), 0.06);
     transform: rotate(90deg);
   }
   :scope .pe-ideas {
@@ -3214,7 +3214,7 @@
     gap: 8px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: rgba(30, 27, 46, 0.035);
+    background: rgba(var(--lo), 0.035);
     font-size: 13px;
     color: var(--ink-2);
   }
@@ -3268,7 +3268,7 @@
     gap: 18px;
     padding: 8px 8px 8px 18px;
     border-radius: 18px;
-    background: rgba(30, 27, 46, 0.92);
+    background: rgba(var(--lo), 0.92);
     color: #fff;
     box-shadow: 0 18px 40px -16px rgba(30, 20, 80, 0.55);
     translate: -50% 140%;
@@ -3303,7 +3303,7 @@
     color: rgba(255, 255, 255, 0.85);
   }
   :scope .pe-bar .m-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(var(--hi), 0.1);
     color: #fff;
   }
   @media (max-width: 1080px) {
@@ -3378,7 +3378,7 @@
     border-radius: 11px;
     background: var(--t-bg);
     color: var(--t-ink);
-    box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgba(60, 44, 140, 0.08) inset;
+    box-shadow: 0 1px 0 var(--paper) inset, 0 -3px 0 rgba(60, 44, 140, 0.08) inset;
     transition: transform 0.25s var(--spring);
   }
   :scope .set-row:hover .set-row-ic {
@@ -3426,7 +3426,7 @@
     width: min(100%, 330px);
     padding: 10px 12px;
     border-radius: 16px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 10px 24px -14px rgba(40, 30, 100, 0.4), 0 0 0 1px rgba(60, 44, 140, 0.06);
   }
   :scope .np-av {
@@ -3489,7 +3489,7 @@
   :scope .qh-cell[data-q] {
     height: 40px;
     background: linear-gradient(180deg, #b9a8f6, #8f78ef);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+    box-shadow: 0 1px 0 rgba(var(--hi), 0.6) inset;
   }
   :scope .qh-cell[data-now] {
     outline: 2px solid var(--ink);
@@ -3535,7 +3535,7 @@
   }
   :scope .sp {
     border-radius: 18px;
-    background: linear-gradient(180deg, #f6f3ff, #fff);
+    background: linear-gradient(180deg, #f6f3ff, var(--paper));
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.07) inset;
     padding: 12px;
     display: grid;
@@ -3574,7 +3574,7 @@
     height: 10px;
     border-radius: 4px;
     background: #1fa86e;
-    box-shadow: 0 0 0 2px #fff;
+    box-shadow: 0 0 0 2px var(--paper);
     animation: sc-pop 0.3s var(--spring) both;
   }
   :scope .sp-msgs {
@@ -3599,7 +3599,7 @@
     justify-self: start;
     display: grid;
     gap: 2px;
-    background: #fff;
+    background: var(--paper);
     color: var(--ink);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.08);
     border-bottom-left-radius: 5px;
@@ -3621,7 +3621,7 @@
     justify-self: start;
     display: inline-flex;
     gap: 4px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.08);
     animation: sc-pop 0.3s var(--spring) both;
   }
@@ -3652,7 +3652,7 @@
     padding: 14px;
     border: 0;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(var(--hi), 0.7);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.08) inset;
     text-align: left;
     font: inherit;
@@ -3666,7 +3666,7 @@
     transform: scale(0.97);
   }
   :scope .vis-opt[aria-checked="true"] {
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 0 0 2px var(--ember), 0 10px 22px -14px rgba(106, 76, 240, 0.6);
   }
   :scope .vis-opt:focus-visible {
@@ -3755,7 +3755,7 @@
   :scope .srv-chips span {
     padding: 5px 10px;
     border-radius: 9px;
-    background: rgba(30, 27, 46, 0.05);
+    background: rgba(var(--lo), 0.05);
     font-size: 12px;
     font-weight: 600;
     color: var(--ink-2);
@@ -3833,7 +3833,7 @@
     gap: 10px;
     padding: 9px 13px;
     border-radius: 16px 16px 16px 5px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.07);
     font-size: 14px;
     color: var(--ink);
@@ -3852,7 +3852,7 @@
     min-height: 48px;
     padding: 6px 8px 6px 14px;
     border-radius: 16px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.1), 0 8px 20px -14px rgba(40, 30, 100, 0.35);
   }
   :scope .pf-text {
@@ -3893,7 +3893,7 @@
   :scope .pf-keys kbd {
     padding: 2px 6px;
     border-radius: 6px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 -2px 0 rgba(74, 53, 176, 0.15) inset;
     font: 600 11.5px/1.3 var(--mono, ui-monospace, monospace);
   }
@@ -3935,7 +3935,7 @@
   :scope .clv-stats span {
     padding: 6px 11px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(var(--hi), 0.75);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.06) inset;
     font-size: 13px;
     color: var(--ink-2);
@@ -3957,8 +3957,8 @@
     width: calc(76px - var(--i) * 7px);
     height: 20px;
     border-radius: 8px;
-    background: color-mix(in srgb, var(--lilac) calc(100% - var(--i) * 10%), #fff);
-    box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgba(74, 53, 176, 0.1) inset, 0 4px 8px -5px rgba(74, 53, 176, 0.35);
+    background: color-mix(in srgb, var(--lilac) calc(100% - var(--i) * 10%), var(--paper));
+    box-shadow: 0 1px 0 var(--paper) inset, 0 -3px 0 rgba(74, 53, 176, 0.1) inset, 0 4px 8px -5px rgba(74, 53, 176, 0.35);
     animation: clv-drop 0.45s var(--spring) both;
     animation-delay: calc(var(--i) * 70ms + 0.15s);
   }
@@ -3967,7 +3967,7 @@
     height: 34px;
     border-radius: 11px;
     background: var(--peach);
-    color: #9a5410;
+    color: var(--warn-ink, #9a5410);
     animation:
       clv-drop 0.45s var(--spring) both calc(var(--i) * 70ms + 0.15s),
       sc-bob 3.6s ease-in-out 1s infinite;
@@ -3980,7 +3980,7 @@
     width: fit-content;
     max-width: 100%;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(var(--hi), 0.6);
     box-shadow: 0 0 0 1px rgba(60, 44, 140, 0.06) inset;
   }
   :scope .clv-filter button {
@@ -4005,7 +4005,7 @@
     transform: scale(0.95);
   }
   :scope .clv-filter button[aria-selected="true"] {
-    background: #fff;
+    background: var(--paper);
     color: var(--t-ink);
     box-shadow: 0 6px 14px -8px rgba(40, 30, 100, 0.35);
   }
@@ -4048,7 +4048,7 @@
     width: 58px;
     padding: 6px 0 8px;
     border-radius: 16px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: var(--lift), 0 -4px 0 rgba(60, 44, 140, 0.06) inset;
   }
   :scope .clv-cal span {
@@ -4097,7 +4097,7 @@
   :scope .clv-ver {
     padding: 3px 8px;
     border-radius: 8px;
-    background: rgba(30, 27, 46, 0.05);
+    background: rgba(var(--lo), 0.05);
     font-size: 12px;
     color: var(--ink-2);
   }
@@ -4162,7 +4162,7 @@
     border-radius: 10px;
     background: var(--t-bg);
     color: var(--t-ink);
-    box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgba(60, 44, 140, 0.08) inset;
+    box-shadow: 0 1px 0 var(--paper) inset, 0 -3px 0 rgba(60, 44, 140, 0.08) inset;
     transition: transform 0.25s var(--spring);
   }
   :scope a.clv-item:hover .clv-ic {
@@ -4296,12 +4296,12 @@
   }
   :scope .pc-cover[data-banner="dusk"] {
     background:
-      radial-gradient(60% 120% at 85% -10%, color-mix(in srgb, var(--t-bg, var(--lilac)) 60%, #fff), transparent 60%),
+      radial-gradient(60% 120% at 85% -10%, color-mix(in srgb, var(--t-bg, var(--lilac)) 60%, var(--paper)), transparent 60%),
       linear-gradient(180deg, color-mix(in srgb, var(--t-ink, var(--violet-deep)) 85%, #000), var(--t-ink, var(--violet-deep)));
   }
   :scope .pc-cover[data-banner="dusk"] .pc-col i {
-    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 60%, #fff 8%);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 -4px 0 rgba(0, 0, 0, 0.25) inset;
+    background: color-mix(in srgb, var(--t-ink, var(--violet-deep)) 60%, var(--paper) 8%);
+    box-shadow: 0 1px 0 rgba(var(--hi), 0.18) inset, 0 -4px 0 rgba(0, 0, 0, 0.25) inset;
   }
   :scope .pc-cover[data-banner="dusk"] .pc-col i[data-lit] {
     background: #ffe9a8;
@@ -4363,7 +4363,7 @@
     border-radius: 10px;
     background: var(--ink, #1b1530);
     color: #fff;
-    box-shadow: 0 0 0 3px var(--glass-hi, #fff);
+    box-shadow: 0 0 0 3px var(--glass-hi, var(--paper));
   }
   :scope .pe-photo-btn[data-busy] .pe-cam { animation: pe-pulse 0.9s ease-in-out infinite; }
   :scope .pe-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -4379,7 +4379,7 @@
     padding: 6px;
     border: 0;
     border-radius: 14px;
-    background: var(--glass, rgba(255, 255, 255, 0.6));
+    background: var(--glass, rgba(var(--hi), 0.6));
     box-shadow: 0 0 0 1px var(--line, rgba(27, 21, 48, 0.08)) inset;
     font: inherit;
     font-size: 12px;
@@ -4442,7 +4442,7 @@
   }
   :scope .peek .pc {
     animation: none;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 0 0 1px rgba(76, 56, 160, 0.1);
   }
   :scope .peek-more {
@@ -4480,7 +4480,7 @@
     width: min(460px, calc(100vw - 24px));
     padding: 12px 12px 12px 14px;
     border-radius: 16px;
-    background: var(--glass-hi, #fff);
+    background: var(--glass-hi, var(--paper));
     box-shadow: var(--lift), 0 0 0 1px rgba(76, 56, 160, 0.08) inset;
     animation: nu-in 0.42s var(--spring) both;
   }
@@ -4493,7 +4493,7 @@
     height: 36px;
     border-radius: 11px;
     background: #e9e3fd;
-    color: #4c38a0;
+    color: var(--violet-ink, #4c38a0);
     box-shadow: 0 -3px 0 rgba(76, 56, 160, 0.16) inset;
   }
   :scope .nu-card[data-phase="installing"] .nu-cube { animation: nu-hop 1s var(--spring) infinite; }
@@ -4533,7 +4533,7 @@
   :scope .nu-lede { margin: 0 0 12px; color: var(--ink-soft, #5b5574); }
   :scope .nu-notes { display: grid; gap: 8px; max-height: 52vh; overflow: auto; }
   :scope .nu-notes > * { margin: 0; animation: sc-rise 0.4s var(--ease) both; animation-delay: calc(var(--i) * 30ms); }
-  :scope .nu-notes h3 { margin-top: 6px; font-size: 13px; letter-spacing: 0.02em; color: #4c38a0; }
+  :scope .nu-notes h3 { margin-top: 6px; font-size: 13px; letter-spacing: 0.02em; color: var(--violet-ink, #4c38a0); }
   :scope .nu-li { display: flex; gap: 10px; align-items: baseline; }
   :scope .nu-li span { flex: none; width: 7px; height: 7px; border-radius: 2px; background: #9a83f0; transform: translateY(-1px); }
   :scope .nu-row {
@@ -4542,9 +4542,14 @@
     gap: 12px;
     padding: 12px 14px;
     border-radius: 14px;
-    background: var(--glass-hi, #fff);
+    background: var(--glass-hi, var(--paper));
     box-shadow: var(--lift);
   }
+  :scope .nu-row .nu-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  :scope .nu-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  :scope .nu-links a { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ember-ink); background: var(--ember-tint); text-decoration: none; transition: transform .16s var(--spring, ease), background .16s ease; animation: sc-rise .35s var(--ease) both; }
+  :scope .nu-links a:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ember) 18%, transparent); }
+  :scope .nu-links a:active { transform: scale(.96); }
   @keyframes nu-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
   @keyframes nu-hop { 40% { transform: translateY(-4px); } 70% { transform: none; } }
   @keyframes nu-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }

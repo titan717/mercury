@@ -39,6 +39,10 @@ export type ServerFrame =
   | { t: "user.update"; user: User }
   /** A new in-app notification (mention, message, call, invite...). Clients dedupe on id. */
   | { t: "notification"; notification: NotificationItem }
+  /** A friend request was sent, accepted, declined or removed. */
+  | { t: "friends.changed"; user_id: ID; status: "none" | "friends" | "incoming" | "outgoing" }
+  /** Someone I share a chat with has a new end-to-end key (their security code changed). */
+  | { t: "keys.changed"; user_id: ID; key_id: string }
   | { t: "error"; message: string; client_msg_id?: string }
   | { t: "call.signal"; conversation_id: ID; call_id: string; from: ID; from_device: string; to?: ID; kind: CallSignalKind; media?: "voice" | "video"; data?: unknown }
   | FeatureServerFrame;

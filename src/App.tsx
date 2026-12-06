@@ -21,6 +21,8 @@ import "./m/m.css";
 import "./m/voxel.css";
 import "./m/plugins.css";
 import "./m/screens.css";
+import "./m/extras.css";
+import "./m/dark.css";
 
 const named = <K extends keyof typeof loaders, N extends string>(k: K, name: N) =>
   lazy(() => loaders[k]().then((m) => ({ default: (m as unknown as Record<N, React.ComponentType>)[name] })));
@@ -79,6 +81,26 @@ function useAppearance() {
   }, [v]);
 }
 
+/** Mercury's own light/dark switch, separate from the legacy screens' theme. */
+function useMxTheme() {
+  const mode = useSettings((s) => s.mxTheme ?? "light");
+  useEffect(() => {
+    const root = document.documentElement;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const t = mode === "system" ? (mq.matches ? "dark" : "light") : mode;
+      root.dataset.mxTheme = t;
+      root.style.colorScheme = t;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "#120f1d" : "#ece7fb");
+    };
+    apply();
+    if (mode !== "system") return;
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [mode]);
+}
+
 function RequireAuth({ children }: { children: JSX.Element }) {
   const token = useSession((s) => s.token);
   const ready = useSession((s) => s.ready);
@@ -96,6 +118,7 @@ function RequireAuth({ children }: { children: JSX.Element }) {
 
 export function App() {
   useAppearance();
+  useMxTheme();
   const token = useSession((s) => s.token);
   const navigate = useNavigate();
   const flags = useFlags((s) => s.flags);

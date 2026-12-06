@@ -1,0 +1,121 @@
+/* Mercury at night. The same Voxel Serenity world after dusk: an ink-violet sky,
+   frosted panels lit from inside, pastel tints turned to glowing embers. Only
+   tokens change here, plus the few surfaces that paint their own sky. */
+
+:root {
+  --hi: 255, 255, 255;
+  --lo: 30, 27, 46;
+  --paper: #ffffff;
+}
+
+:root[data-mx-theme="dark"] {
+  --hi: 39, 35, 62;
+  --lo: 236, 232, 255;
+  --paper: #1d1a2c;
+  color-scheme: dark;
+  background: #100e1a;
+}
+
+:root[data-mx-theme="dark"] .mx {
+  --bg: #100e1a;
+  --s1: rgba(33, 29, 52, 0.78);
+  --s2: #1b1829;
+  --s3: #221e34;
+  --s4: #2c2743;
+  --line: rgba(236, 232, 255, 0.07);
+  --line-2: rgba(236, 232, 255, 0.11);
+  --line-3: rgba(236, 232, 255, 0.2);
+  --ink: #efecfa;
+  --ink-2: #bdb7d3;
+  --ink-3: #9c96b6;
+  --ink-soft: #bdb7d3;
+  --ember: #8c74ff;
+  --ember-hi: #9d88ff;
+  --ember-ink: #bcaeff;
+  --ember-tint: rgba(140, 116, 255, 0.18);
+  --on-ember: #ffffff;
+  --ok: #45c995;
+  --warn: #e7a24e;
+  --bad: #f06a80;
+  --mint: #143428;
+  --peach: #3a2717;
+  --rose: #3a1a28;
+  --sky: #18264a;
+  --lilac: #261f48;
+  --ok-ink: #7fe0b8;
+  --bad-ink: #ff9fb2;
+  --warn-ink: #f6c27e;
+  --sky-ink: #9dbaff;
+  --violet-ink: #c7bbff;
+  --violet-deep: #c9bcff;
+  --glass: rgba(33, 29, 52, 0.7);
+  --glass-hi: rgba(40, 35, 63, 0.9);
+  --glass-edge: rgba(236, 232, 255, 0.1);
+  --lift: 0 1px 0 rgba(236, 232, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 18px 44px -26px rgba(0, 0, 0, 0.7);
+  --lift-hover: 0 1px 0 rgba(236, 232, 255, 0.09) inset, 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 24px 50px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+  background:
+    radial-gradient(55% 40% at 12% 6%, rgba(120, 96, 255, 0.16), transparent 70%),
+    radial-gradient(40% 30% at 80% 2%, rgba(90, 140, 255, 0.1), transparent 70%),
+    radial-gradient(50% 40% at 94% 94%, rgba(255, 110, 160, 0.09), transparent 70%),
+    radial-gradient(60% 50% at 2% 98%, rgba(70, 200, 160, 0.07), transparent 70%),
+    linear-gradient(180deg, #110e1d 0%, #120f1f 50%, #150f1e 100%);
+}
+
+/* Small stars drift over the night sky; still when motion is reduced. */
+:root[data-mx-theme="dark"] .mx::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 68% 12%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 44%, rgba(200, 190, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 32% 72%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 52% 38%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1.5px 1.5px at 6% 58%, rgba(180, 220, 255, 0.5), transparent 60%);
+  animation: mxd-twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes mxd-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-mx-theme="dark"] .mx::before {
+    animation: none;
+  }
+}
+:root[data-mx-theme="dark"][data-reduce-motion="true"] .mx::before {
+  animation: none;
+}
+
+:root[data-mx-theme="dark"] .mx ::selection {
+  background: rgba(140, 116, 255, 0.45);
+  color: #fff;
+}
+:root[data-mx-theme="dark"] .mx img {
+  color-scheme: normal;
+}
+:root[data-mx-theme="dark"] .mx input::placeholder,
+:root[data-mx-theme="dark"] .mx textarea::placeholder {
+  color: #8a84a6;
+}
+:root[data-mx-theme="dark"] .mx ::-webkit-scrollbar-thumb {
+  background: rgba(236, 232, 255, 0.14);
+}
+
+/* Toasts and loading skeletons live outside .mx sometimes. */
+:root[data-mx-theme="dark"] .mx-toast {
+  background: #221e34;
+  color: #efecfa;
+  border-color: rgba(236, 232, 255, 0.12);
+}
+:root[data-mx-theme="dark"] .page-loading {
+  background: #100e1a;
+}

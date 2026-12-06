@@ -116,7 +116,7 @@ export function ProfileMedia({ user, tone }: { user: User; tone: Tone }) {
 
       <div className="pe-label" id="pe-banner-label">
         Banner
-        <span>The cover at the top of your profile card.</span>
+        <span>The cover at the top of your profile card. Moving covers pause when Reduce motion is on. GIFs work too.</span>
       </div>
       <div className="pe-banners" role="radiogroup" aria-labelledby="pe-banner-label" onDragOver={(e) => e.preventDefault()} onDrop={onDrop("banner")}>
         {BANNERS.map((b) => {
@@ -132,7 +132,10 @@ export function ProfileMedia({ user, tone }: { user: User; tone: Tone }) {
               onClick={() => !on && void apply("banner", b.id === "blocks" ? null : `preset:${b.id}`, `${b.name} banner on`)}
             >
               <Cover seed={user.id} count={8} banner={`preset:${b.id}`} />
-              <span>{b.name}</span>
+              <span>
+                {b.name}
+                {"animated" in b && <em className="pe-moving">Moving</em>}
+              </span>
             </button>
           );
         })}

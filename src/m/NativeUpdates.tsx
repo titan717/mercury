@@ -205,7 +205,7 @@ export function AppVersionRow() {
     window.addEventListener("mx:update-result", onResult);
     return () => window.removeEventListener("mx:update-result", onResult);
   }, [shell]);
-  if (!shell) return null;
+  if (!shell) return <WebVersionRow />;
   return (
     <div className="nu-row">
       <span className="nu-cube" aria-hidden>
@@ -226,6 +226,64 @@ export function AppVersionRow() {
           setTimeout(() => setState((s) => (s === "checking" ? "idle" : s)), 8000);
         }}
       >
+        Check for updates
+      </Btn>
+    </div>
+  );
+}
+
+type Latest = { tag: string; url: string; date: string; assets: { name: string; url: string }[] };
+
+/** On the web Mercury is always current; this row checks GitHub for the latest desktop and Android builds. */
+function WebVersionRow() {
+  const [state, setState] = useState<"idle" | "checking" | "done" | "error">("idle");
+  const [latest, setLatest] = useState<Latest | null>(null);
+  const check = async () => {
+    setState("checking");
+    try {
+      const r = await fetch("https://api.github.com/repos/titan717/mercury/releases/latest", { headers: { accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = (await r.json()) as { tag_name: string; html_url: string; published_at: string; assets: { name: string; browser_download_url: string }[] };
+      setLatest({ tag: j.tag_name, url: j.html_url, date: j.published_at, assets: j.assets.map((a) => ({ name: a.name, url: a.browser_download_url })) });
+      setState("done");
+    } catch {
+      setState("error");
+    }
+  };
+  const pick = (re: RegExp) => latest?.assets.find((a) => re.test(a.name))?.url;
+  const links = latest
+    ? ([
+        ["Windows", pick(/\.exe$/i)],
+        ["macOS", pick(/\.dmg$/i)],
+        ["Linux", pick(/\.AppImage$/i) ?? pick(/\.deb$/i)],
+        ["Android", pick(/\.apk$/i)],
+      ] as const).filter(([, u]) => !!u)
+    : [];
+  return (
+    <div className="nu-row" data-web>
+      <span className="nu-cube" aria-hidden>
+        <Px name="download" size={14} />
+      </span>
+      <span className="nu-text">
+        <strong>Mercury on the web</strong>
+        <span className="m-mono" aria-live="polite">
+          {state === "done" && latest
+            ? `You're on the latest. Newest app build: ${latest.tag}`
+            : state === "error"
+              ? "Couldn't reach GitHub. Try again in a minute."
+              : "Always up to date. New builds ship every Monday."}
+        </span>
+        {links.length > 0 && (
+          <span className="nu-links">
+            {links.map(([l, u]) => (
+              <a key={l} href={u!} rel="noopener">
+                {l}
+              </a>
+            ))}
+          </span>
+        )}
+      </span>
+      <Btn busy={state === "checking"} onClick={() => void check()}>
         Check for updates
       </Btn>
     </div>

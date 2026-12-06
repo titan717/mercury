@@ -65,6 +65,8 @@ function dataUrl(file: File): Promise<string> {
   });
 }
 
+const mockConnections: Record<string, { provider: string; handle: string; url: string | null; visible: boolean; verified: boolean; label: string }[]> = {};
+
 export async function mockRequest(method: string, path: string, opts: Opts = {}): Promise<unknown> {
   const url = new URL(path, "http://mock.local");
   const seg = url.pathname.split("/").filter(Boolean);
@@ -206,6 +208,42 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
 
   /* ---------------------------------------------------------------------- me */
 
+  /* ------------------------------------------------------------- connections */
+  // Demo mode keeps linked accounts in memory; Spotify needs a real server.
+  if ((seg[1] === "users" && seg[3] === "connections") || (seg[1] === "me" && seg[2] === "connections") || seg[1] === "connections") {
+    const { me } = requireSession();
+    const store = (mockConnections[me.id] ??= []);
+    if (seg[1] === "connections") throw new HttpError(503, "not_configured", "Spotify needs a real Mercury server.");
+    if (seg[1] === "users") return { connections: seg[2] === me.id ? store : store.filter((c) => c.visible && false), now_playing: null };
+    const provider = seg[3];
+    if (m === "PUT" && provider) {
+      const b = bodyOf<{ handle?: string; visible?: boolean }>(opts);
+      const i = store.findIndex((c) => c.provider === provider);
+      const label = provider.charAt(0).toUpperCase() + provider.slice(1);
+      const handle = (b.handle ?? store[i]?.handle ?? "").replace(/^@/, "");
+      if (!handle) throw bad("Add a name first.", "bad_handle");
+      if (provider === "website" && !/^https:\/\//.test(handle)) throw bad("Use a full https:// link", "bad_handle");
+      const row = { provider, handle, url: provider === "website" ? handle : null, visible: b.visible !== false, verified: false, label };
+      if (i >= 0) store[i] = row;
+      else store.push(row);
+      return { connections: store };
+    }
+    if (m === "DELETE" && provider) {
+      mockConnections[me.id] = store.filter((c) => c.provider !== provider);
+      return { ok: true };
+    }
+    return { connections: store };
+  }
+
+  /* ---------------------------------------------------------------- e2e keys */
+  // Demo mode has no end-to-end keys: chats show as "not encrypted (demo)".
+  if (seg[1] === "keys" || (seg[1] === "me" && seg[2] === "e2e")) {
+    requireSession();
+    if (m === "GET" && seg[1] === "keys") return { keys: [] };
+    if (m === "GET") throw notFound("No key");
+    return { ok: true, key_id: "demo" };
+  }
+
   if (seg[1] === "me") {
     const { db, me } = requireSession();
     if (m === "GET" && seg.length === 2) return asUser(me);
@@ -259,20 +297,24 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
     if (m === "GET" && !seg[2]) {
       return db.friends.map((id) => db.users.find((u) => u.id === id)).filter((u): u is User => !!u);
     }
+    if (m === "GET" && seg[2] === "requests") return { incoming: [], outgoing: [] };
+    if (m === "GET" && seg[2] === "status") return { status: seg[3] === me.id ? "self" : db.friends.includes(seg[3] ?? "") ? "friends" : "none" };
+    if (m === "POST" && seg[3] === "decline") return { status: "none" };
     if (m === "POST") {
       const { user_id } = bodyOf<{ user_id?: string }>(opts);
       if (!user_id || user_id === me.id) throw bad("Pick someone else to add.");
-      if (db.friends.includes(user_id)) throw bad("You’re already friends.", "already_friends");
+      if (db.friends.includes(user_id)) return { status: "friends" };
       const u = db.users.find((x) => x.id === user_id);
       if (!u) throw notFound("User not found");
+      // Demo people say yes right away.
       db.friends.push(user_id);
       saveDB();
-      return { ok: true };
+      return { status: "friends" };
     }
     if (m === "DELETE" && seg[2]) {
       db.friends = db.friends.filter((id) => id !== seg[2]);
       saveDB();
-      return { ok: true };
+      return { ok: true, status: "none" };
     }
   }
 

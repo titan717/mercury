@@ -16,10 +16,13 @@ import { Px, type PxName } from "./px";
 import { ProfileCard, personTone } from "./ProfileCard";
 import { ProfileMedia } from "./ProfileMedia";
 import { AppVersionRow } from "./NativeUpdates";
+import { ConnectionsSettings } from "./Connections";
 import { TONES, accentFor, type Tone } from "../lib/onboarding";
 
 const SECTIONS = [
   ["profile", "Profile", "user", "How you show up to everyone else.", "lilac"],
+  ["appearance", "Appearance", "moon", "Day, night, or follow your device.", "sky"],
+  ["connections", "Connections", "link", "Spotify, GitHub and the accounts on your profile.", "mint"],
   [
     "account",
     "Account",
@@ -134,6 +137,8 @@ export function SettingsScreen() {
             </div>
           </header>
           {s === "profile" && <Profile />}
+          {s === "appearance" && <Appearance />}
+          {s === "connections" && user && <ConnectionsSettings userId={user.id} />}
           {s === "account" && <Account />}
           {s === "devices" && <Devices />}
           {s === "preferences" && <Preferences />}
@@ -816,6 +821,70 @@ function Preferences() {
             on={s.reduceMotion}
             onChange={(v) => s.set({ reduceMotion: v })}
           />
+        </Row>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Appearance ---------- */
+
+const THEMES = [
+  ["light", "Day", "Lavender sky, frosted glass.", "sun"],
+  ["dark", "Night", "Ink-violet sky, easy on the eyes.", "moon"],
+  ["system", "Match device", "Switches with your system setting.", "settings"],
+] as const;
+
+function Appearance() {
+  const s = useSettings();
+  const cur = s.mxTheme ?? "light";
+  return (
+    <div className="section set-stack">
+      <div className="ap-grid" role="radiogroup" aria-label="Theme">
+        {THEMES.map(([id, label, sub, icon], i) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={cur === id}
+            className="ap-opt"
+            data-theme-preview={id}
+            style={{ ["--i" as string]: i }}
+            onClick={() => {
+              if (cur === id) return;
+              // Cross-fade the whole app between themes (skipped when motion is reduced).
+              const go = () => s.set({ mxTheme: id });
+              const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+              if (vt && !s.reduceMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches) vt.call(document, go);
+              else go();
+            }}
+          >
+            <span className="ap-prev" aria-hidden>
+              <span className="ap-sky" />
+              <span className="ap-panel">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="ap-bubble a" />
+              <span className="ap-bubble b" />
+            </span>
+            <span className="ap-label">
+              <Px name={icon} size={13} bevel={false} />
+              <b>{label}</b>
+              {cur === id && (
+                <span className="ap-tick" aria-hidden>
+                  <Px name="check" size={10} bevel={false} />
+                </span>
+              )}
+            </span>
+            <span className="ap-sub">{sub}</span>
+          </button>
+        ))}
+      </div>
+      <div className="set-card">
+        <Row icon="pause" tone="mint" title="Reduce motion" sub="Calmer screens: no sliding, bouncing, twinkling stars or animated banners.">
+          <Toggle label="Reduce motion" on={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} />
         </Row>
       </div>
     </div>

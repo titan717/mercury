@@ -4,13 +4,14 @@ import type { User } from "@shared";
 import { api, errorMessage } from "../lib/api";
 import { useChat } from "../stores/chat";
 import { useDocks } from "../stores/docks";
-import { useFriends } from "../stores/friends";
+import { useFriends, useFriendStatus } from "../stores/friends";
 import { useSession } from "../stores/session";
 import { toast } from "../stores/toast";
 import { Avatar, Btn, Ib, shortWhen, useTitle } from "./kit";
 import { Px } from "./px";
 import { dockTone } from "./Docks";
 import { ProfileCard, personTone } from "./ProfileCard";
+import { ProfileConnections } from "./Connections";
 
 const VIS = {
   public: ["Public", "Anyone on this server can open this page."],
@@ -58,7 +59,10 @@ export function PersonScreen() {
   }, [friendsLoaded]);
 
   const isMe = !!u && me?.id === u.id;
-  const isFriend = !!u && friends.some((f) => f.id === u.id);
+  const fstatus = useFriendStatus(u?.id, me?.id);
+  const official = !!u?.official;
+  const isFriend = fstatus === "friends" || (official && !!u);
+  void friends;
 
   const shared = useMemo(() => {
     if (!u) return { docks: [], groups: [], dm: undefined };
@@ -121,16 +125,21 @@ export function PersonScreen() {
     }
   };
 
-  const toggleFriend = async () => {
+  const friendAction = async (kind: "add" | "remove" | "decline") => {
     if (!u) return;
     setFBusy(true);
     try {
-      if (isFriend) {
-        await useFriends.getState().remove(u.id);
-        toast.success(`Removed ${u.display_name} from friends`);
+      const f = useFriends.getState();
+      if (kind === "remove") {
+        const was = fstatus;
+        await f.remove(u.id);
+        toast.success(was === "outgoing" ? "Request cancelled" : `Removed ${u.display_name} from friends`);
+      } else if (kind === "decline") {
+        await f.decline(u.id);
+        toast.success("Request declined");
       } else {
-        await useFriends.getState().add(u);
-        toast.success(`${u.display_name} is a friend now`);
+        const st = await f.add(u);
+        toast.success(st === "friends" ? `You and ${u.display_name} are friends now` : `Request sent to ${u.display_name}`);
       }
     } catch (e) {
       toast.error(errorMessage(e));
@@ -187,6 +196,7 @@ export function PersonScreen() {
             <ProfileCard
               user={u}
               online={!isMe && !!online[u.id]}
+              extra={<ProfileConnections userId={u.id} />}
               actions={
                 isMe ? (
                   <>
@@ -206,30 +216,49 @@ export function PersonScreen() {
                   </>
                 ) : (
                   <>
-                    <Btn
-                      tone="primary"
-                      busy={busy}
-                      onClick={() => void message()}
-                    >
-                      <Px name="chat" /> Message
-                    </Btn>
-                    <Btn
-                      tone="secondary"
-                      busy={fBusy}
-                      className="pp-friend"
-                      data-on={isFriend || undefined}
-                      onClick={() => void toggleFriend()}
-                    >
-                      <Px name={isFriend ? "check" : "plus"} />{" "}
-                      {isFriend ? "Friends" : "Add friend"}
-                    </Btn>
-                    <Ib
+                    {isFriend ? (
+                      <Btn tone="primary" busy={busy} onClick={() => void message()}>
+                        <Px name="chat" /> Message
+                      </Btn>
+                    ) : fstatus === "incoming" ? (
+                      <>
+                        <Btn tone="primary" busy={fBusy} onClick={() => void friendAction("add")}>
+                          <Px name="check" /> Accept request
+                        </Btn>
+                        <Btn tone="secondary" disabled={fBusy} onClick={() => void friendAction("decline")}>
+                          Decline
+                        </Btn>
+                      </>
+                    ) : fstatus === "outgoing" ? (
+                      <Btn tone="secondary" busy={fBusy} className="pp-friend" data-pending onClick={() => void friendAction("remove")} title="Cancel request">
+                        <Px name="clock" /> Requested
+                      </Btn>
+                    ) : (
+                      <Btn tone="primary" busy={fBusy} className="pp-friend" onClick={() => void friendAction("add")}>
+                        <Px name="plus" /> Add friend
+                      </Btn>
+                    )}
+                    {isFriend && !official && (
+                      <Btn
+                        tone="secondary"
+                        busy={fBusy}
+                        className="pp-friend"
+                        data-on
+                        onClick={() => {
+                          if (confirm(`Remove ${u.display_name} from friends? You won't be able to message each other until one of you sends a new request.`)) void friendAction("remove");
+                        }}
+                        title="Remove friend"
+                      >
+                        <Px name="check" /> Friends
+                      </Btn>
+                    )}
+                    {isFriend && <Ib
                       label="Call"
                       onClick={() => nav("/calls")}
                       className="pp-ib pp-call"
                     >
                       <Px name="phone" />
-                    </Ib>
+                    </Ib>}
                     <Ib
                       label={copied ? "Copied" : "Copy profile link"}
                       onClick={copyLink}

@@ -8,6 +8,7 @@ import {
   previewText,
   useChat,
 } from "../stores/chat";
+import { useFriends } from "../stores/friends";
 import { useSession } from "../stores/session";
 import { startCall } from "../stores/calls";
 import { toast } from "../stores/toast";
@@ -498,24 +499,52 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
   const [groupName, setGroupName] = useState("");
   const [active, setActive] = useState(0);
 
+  const friends = useFriends((f) => f.friends);
+  const incoming = useFriends((f) => f.incoming);
+  const outgoing = useFriends((f) => f.outgoing);
+  useEffect(() => {
+    void useFriends.getState().load();
+  }, []);
+  // Friends first (they're the only people you can message), most recent chats on top.
   const known = useMemo(() => {
     const map = new Map<string, User>();
-    for (const c of Object.values(conversations))
-      for (const m of c.members) if (m.id !== uid) map.set(m.id, m);
+    for (const c of Object.values(conversations).sort((a, b) => (b.last_message?.created_at ?? "").localeCompare(a.last_message?.created_at ?? "")))
+      for (const m of c.members) if (m.id !== uid && friends.some((f) => f.id === m.id)) map.set(m.id, m);
+    for (const f of friends) if (f.id !== uid) map.set(f.id, f);
     return [...map.values()];
-  }, [conversations, uid]);
+  }, [conversations, uid, friends]);
+  const canTalk = (u: User) => !!u.official || friends.some((f) => f.id === u.id);
+  const relation = (u: User) =>
+    canTalk(u) ? "friends" : incoming.some((x) => x.id === u.id) ? "incoming" : outgoing.some((x) => x.id === u.id) ? "outgoing" : "none";
+  const [asking, setAsking] = useState<string | null>(null);
+  const ask = async (u: User) => {
+    setAsking(u.id);
+    try {
+      const st = await useFriends.getState().add(u);
+      toast.success(st === "friends" ? `You and ${u.display_name} are friends now` : `Request sent. You can message ${u.display_name} once they accept.`);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setAsking(null);
+    }
+  };
 
   useEffect(() => {
     const term = q.trim().replace(/^@/, "");
     if (!term) {
-      setResults(known.slice(0, 8));
+      setResults(known.slice(0, 30));
       setSearching(false);
       return;
     }
     setSearching(true);
     const t = setTimeout(() => {
       api("GET /v1/users/search", { query: { q: term } })
-        .then((r) => setResults(r.filter((u) => u.id !== uid)))
+        .then((r) => {
+          const list = r.filter((u) => u.id !== uid);
+          // Friends float to the top of search results.
+          list.sort((a, b) => Number(canTalk(b)) - Number(canTalk(a)));
+          setResults(list);
+        })
         .catch(() =>
           setResults(
             known.filter((u) =>
@@ -533,6 +562,7 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => setActive(0), [results]);
 
   const toggle = (u: User) =>
+    canTalk(u) &&
     setPicked((p) =>
       p.some((x) => x.id === u.id) ? p.filter((x) => x.id !== u.id) : [...p, u],
     );
@@ -632,6 +662,7 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
             if (e.key === "Enter") {
               e.preventDefault();
               const u = results[active];
+              if (u && !canTalk(u)) return void ask(u);
               if (e.metaKey || e.ctrlKey) void start();
               else if (u && !picked.length && !e.shiftKey) void start([u]);
               else if (u) toggle(u);
@@ -656,10 +687,30 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
       )}
       <div role="listbox" aria-label="People" style={{ margin: "0 -8px" }}>
         {!q && results.length > 0 && (
-          <div className="palette-group">Recent</div>
+          <div className="palette-group">Friends</div>
         )}
         {results.map((u, i) => {
           const on = picked.some((x) => x.id === u.id);
+          const rel = relation(u);
+          if (rel !== "friends")
+            return (
+              <div key={u.id} className="opt" data-active={i === active} data-locked onMouseEnter={() => setActive(i)}>
+                <Avatar user={u} size={28} />
+                <span className="label">
+                  {u.display_name} <span className="m-mono m-faint">@{u.username}</span>
+                  <span className="opt-why">{rel === "outgoing" ? "Request sent" : rel === "incoming" ? "Wants to be friends" : "Not friends yet"}</span>
+                </span>
+                {rel === "outgoing" ? (
+                  <span className="opt-pill">
+                    <Px name="clock" size={10} bevel={false} /> Waiting
+                  </span>
+                ) : (
+                  <Btn className="cn-btn" tone={rel === "incoming" ? "primary" : "secondary"} busy={asking === u.id} onClick={() => void ask(u)}>
+                    {rel === "incoming" ? "Accept" : "Add friend"}
+                  </Btn>
+                )}
+              </div>
+            );
           return (
             <button
               key={u.id}
@@ -691,7 +742,7 @@ export function ComposeDialog({ onClose }: { onClose: () => void }) {
               ? "Searching"
               : q
                 ? `No one found for “${q}”. Check the spelling of the @username.`
-                : "Search for anyone on this server."}
+                : "You can message friends. Search for someone by @username and send a friend request."}
           </p>
         )}
       </div>

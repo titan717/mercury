@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { FriendRequests } from "./FriendRequests";
 import { useNavigate } from "react-router-dom";
 import type { NotificationItem } from "@shared";
 import { useNotifications } from "../stores/notifications";
@@ -103,6 +104,8 @@ export function ActivityScreen() {
             <b>{calls}</b> missed {calls === 1 ? "call" : "calls"}
           </span>
         </div>
+
+        <FriendRequests hideWhenEmpty />
 
         <div
           className="plug-tabs act-tabs"
