@@ -16,6 +16,7 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | Flat Slack-style rows, line icons, list titled "Chats" while nav says Messages. | No bubbles, no warmth. |
 | 1 | 1.6 | Bubbles (yours violet on the right, others white on the left with a tucked corner), pop-in on new bubbles, centered intro and day pill, soft card rows with a lifted active row, white composer with focus ring and a tactile send cube, pixel icons across list, header and message menu, list titled Messages. | No agent suggestion card or "Summarize thread" chips from the reference yet; info panel still flat; avatars align to the top of a bubble group, not the bottom. |
+| 2 | 1.9 | Send path trimmed: the server publishes the new message right after the insert and does read receipts and unread counts afterwards; the API runs in Tokyo next to the database. Measured in production between two browsers: shown locally in about 20 ms, received in 0.3 to 0.8 s (was about 1.9 s). Tapping a name or avatar opens a profile peek with Message, Voice call and Full profile. | No agent suggestion card yet; delivery from outside Asia still crosses an ocean. |
 
 ## Agents and Plugins
 
@@ -38,6 +39,7 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | Title, segmented control and a lined list. | Flat, no hierarchy between unread and read. |
 | 1 | 1.6 | Bell hero that rings while something is unread, unread summary pills, the sliding Plugins tab block with per-tab counts, cards with tinted kind badges, unread LEDs, hover tools that fade over the time, a soft slide-out on remove, sticky day pills. Calls gets the same hero, stats and an empty scene. | Remove is hover-only, so phones can only open and mark read; call history needs a real device pass. |
+| 2 | 1.9 | Calls are peer to peer over WebRTC with the API as signalling, so there is no per-minute bill. Production test: rings in 0.8 s, connects in about 4 s, both sides see the timer and the hang-up. The empty calls card now shows a phone instead of a check. | No TURN relay, so strict corporate networks may fail to connect. |
 
 ## Settings
 
@@ -87,6 +89,7 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | Plain toggle rows, a form with a disabled save button. | Settings felt like a config file. |
 | 1 | 1.6 | Profile editor with the same card as a live preview, colour swatches, status ideas with clear, counters, a save bar that slides up on change. Icon cubes on every row; quiet hours as a 24-hour strip with the current hour marked; a notification preview that follows the previews and sounds toggles; Privacy shows what a friend sees and picks who sees your about; Preferences types a message to show Enter and the clock; Server has a live status light with sign-in and database chips. | Devices still a plain list; no avatar crop or upload. |
+| 2 | 1.9 | Photo upload with centre crop to WebP and location data removed, seven banner presets plus your own image, upload progress, Undo on remove, drag and drop. Banner is saved on the server and checked (only http(s) or uploaded files). App version row with update check inside the desktop and Android apps. | Devices still a plain list. |
 
 ## Changelog page
 
@@ -121,3 +124,24 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | 1 | 1.6 | xterm with an ink theme and pastel colours, sessions pill, program grid, exit overlay with Start again, key rows with one-shot and locked Ctrl/Alt and hold-to-repeat. | Last column clipped on phones. |
 | 2 | 1.9 | Cells are measured again once the mono font loads, font size follows the screen, and glyphs may spill into the gutter so nothing clips. | Old sessions pile up when opening many program links. |
 | 3 | 2.1 | Shell checked on desktop and a 390px phone with a 60-column line. Docked 0.1: tmux persistence untested here. | Session tidy-up. |
+
+## Legal pages
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | None. | |
+| 1 | 1.6 | Terms, Privacy, Cookies, Acceptable use, Security and a legal hub, linked from the landing footer and Settings, contact iamamit2official@gmail.com. | Written from a template, not reviewed by a lawyer. |
+
+## Desktop and Android apps, updates
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Web only. | |
+| 1 | 1.6 | Tauri app for Windows (.exe) and Linux (.deb, .AppImage), Capacitor app for Android (.apk), all signed with generated keys. Weekly release workflow builds them, installs and launches each desktop build in CI, and publishes a GitHub release with a signed `latest.json`. Inside the apps an update card downloads and restarts, and after an update a What's new dialog shows the release notes. | No macOS build; Windows installer is not code-signed by a public CA, so SmartScreen will warn. |
+
+## Security and speed
+
+| Round | Score | What changed | Still short |
+| --- | --- | --- | --- |
+| 0 | 1.3 | Session and GitHub token in localStorage, no CSP, one big bundle. | One XSS would leak both tokens. |
+| 1 | 1.6 | Session moved to an httpOnly `__Host-` cookie with a CSRF header, GitHub token kept server side, strict CSP and HSTS, routes and heavy agent libraries lazy loaded with an entry budget checked in CI, self-hosted fonts, Web Vitals reporting, Dependabot, gitleaks, CodeQL and `pnpm audit` in CI. | Service worker deliberately not added yet. |
