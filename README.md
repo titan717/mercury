@@ -10,7 +10,7 @@ built-in mock API, so it runs with no server, database or account. Point it at
 
 ## Download the apps
 
-Get the latest Windows, Linux and Android builds from [GitHub releases](https://github.com/titan717/mercury/releases/latest). They load https://secretsgg.vercel.app in a native window and update themselves. Windows SmartScreen may warn because the installer is signed with Mercury's own key rather than a paid certificate; choose More info, then Run anyway. On Android, allow installs from your browser when asked.
+Get the latest Windows, Linux and Android builds from [GitHub releases](https://github.com/titan717/mercury/releases/latest). They load https://secretsgg.vercel.app in a native window and update themselves. Windows SmartScreen may warn because the installer has no paid code-signing certificate (updates are still verified with Mercury's own signing key); choose More info, then Run anyway. On Android, allow installs from your browser when asked.
 
 ## Run it
 
