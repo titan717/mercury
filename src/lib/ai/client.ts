@@ -114,6 +114,18 @@ export async function confirmCall(runId: string, call_id: string, approve: boole
   if (!res.ok) throw new AiHttpError(res.status, await readError(res));
 }
 
+/** Hand an app tool's result back to the waiting run. */
+export async function postToolResult(runId: string, call_id: string, result: unknown) {
+  const res = await fetch(`${AI_URL}/v1/chat/${encodeURIComponent(runId)}/result`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...auth() },
+    body: JSON.stringify({ call_id, result }),
+  }).catch((e) => {
+    throw new Error(networkMessage(e));
+  });
+  if (!res.ok) throw new AiHttpError(res.status, await readError(res));
+}
+
 export interface ModelOption {
   id: string;
   name: string;

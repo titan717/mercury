@@ -8,7 +8,8 @@ import { useAiUsage, estimateCost, estimateTokens } from "./usage";
 import { useAiMemory, memoryPrompt, proposeFact } from "./memory";
 import { getProject } from "./projects";
 import { toolLabel } from "./tools";
-import { confirmCall, stopRun, streamChat } from "./client";
+import { confirmCall, postToolResult, stopRun, streamChat } from "./client";
+import { APP_TOOLS, runAppTool } from "./appTools";
 import { USE_MOCKS as USE_MOCKS_FOR_GH } from "../../config";
 import { getServiceToken } from "./serviceToken";
 
@@ -154,6 +155,7 @@ export async function sendMessage(chatId: string, text: string) {
     tools_enabled: { github: s.tools.github && (s.githubConnected || !!s.githubToken), secrets: s.tools.secrets },
     auto_approve: s.autoApprove,
     secrets_api_url: apiBase(),
+    client_tools: s.agentMode && s.tools.secrets && s.provider !== "mock" ? APP_TOOLS : undefined,
   };
 
   // Batch text deltas to one store write per animation frame.
@@ -172,6 +174,19 @@ export async function sendMessage(chatId: string, text: string) {
       if (ev.type === "run") {
         const l = useAiRuns.getState().live[chatId];
         if (l) setLive(chatId, { ...l, runId: ev.run_id });
+      }
+      if (ev.type === "client_tool") {
+        const runId = useAiRuns.getState().live[chatId]?.runId;
+        void (async () => {
+          let result: unknown;
+          try {
+            result = await runAppTool(ev.name, (ev.args ?? {}) as Record<string, unknown>);
+          } catch (e) {
+            result = { error: (e as Error).message };
+          }
+          if (runId) await postToolResult(runId, ev.call_id, result).catch(() => {});
+        })();
+        continue;
       }
       pending.push(ev);
       if (ev.type === "text" || ev.type === "reasoning") {

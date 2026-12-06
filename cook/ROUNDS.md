@@ -163,3 +163,13 @@ Each round adds 0.5 and takes back 0.2, so a round is worth 0.3. Sections only m
 | Agents and Plugins | 1.9 | 2.2 | 1 | Saved Gemini model is used; retired 2.5 models are mapped to current ones. | |
 
 The 3.4 target is not reached yet for any section under this rule; the next rounds should go to Messages and Settings first.
+
+## Mercury v0.6 rounds
+
+Same rule: +0.5, then -0.2 for honesty, so +0.3 per round. Checked in demo mode in the browser (desktop and phone, Day and Night); the live site moves once the pending deploy lands.
+
+| Section | Before | After | Rounds | What changed | Still short |
+| --- | --- | --- | --- | --- | --- |
+| Messages | 2.5 | 3.1 | 2 | Swipe to reply, hold or right-click menu with reactions and 9 actions, double-tap heart, @mentions with autocomplete and ping highlight, + menu (photos, GIFs, emoji, code, spoiler, mention), paste and drag photos with progress, GIF search, markdown and spoilers, slash commands, :emoji:, New messages line, Jump to latest, reply jump with flash, drafts in the list, Alt+Up/Down, in-app delete confirm. | Photos only (no files or voice notes); no threads or message search inside a chat. |
+| Agents and Plugins | 2.2 | 2.8 | 2 | Gemini thought signatures echoed (the reported mid-run error), in-app tools so agents can message, react, find people, add friends, make groups, set status and open screens with approval, model switcher in the composer, memory with a settings list. Demo verified: "message @maya saying hi" asked for approval and delivered the DM. | Tools are only offered when Mercury tools are on; no scheduled agents yet. |
+| Changelog and releases | 1.9 | 2.2 | 1 | One changelog.json drives the in-app page, CHANGELOG.md (checked in CI) and the GitHub release notes; versions shown as Mercury v0.6, no dates. | Build numbers stay calendar-based so installed apps keep updating. |

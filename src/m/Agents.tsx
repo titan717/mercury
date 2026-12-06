@@ -37,6 +37,7 @@ import { EFFORT_META } from "../lib/ai/effort";
 import { toolLabel } from "../lib/ai/tools";
 import { Markdown } from "../lib/ai/markdown";
 import { toast } from "../stores/toast";
+import { MemoryList, ModelSwitch } from "./AgentExtras";
 import { Btn, Dialog, Ib, Kbd, MOD, Toggle, shortWhen, useTitle } from "./kit";
 
 const EFFORTS: EffortPreset[] = ["instant", "medium", "high"];
@@ -912,6 +913,7 @@ function AgentComposer({
           >
             Tools {agentMode ? "on" : "off"}
           </button>
+          <ModelSwitch />
           <span style={{ flex: 1 }} />
           {running ? (
             <button
@@ -1059,6 +1061,7 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
           />
         </div>
       </div>
+      {s.memoryEnabled && <MemoryList />}
       <p className="m-faint" style={{ margin: 0, fontSize: 12 }}>
         <Kbd>{MOD}</Kbd> <Kbd>Shift</Kbd> <Kbd>O</Kbd> starts a new run.{" "}
         <Kbd>Esc</Kbd> stops one.

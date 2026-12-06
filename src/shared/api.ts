@@ -61,6 +61,7 @@ export interface Routes {
   /** multipart/form-data field "file" (images, <= 8 MB). */
   "POST /v1/attachments": { body: FormData; res: Attachment };
   "GET /v1/attachments/:id": { res: Blob };
+  "GET /v1/gifs": { query: { q?: string; limit?: number }; res: { provider: string; results: Gif[] } };
 
   "GET /v1/docks": { query: { mine?: "1" }; res: Dock[] };
   "GET /v1/docks/discover": { query: { q?: string }; res: Dock[] };
@@ -79,4 +80,13 @@ export interface Routes {
   "DELETE /v1/docks/:id/channels/:channelId": { res: { ok: true } };
 
   "GET /health": { res: { ok: true; db: string; redis: string } };
+}
+
+export interface Gif {
+  id: string;
+  url: string;
+  preview: string;
+  width: number;
+  height: number;
+  title: string;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Conversation, User } from "@shared";
 import { api, errorMessage } from "../lib/api";
@@ -58,6 +58,7 @@ function ConversationRow({ c, active }: { c: Conversation; active: boolean }) {
   const title = conversationTitle(c, users, uid);
   const peer = conversationPeer(c, uid);
   const last = c.last_message;
+  const draft = useDraft(c.id, active);
   const isTyping = Object.entries(typing ?? {}).some(
     ([u, at]) => u !== uid && Date.now() - at < 6000,
   );
@@ -94,6 +95,11 @@ function ConversationRow({ c, active }: { c: Conversation; active: boolean }) {
           <span>
             {isTyping ? (
               <span style={{ color: "var(--ember-ink)" }}>typing</span>
+            ) : draft ? (
+              <>
+                <span style={{ color: "var(--bad)", fontWeight: 600 }}>Draft: </span>
+                {draft}
+              </>
             ) : last ? (
               prefix + previewText(last)
             ) : c.kind === "group" ? (
@@ -113,8 +119,35 @@ function ConversationRow({ c, active }: { c: Conversation; active: boolean }) {
   );
 }
 
+function readDraft(id: string) {
+  try {
+    return (localStorage.getItem(`mercury.draft.${id}`) ?? "").trim().split("\n")[0].slice(0, 80);
+  } catch {
+    return "";
+  }
+}
+
+/** The unsent text a conversation is holding, hidden while you're inside it. */
+function useDraft(id: string, active: boolean) {
+  const [draft, setDraft] = useState(() => readDraft(id));
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<string>).detail;
+      if (!d || d === id) setDraft(readDraft(id));
+    };
+    window.addEventListener("mercury:draft", on);
+    window.addEventListener("storage", on);
+    return () => {
+      window.removeEventListener("mercury:draft", on);
+      window.removeEventListener("storage", on);
+    };
+  }, [id]);
+  return active ? "" : draft;
+}
+
 export function ChatsScreen() {
   const { id } = useParams();
+  const navTo = useNavigate();
   const loaded = useChat((s) => s.convLoaded);
   const error = useChat((s) => s.convError);
   const [view, setView] = useState<"all" | "unread" | "docks">(() =>
@@ -132,6 +165,21 @@ export function ChatsScreen() {
   const uid = useSession((s) => s.user?.id ?? "");
   const users = useChat((s) => s.users);
   const openCompose = useMx((s) => s.openCompose);
+  const shownRef = useRef<Conversation[]>([]);
+  // Alt+Up / Alt+Down walks the list, like Slack and Discord.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      const l = shownRef.current;
+      if (!l.length) return;
+      e.preventDefault();
+      const i = l.findIndex((c) => c.id === id);
+      const n = i < 0 ? 0 : (i + (e.key === "ArrowDown" ? 1 : -1) + l.length) % l.length;
+      navTo(`/chats/${l[n].id}`);
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [id, navTo]);
   const shown = q.trim()
     ? list.filter((c) =>
         conversationTitle(c, users, uid)
@@ -139,6 +187,9 @@ export function ChatsScreen() {
           .includes(q.trim().toLowerCase()),
       )
     : list;
+  useEffect(() => {
+    shownRef.current = shown;
+  });
   useTitle(id ? "" : "Chats");
 
   return (

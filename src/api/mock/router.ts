@@ -6,7 +6,7 @@ import type { Attachment, Dock, DockRole, Session, User } from "@shared";
 import { openBody } from "@shared";
 import { HttpError } from "../../lib/httpError";
 import { uuid } from "../../lib/id";
-import { CHANGELOG_ENTRIES } from "../../lib/changelogData";
+import { CHANGELOG_ENTRIES, unseenFlags } from "../../lib/changelogData";
 import {
   addDockChannel,
   addMessage,
@@ -92,7 +92,7 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
       return { ok: true, seen: id };
     }
     if (m === "GET") {
-      const entries = CHANGELOG_ENTRIES.map((e) => ({ ...e, unseen: !seen || e.id > seen }));
+      const entries = unseenFlags(CHANGELOG_ENTRIES, seen);
       return { entries, latest: entries[0]?.id ?? null, seen, unseen: entries.filter((e) => e.unseen).length };
     }
   }
@@ -561,6 +561,28 @@ export async function mockRequest(method: string, path: string, opts: Opts = {})
       if (!att) throw notFound("Attachment not found");
       const res = await fetch(att.url);
       return res.blob();
+    }
+  }
+
+  /* --------------------------------------------------------------------- gifs */
+
+  if (seg[1] === "gifs" && m === "GET") {
+    requireSession();
+    const q = String((opts.query as Record<string, unknown> | undefined)?.q ?? "").trim() || "emoticon";
+    try {
+      const r = await fetch(
+        `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(`filemime:image/gif ${q}`)}&gsrlimit=24&prop=imageinfo&iiprop=url|size&iiurlwidth=240`,
+      );
+      const j = await r.json();
+      const pages = Object.values(j.query?.pages ?? {}) as any[];
+      return {
+        provider: "commons",
+        results: pages
+          .filter((p) => p.imageinfo?.[0]?.url)
+          .map((p) => ({ id: `commons:${p.pageid}`, url: p.imageinfo[0].url, preview: p.imageinfo[0].thumburl ?? p.imageinfo[0].url, width: p.imageinfo[0].width ?? 240, height: p.imageinfo[0].height ?? 240, title: String(p.title).replace(/^File:/, "") })),
+      };
+    } catch {
+      return { provider: "commons", results: [] };
     }
   }
 

@@ -4,8 +4,8 @@ import { api } from "./api";
 /**
  * Weekly changelog from GET /v1/changelog. The newest entry stays "unseen" until the
  * user opens /changelog. The demo build serves the same entries from the mock router.
- * When you ship a week, add it at the top of api.secrets apps/api/src/modules/meta/changelog.ts
- * and to CHANGELOG_ENTRIES here (the copy used in demo mode).
+ * When you ship, add the release at the top of src/shared/changelog.json (and the identical
+ * api.secrets copy), then run `npm run changelog`.
  */
 export * from "./changelogData";
 import { CHANGELOG_ENTRIES, type ChangelogEntry } from "./changelogData";

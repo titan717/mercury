@@ -595,11 +595,25 @@ export function conversationPeer(c: Conversation, myUserId: string): User | unde
   return c.members.find((m) => m.id !== myUserId) ?? c.members[0];
 }
 
+/** One line for lists and notifications: markdown dropped, spoilers kept hidden. */
+export function plainPreview(t: string): string {
+  return t
+    .replace(/```[a-z0-9+-]*\n?([\s\S]*?)```/gi, "$1")
+    .replace(/\|\|[^|\n]+\|\|/g, "▒▒▒")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/~~([^~\n]+)~~/g, "$1")
+    .replace(/`([^`\n]+)`/g, "$1")
+    .replace(/(^|\s)[*_]([^*_\s][^*_\n]*)[*_](?=\s|$)/g, "$1$2")
+    .replace(/^>\s?/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function previewText(m: MessageView | null | undefined): string {
   if (!m) return "";
   if (m.deleted) return "Message deleted";
   const b = openBody(m);
-  if (b.text?.trim()) return b.text.trim();
+  if (b.text?.trim()) return plainPreview(b.text);
   if (b.attachments?.length) return b.attachments.length > 1 ? `${b.attachments.length} photos` : "Photo";
   if (b.locked) return "Encrypted message";
   return "";

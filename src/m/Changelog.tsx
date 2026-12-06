@@ -16,10 +16,7 @@ const KIND: Record<ChangeKind, { label: string; icon: PxName; tone: string }> =
   };
 type Filter = "all" | ChangeKind;
 
-function weekOf(id: string) {
-  const m = /W(\d+)$/.exec(id);
-  return m ? Number(m[1]) : null;
-}
+const short = (v: string) => v.replace(/\.0$/, "");
 
 /** Weekly changelog: one card per week, newest first. Opening it clears the dot. */
 export function ChangelogScreen() {
@@ -143,8 +140,7 @@ function Week({
   i: number;
   fresh: boolean;
 }) {
-  const d = new Date(`${e.date}T12:00:00`);
-  const wk = weekOf(e.id);
+  const [maj, min] = short(e.version).split(".");
   return (
     <li
       className="clv-week"
@@ -153,25 +149,16 @@ function Week({
     >
       <div className="clv-date" aria-hidden>
         <span className="clv-cal">
-          <span>{d.toLocaleDateString(undefined, { month: "short" })}</span>
-          <b>{d.getDate()}</b>
+          <span>Mercury</span>
+          <b>
+            {maj}.{min ?? 0}
+          </b>
         </span>
         <span className="clv-line" />
       </div>
       <article className="clv-card">
         <header className="clv-head">
-          <time dateTime={e.date}>
-            {wk ? `Week ${wk}` : null}
-            <span className="sr-only">
-              {" "}
-              {d.toLocaleDateString(undefined, {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-          </time>
-          <span className="clv-ver m-mono">v{e.version}</span>
+          <span>Mercury v{short(e.version)}</span>
           {fresh && <span className="clv-fresh">New to you</span>}
         </header>
         <h2>{e.title}</h2>

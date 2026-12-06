@@ -17,6 +17,20 @@ const TOOL_LABEL: Record<string, string> = {
   bash: "Running a command",
   edit: "Editing files",
   read: "Reading files",
+  list_conversations: "Looking through your chats",
+  search_messages: "Searching messages",
+  send_message: "Sending a message",
+  react_to_message: "Reacting",
+  search_people: "Finding people",
+  list_friends: "Checking friends",
+  send_friend_request: "Sending a friend request",
+  create_group: "Starting a group",
+  list_docks: "Checking your Docks",
+  set_status: "Updating your status",
+  open_screen: "Opening",
+  remember: "Saving to memory",
+  recall: "Checking memory",
+  forget: "Forgetting",
 };
 
 export function toolLabel(name: string) {

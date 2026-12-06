@@ -32,6 +32,8 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - id: v
+        # Build numbers stay calendar-based so installed apps keep auto-updating (the updater
+        # compares them numerically). The product version and notes come from changelog.json.
         run: |
           version="$(date -u +%Y).$(date -u +%-m).${GITHUB_RUN_NUMBER}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -48,9 +50,11 @@ jobs:
         run: |
           v=${{ steps.v.outputs.version }}
           git tag "v$v" && git push origin "v$v"
-          node scripts/release-notes.mjs "$v" > notes.md
+          node scripts/changelog.mjs --check
+          product=$(node -p 'require("./src/shared/changelog.json")[0].version')
+          node scripts/release-notes.mjs "$v" "$product" > notes.md
           cat notes.md
-          id=$(gh api -X POST "repos/${{ github.repository }}/releases" -f tag_name="v$v" -f name="Mercury $v" -F draft=true -F body=@notes.md --jq .id)
+          id=$(gh api -X POST "repos/${{ github.repository }}/releases" -f tag_name="v$v" -f name="Mercury v$product (build $v)" -F draft=true -F body=@notes.md --jq .id)
           test -n "$id"
           echo "Release id $id"
           echo "id=$id" >> "$GITHUB_OUTPUT"

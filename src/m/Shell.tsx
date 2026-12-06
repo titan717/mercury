@@ -94,6 +94,15 @@ export function MxShell() {
   useEffect(() => {
     void useChangelog.getState().load();
   }, []);
+  // Grace's open_screen tool and other non-React callers navigate through this event.
+  useEffect(() => {
+    const go = (e: Event) => {
+      const path = (e as CustomEvent<string>).detail;
+      if (typeof path === "string" && path.startsWith("/")) nav(path);
+    };
+    window.addEventListener("mercury:navigate", go);
+    return () => window.removeEventListener("mercury:navigate", go);
+  }, [nav]);
   const mx = useMx();
   const signOut = useSignOut();
   const me = useMeMenu();

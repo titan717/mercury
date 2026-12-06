@@ -107,6 +107,28 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
   }
   yield { type: "thinking.summary", seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) };
 
+  // Demo: "message @maya saying hi" really sends through the app tools, after approval.
+  const dm = lastUser.match(/\b(?:message|text|tell|send)\s+@([a-z0-9_.]{3,24})\s+(?:saying\s+|that\s+|:\s*)?(.{1,400})$/i);
+  if (dm && body.agent_mode) {
+    const { runAppTool } = await import("../../lib/ai/appTools");
+    const callId = uuid();
+    const args = { to: `@${dm[1]}`, text: dm[2].trim() };
+    yield { type: "step", step: 1, max_steps: body.effort.maxSteps ?? 8 };
+    yield { type: "tool_call", call_id: callId, name: "send_message", args, writes: true };
+    const ok = body.auto_approve ? true : (yield { type: "confirm_required", call_id: callId, name: "send_message", args }, await waitForApproval(runId, callId, signal));
+    if (signal.aborted) {
+      yield { type: "done", reason: "stopped" };
+      return;
+    }
+    let result: unknown = { denied: true };
+    if (ok) result = await runAppTool("send_message", args).catch((e: Error) => ({ error: e.message }));
+    yield { type: "tool_result", call_id: callId, name: "send_message", result, denied: !ok };
+    const line = !ok ? "Okay, I didn't send it." : (result as { error?: string }).error ? `I couldn't send it: ${(result as { error: string }).error}` : `Sent to @${dm[1]}.`;
+    for (const w of line.split(/(\s+)/)) if (w) yield { type: "text", delta: w };
+    yield { type: "done", reason: "complete" };
+    return;
+  }
+
   const greeting = GREETING.test(lastUser);
   if (!greeting && lastUser.length > 12) {
     // p21: a short "Searching the web…" activity before the answer.

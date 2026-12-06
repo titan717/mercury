@@ -24,6 +24,7 @@ import "./m/plugins.css";
 import "./m/screens.css";
 import "./m/extras.css";
 import "./m/connected.css";
+import "./m/qol.css";
 import "./m/dark.css";
 
 const named = <K extends keyof typeof loaders, N extends string>(k: K, name: N) =>

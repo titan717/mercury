@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Release notes for the weekly build: commit subjects since the last release tag, grouped.
-// Usage: node scripts/release-notes.mjs <version> > notes.md
+// Release notes for the weekly build: the current release from src/shared/changelog.json
+// (the same notes the app shows), then the commits since the last tag.
+// Usage: node scripts/release-notes.mjs <build> [product version] > notes.md
 import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { renderEntry, entryFor } from "./changelog.mjs";
 
 const version = process.argv[2] ?? "dev";
 const sh = (c) => execSync(c, { encoding: "utf8" }).trim();
@@ -25,12 +28,19 @@ for (const s of subjects) {
   else groups.Better.push(s);
 }
 
-const out = [`Mercury ${version}`, ""];
-for (const [k, v] of Object.entries(groups)) {
-  if (!v.length) continue;
-  out.push(`## ${k}`, ...v.map((s) => `- ${s}`), "");
+const product =
+  process.argv[3] ?? JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+const entry = entryFor(product);
+const out = [`# Mercury v${entry.version}`, "", renderEntry(entry, { heading: false })];
+const commits = Object.values(groups).flat();
+if (commits.length) {
+  out.push("<details><summary>Every change in build " + version + "</summary>", "");
+  for (const [k, v] of Object.entries(groups)) {
+    if (!v.length) continue;
+    out.push(`#### ${k}`, ...v.map((s) => `- ${s}`), "");
+  }
+  out.push("</details>", "");
 }
-if (out.length === 2) out.push("Fixes and polish across the app.", "");
 out.push(
   "## Install",
   "- Windows: download `Mercury_" + version + "_x64-setup.exe` and run it.",
