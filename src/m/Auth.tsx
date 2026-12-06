@@ -60,6 +60,10 @@ export function AuthFrame({
           <span>{USE_MOCKS ? "Demo server · data stays in this tab" : "Messages are stored on your Mercury server"}</span>
           <span>
             <a href={`${import.meta.env.BASE_URL}welcome/`}>About Mercury</a>
+            {" · "}
+            <Link to="/legal/terms">Terms</Link>
+            {" · "}
+            <Link to="/legal/privacy">Privacy</Link>
           </span>
         </footer>
       </main>
@@ -487,6 +491,10 @@ export function SignUp() {
         >
           Create account
         </Btn>
+        <p className="auth-consent">
+          By creating an account you agree to the <Link to="/legal/terms">Terms</Link> and{" "}
+          <Link to="/legal/privacy">Privacy Policy</Link>. Under 18? Ask a parent or guardian first.
+        </p>
       </form>
     </AuthFrame>
   );

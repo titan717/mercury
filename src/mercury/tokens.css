@@ -45,8 +45,8 @@
   --m-font-3xl: 54px;
 
   /* Mercury's type system: a characterful display face, a quiet UI face and a mono for metadata. */
-  --m-font-display: "Bricolage Grotesque Variable", "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --m-font-ui: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --m-font-display: "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --m-font-ui: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --m-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Layout + motion */

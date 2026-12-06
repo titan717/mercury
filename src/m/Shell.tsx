@@ -1,3 +1,4 @@
+import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   Link,
@@ -31,9 +32,16 @@ import { useNotifications } from "../stores/notifications";
 import { useFlags } from "../lib/flags";
 import { USE_MOCKS } from "../config";
 import { Avatar, Dialog, Kbd, MOD, Toasts } from "./kit";
-import { ComposeDialog } from "./Chats";
-import { CreateDockDialog, DockGlyph, JoinDockDialog } from "./Docks";
-import { useSignOut } from "./Settings";
+import { useSignOut } from "./signOut";
+import { prefetchPath } from "../routeLoaders";
+import { RouteBoundary } from "../ui/RouteBoundary";
+
+const ComposeDialog = lazy(() => import("./Chats").then((m) => ({ default: m.ComposeDialog })));
+const CreateDockDialog = lazy(() => import("./Docks").then((m) => ({ default: m.CreateDockDialog })));
+const JoinDockDialog = lazy(() => import("./Docks").then((m) => ({ default: m.JoinDockDialog })));
+const DockGlyph = ({ dock, size = 18 }: { dock: { name: string; icon_url?: string | null }; size?: number }) => (
+  <Avatar name={dock.name} url={dock.icon_url} size={size} square />
+);
 import { useMx } from "./state";
 import { Px } from "./px";
 import { useAiRuns } from "../lib/ai/runner";
@@ -144,7 +152,7 @@ export function MxShell() {
   const activeDock = dockMatch?.[1];
 
   return (
-    <div className="mx" data-detail={detail}>
+    <div className="mx" data-detail={detail} onPointerOver={warmLink} onFocus={warmLink}>
       <aside className="side" aria-label="Navigation">
         <div className="side-top">
           <Link to="/home" className="brand">
@@ -288,7 +296,11 @@ export function MxShell() {
         </div>
       </aside>
 
-      <Outlet />
+      <RouteBoundary key={pathname.split("/")[1]}>
+        <Suspense fallback={<RouteSkeleton />}>
+          <Outlet />
+        </Suspense>
+      </RouteBoundary>
 
       <nav className="m-tabs" aria-label="Sections">
         <NavLink to="/home" className="m-tab">
@@ -336,9 +348,11 @@ export function MxShell() {
       </nav>
 
       {mx.palette && <Palette onClose={mx.close} signOut={signOut} />}
-      {mx.compose && <ComposeDialog onClose={mx.close} />}
-      {mx.createDock && <CreateDockDialog onClose={mx.close} />}
-      {mx.joinDock && <JoinDockDialog onClose={mx.close} />}
+      <Suspense fallback={null}>
+        {mx.compose && <ComposeDialog onClose={mx.close} />}
+        {mx.createDock && <CreateDockDialog onClose={mx.close} />}
+        {mx.joinDock && <JoinDockDialog onClose={mx.close} />}
+      </Suspense>
       <Toasts />
       <Suspense fallback={null}>
         <CallOverlay />
@@ -633,4 +647,22 @@ function Palette({
       </div>
     </Dialog>
   );
+}
+
+function RouteSkeleton() {
+  return (
+    <div className="m-page vx-page route-skel" role="status" aria-live="polite">
+      <span className="sr-only">Loading</span>
+      <div className="route-skel-bar" />
+      <div className="route-skel-card" />
+      <div className="route-skel-card short" />
+    </div>
+  );
+}
+
+/** Warm a screen's chunk the moment a pointer or keyboard focus lands on a link to it. */
+function warmLink(e: React.SyntheticEvent) {
+  const a = (e.target as HTMLElement).closest?.("a[href]");
+  const href = a?.getAttribute("href");
+  if (href && href.startsWith("/")) prefetchPath(href);
 }

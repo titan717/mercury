@@ -57,18 +57,8 @@ const SECTIONS = [
 ])[];
 type Section = (typeof SECTIONS)[number][0];
 
-export function useSignOut() {
-  const nav = useNavigate();
-  return async () => {
-    try {
-      await api("POST /v1/auth/logout", { body: {} });
-    } catch {
-      /* the token may already be gone */
-    }
-    useSession.getState().clear();
-    nav("/hello", { replace: true });
-  };
-}
+export { useSignOut } from "./signOut";
+import { useSignOut } from "./signOut";
 
 export function SettingsScreen() {
   const { section } = useParams();

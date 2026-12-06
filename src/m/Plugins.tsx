@@ -58,7 +58,7 @@ export function PluginsPanel() {
   const setTab = (t: Tab) => setParams((p) => (p.set("tab", t), p), { replace: true });
   const gh = useGithub();
   const adb = useAdb();
-  const token = useAiSettings((s) => s.githubToken);
+  const token = useAiSettings((s) => s.githubConnected || !!s.githubToken);
   const [picked, setPicked] = useState<AgentId[]>([]);
 
   useEffect(() => {
@@ -385,7 +385,7 @@ function GithubPanel() {
             </a>
             <span className="m-faint">{p.public_repos} public repositories</span>
           </div>
-          <Btn tone="ghost" onClick={() => (gh.disconnect(), toast.info("GitHub disconnected. The token was removed from this device."))}>
+          <Btn tone="ghost" onClick={() => (void gh.disconnect().then(() => toast.info("GitHub disconnected. Mercury no longer holds the token.")))}>
             Disconnect
           </Btn>
         </div>

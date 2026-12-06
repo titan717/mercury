@@ -121,7 +121,7 @@ export type FontChoice = "general" | "system" | "satoshi";
 /** Blueprint p11: Phone's font, then the Secrets font. */
 export const FONTS: { id: FontChoice; name: string; stack: string; note: string }[] = [
   { id: "system", name: "Phone's font", stack: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", note: "The font you chose in your phone settings." },
-  { id: "general", name: "Secrets Sans", stack: "'General Sans', 'Inter', ui-sans-serif, system-ui, sans-serif", note: "The Secrets font, the same as the web app." },
+  { id: "general", name: "Secrets Sans", stack: "'Plus Jakarta Sans Variable', 'Inter', ui-sans-serif, system-ui, sans-serif", note: "The Secrets font, the same as the web app." },
 ];
 export const fontStack = (id: FontChoice) => (FONTS.find((f) => f.id === id) ?? FONTS[1]).stack;
 

@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { useGithub } from "../agents/github";
+import { authHeadersFor } from "../authHeaders";
 import { persist } from "zustand/middleware";
 import type { AiConnection } from "@shared";
 import { uuid } from "../id";
@@ -55,16 +57,13 @@ export const useAiConnections = create<ConnectionsState>()(
 
 async function localTest(id: string, custom: AiConnection[]): Promise<[AiConnection["status"], string]> {
   if (id === "github") {
-    const token = useAiSettings.getState().githubToken;
-    if (!token) return ["error", "Add a GitHub token first."];
-    const r = await fetch("https://api.github.com/user", { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } });
-    if (!r.ok) return ["error", r.status === 401 ? "GitHub rejected the token." : `GitHub returned ${r.status}.`];
-    const j = (await r.json()) as { login?: string };
-    return ["connected", `Signed in as @${j.login}`];
+    const ok = await useGithub.getState().connect();
+    const g = useGithub.getState();
+    return ok && g.profile ? ["connected", `Signed in as @${g.profile.login}`] : ["error", g.error ?? "Add a GitHub token first."];
   }
   if (id === "secrets") {
     const t = getToken();
-    const r = await fetch(`${apiBase()}/v1/me`, { headers: t ? { Authorization: `Bearer ${t}` } : {}, credentials: "include" });
+    const r = await fetch(`${apiBase()}/v1/me`, { headers: authHeadersFor(t), credentials: "include" });
     return r.ok ? ["connected", "Secrets API reachable with your session."] : ["error", `Secrets API returned ${r.status}.`];
   }
   const c = custom.find((x) => x.id === id);
@@ -81,7 +80,7 @@ async function localTest(id: string, custom: AiConnection[]): Promise<[AiConnect
 /** Built-in + custom connections in the GET /v1/connections shape. */
 export function useConnectionList(): AiConnection[] {
   const tools = useAiSettings((s) => s.tools);
-  const token = useAiSettings((s) => s.githubToken);
+  const token = useAiSettings((s) => s.githubConnected || !!s.githubToken);
   const custom = useAiConnections((s) => s.custom);
   const tests = useAiConnections((s) => s.tests);
   const built: AiConnection[] = [

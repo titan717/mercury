@@ -9,6 +9,7 @@ import { useAiMemory, memoryPrompt, proposeFact } from "./memory";
 import { getProject } from "./projects";
 import { toolLabel } from "./tools";
 import { confirmCall, stopRun, streamChat } from "./client";
+import { USE_MOCKS as USE_MOCKS_FOR_GH } from "../../config";
 import { getServiceToken } from "./serviceToken";
 
 interface Live {
@@ -150,7 +151,7 @@ export async function sendMessage(chatId: string, text: string) {
     system_prompt: system || undefined,
     messages: historyOf(chatId),
     agent_mode: s.agentMode,
-    tools_enabled: { github: s.tools.github && !!s.githubToken, secrets: s.tools.secrets },
+    tools_enabled: { github: s.tools.github && (s.githubConnected || !!s.githubToken), secrets: s.tools.secrets },
     auto_approve: s.autoApprove,
     secrets_api_url: apiBase(),
   };
@@ -167,7 +168,7 @@ export async function sendMessage(chatId: string, text: string) {
 
   try {
     const secretsToken = s.provider === "mock" || !s.tools.secrets ? null : await getServiceToken();
-    for await (const ev of streamChat(body, { providerKey: currentKey(s), githubToken: s.tools.github ? s.githubToken : "", secretsToken }, ctrl.signal)) {
+    for await (const ev of streamChat(body, { providerKey: currentKey(s), githubToken: s.tools.github && USE_MOCKS_FOR_GH ? s.githubToken : "", secretsToken }, ctrl.signal)) {
       if (ev.type === "run") {
         const l = useAiRuns.getState().live[chatId];
         if (l) setLive(chatId, { ...l, runId: ev.run_id });

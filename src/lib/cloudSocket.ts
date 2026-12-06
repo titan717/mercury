@@ -8,6 +8,7 @@
  * - `POST /v1/rt/hello` every 30s keeps presence fresh and returns everyone's presence.
  */
 import { RealtimeClient, type RealtimeChannel } from "@supabase/realtime-js";
+import { authHeadersFor } from "./authHeaders";
 import type { ClientFrame, ServerFrame } from "@shared";
 import type { MockSocket } from "../api/mock/socket";
 import { API_URL } from "../config";
@@ -28,7 +29,8 @@ export class RtAuthError extends Error {
 async function post(path: string, token: string, body: unknown = {}, keepalive = false): Promise<Response> {
   return fetch(`${API_URL}${path}`, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: { ...authHeadersFor(token), "content-type": "application/json" },
+    credentials: "include",
     body: JSON.stringify(body),
     keepalive,
   });

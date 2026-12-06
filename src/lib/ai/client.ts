@@ -1,11 +1,11 @@
 import type { AiChatRequest, AiProvider, AiStreamEvent } from "@shared";
+import { authHeadersFor } from "../authHeaders";
 import { AI_URL } from "../../config";
 import { useSession } from "../../stores/session";
 
 /** Session bearer so the core API's /ai routes know who is asking. */
 function auth(): Record<string, string> {
-  const t = useSession.getState().token;
-  return t ? { Authorization: `Bearer ${t}` } : {};
+  return authHeadersFor(useSession.getState().token);
 }
 import { mockChatStream, mockConfirm, mockStop } from "../../api/mock/ai";
 import { MODELS, modelDisplayName } from "./catalog";

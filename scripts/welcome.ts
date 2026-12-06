@@ -32,10 +32,12 @@ export function welcome(): Plugin {
     },
     transformIndexHtml() {
       if (!fs.existsSync(path.join(LANDING, "index.html"))) return [];
-      return [{ tag: "script", children: GATE, injectTo: "head-prepend" }];
+      // External file so the CSP needs no inline-script allowance.
+      return [{ tag: "script", attrs: { src: "/gate.js" }, injectTo: "head-prepend" }];
     },
     closeBundle() {
       if (!fs.existsSync(path.join(LANDING, "index.html"))) return;
+      fs.writeFileSync(path.resolve(root, outDir, "gate.js"), GATE.replace('location.replace("welcome/index.html"', 'location.replace("/welcome/index.html"'));
       const dest = path.resolve(root, outDir, "welcome");
       fs.rmSync(dest, { recursive: true, force: true });
       fs.cpSync(LANDING, dest, { recursive: true });
@@ -46,7 +48,7 @@ export function welcome(): Plugin {
 /**
  * Rewrites root-absolute public asset literals ("/logo-mark.webp",
  * "/mascot/…", "/icons/…") to resolve against the runtime app root, so the
- * build works at `/` and under a sub-path. Pairs with `base: "./"`.
+ * build works at `/` and under a sub-path. Pairs with `base: "/"`.
  */
 const PUBLIC_LIT = /(=?)(["'])\/((?:brand|mascot|icons)\/[^"'\s]+|logo-mark\.(?:png|webp)|favicon[^"'\s]*|apple-touch-icon\.png)\2/g;
 

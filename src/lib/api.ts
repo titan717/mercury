@@ -4,6 +4,7 @@ import { mockRequest } from "../api/mock/router";
 import { HttpError } from "./httpError";
 import { isMissingRoute, useMissing } from "./missing";
 import { markServerDown } from "../stores/server";
+import { authHeadersFor } from "./authHeaders";
 
 export { HttpError };
 
@@ -75,14 +76,8 @@ async function request(method: string, rawPath: string, opts: RawOpts): Promise<
     }
   }
 
-  const headers: Record<string, string> = {};
   const token = tokenGetter();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  // Double-submit CSRF token (readable cookie) for cookie-authenticated mutations.
-  if (method !== "GET" && method !== "HEAD") {
-    const csrf = document.cookie.match(/(?:^|;\s*)secrets_csrf=([^;]+)/)?.[1];
-    if (csrf) headers["x-csrf-token"] = decodeURIComponent(csrf);
-  }
+  const headers: Record<string, string> = authHeadersFor(token);
   let body: BodyInit | undefined;
   if (opts.body instanceof FormData) body = opts.body;
   else if (opts.body !== undefined && method !== "GET") {

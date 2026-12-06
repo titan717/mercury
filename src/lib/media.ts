@@ -1,4 +1,5 @@
 import type { Attachment } from "@shared";
+import { authHeadersFor } from "./authHeaders";
 import { API_URL, resolveApiUrl } from "../config";
 import { getToken } from "../stores/session";
 
@@ -23,8 +24,8 @@ export function uploadAttachment(file: File, onProgress?: (p: number) => void, s
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API_URL}/v1/attachments`);
-    const t = getToken();
-    if (t) xhr.setRequestHeader("Authorization", `Bearer ${t}`);
+    for (const [k, v] of Object.entries(authHeadersFor(getToken()))) xhr.setRequestHeader(k, v);
+    xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = async () => {
       if (xhr.status >= 200 && xhr.status < 300) {
@@ -62,7 +63,7 @@ export function authedObjectUrl(path: string): Promise<string> {
   const url = resolveApiUrl(path)!;
   let p = blobCache.get(url);
   if (!p) {
-    p = fetch(url, { headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {} }).then(async (r) => {
+    p = fetch(url, { headers: authHeadersFor(getToken()), credentials: "include" }).then(async (r) => {
       if (!r.ok) throw new Error(String(r.status));
       return URL.createObjectURL(await r.blob());
     });

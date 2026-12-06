@@ -19,7 +19,10 @@ export interface AiSettingsState {
   customSteps: number;
   thinkingBudget: number;
   tools: { github: boolean; secrets: boolean };
+  /** Demo mode only: kept in memory, never persisted. Real mode keeps the token on the server. */
   githubToken: string;
+  /** The server holds a GitHub token for this account (real mode). */
+  githubConnected: boolean;
   agentMode: boolean;
   /** Recall approved memory facts in every chat. */
   memoryEnabled: boolean;
@@ -37,6 +40,14 @@ export const FAST_MODELS = { gemini: "gemini-2.5-flash-lite", openrouter: "openr
 
 export const ASSISTANT_NAME = "Grace";
 
+/** A GitHub token found in pre-v4 storage, waiting to be moved server-side. */
+let legacyGithubToken = "";
+export const takeLegacyGithubToken = () => {
+  const t = legacyGithubToken;
+  legacyGithubToken = "";
+  return t;
+};
+
 export const useAiSettings = create<AiSettingsState>()(
   persist(
     (set) => ({
@@ -51,6 +62,7 @@ export const useAiSettings = create<AiSettingsState>()(
       thinkingBudget: 4096,
       tools: { github: false, secrets: true },
       githubToken: "",
+      githubConnected: false,
       agentMode: true,
       memoryEnabled: true,
       bridgeSync: false,
@@ -60,14 +72,18 @@ export const useAiSettings = create<AiSettingsState>()(
     }),
     {
       name: "secrets.ai.settings",
-      version: 3,
+      version: 4,
       migrate: (state, version) => {
         const s = (state ?? {}) as Partial<AiSettingsState>;
+        // v4: the GitHub token no longer lives in localStorage. Hand it to the GitHub store once,
+        // which moves it to the server vault, and drop it from storage.
+        if (s.githubToken) legacyGithubToken = s.githubToken;
+        delete s.githubToken;
         // v1 had no instant/ultra and pinned models only; v3 adds the model catalog and plan.
         const base = version < 2 ? { modelChoice: "pinned" as const } : {};
         return { memoryEnabled: true, bridgeSync: false, bridgeToken: "", ...base, pick: null, plan: "free", ...s } as AiSettingsState;
       },
-      partialize: ({ autoApprove: _a, set: _s, ...rest }) => rest as Partial<AiSettingsState>,
+      partialize: ({ autoApprove: _a, set: _s, githubToken: _g, ...rest }) => rest as Partial<AiSettingsState>,
     },
   ),
 );

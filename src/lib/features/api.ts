@@ -4,6 +4,7 @@ import type {
   VaultItem, VaultUsage, User,
 } from "@shared";
 import { apiRaw } from "../api";
+import { authHeadersFor } from "../authHeaders";
 import { API_URL, USE_MOCKS } from "../../config";
 import { mockVaultUpload } from "../../api/mock/features";
 import { getToken } from "../../stores/session";
@@ -59,8 +60,8 @@ export const vaultApi = {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `${API_URL}/v1/vault`);
-      const t = getToken();
-      if (t) xhr.setRequestHeader("Authorization", `Bearer ${t}`);
+      for (const [k, v] of Object.entries(authHeadersFor(getToken()))) xhr.setRequestHeader(k, v);
+      xhr.withCredentials = true;
       xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
       xhr.onload = () => {
         let data: any = null;
@@ -84,7 +85,7 @@ export const vaultApi = {
   /** Fetch file bytes with the bearer token. */
   async blob(item: VaultItem): Promise<Blob> {
     if (USE_MOCKS) return (await fetch(item.url)).blob();
-    const r = await fetch(`${API_URL}${item.url}?inline=1`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } });
+    const r = await fetch(`${API_URL}${item.url}?inline=1`, { headers: authHeadersFor(getToken()), credentials: "include" });
     if (!r.ok) throw new Error(`Couldn't open file (${r.status})`);
     return r.blob();
   },

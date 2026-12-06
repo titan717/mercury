@@ -14,23 +14,37 @@ import { useSettings } from "./stores/settings";
 import { useFlags } from "./lib/flags";
 import { startChat, stopChat } from "./stores/chat";
 import { Spinner } from "./ui";
-import { MxShell } from "./m/Shell";
-import { AgentsScreen } from "./m/Agents";
-import { ChatsScreen } from "./m/Chats";
-import { HomeScreen } from "./m/Home";
-import { DocksIndex, DockScreen } from "./m/Docks";
-import { ActivityScreen, CallsScreen } from "./m/Activity";
-import { SettingsScreen } from "./m/Settings";
-import { PersonScreen } from "./m/Person";
-import { ChangelogScreen } from "./m/Changelog";
-import { Hello, SignIn, SignUp, Forgot, Reset, Verify } from "./m/Auth";
-import { Onboarding } from "./m/Onboarding";
-import { ConnectScreen } from "./m/device/Connect";
+import { loaders, prefetchLikely } from "./routeLoaders";
+import { RouteBoundary } from "./ui/RouteBoundary";
 import "./m/device/device.css";
 import "./m/m.css";
 import "./m/voxel.css";
 import "./m/plugins.css";
 import "./m/screens.css";
+
+const named = <K extends keyof typeof loaders, N extends string>(k: K, name: N) =>
+  lazy(() => loaders[k]().then((m) => ({ default: (m as unknown as Record<N, React.ComponentType>)[name] })));
+
+const MxShell = lazy(() => import("./m/Shell").then((m) => ({ default: m.MxShell })));
+const HomeScreen = named("home", "HomeScreen");
+const ChatsScreen = named("chats", "ChatsScreen");
+const ActivityScreen = named("activity", "ActivityScreen");
+const CallsScreen = named("activity", "CallsScreen");
+const DocksIndex = named("docks", "DocksIndex");
+const DockScreen = named("docks", "DockScreen");
+const AgentsScreen = named("agents", "AgentsScreen");
+const SettingsScreen = named("settings", "SettingsScreen");
+const PersonScreen = named("person", "PersonScreen");
+const ChangelogScreen = named("changelog", "ChangelogScreen");
+const Hello = named("auth", "Hello");
+const SignIn = named("auth", "SignIn");
+const SignUp = named("auth", "SignUp");
+const Forgot = named("auth", "Forgot");
+const Reset = named("auth", "Reset");
+const Verify = named("auth", "Verify");
+const Onboarding = named("onboarding", "Onboarding");
+const ConnectScreen = named("connect", "ConnectScreen");
+const LegalScreen = named("legal", "LegalScreen");
 
 const MomentsPage = lazy(() => import("./routes/moments"));
 const NotesPage = lazy(() => import("./routes/notes"));
@@ -108,6 +122,7 @@ export function App() {
       return;
     }
     startChat();
+    prefetchLikely();
     void loadFlags();
     api("GET /v1/me")
       .then((u) => useSession.getState().setUser(u))
@@ -146,6 +161,10 @@ export function App() {
         <Route path="/forgot" element={<Forgot />} />
         <Route path="/reset" element={<Reset />} />
         <Route path="/verify" element={<Verify />} />
+        <Route path="/legal" element={<RouteBoundary><LegalScreen /></RouteBoundary>} />
+        <Route path="/legal/:doc" element={<RouteBoundary><LegalScreen /></RouteBoundary>} />
+        <Route path="/terms" element={<Navigate to="/legal/terms" replace />} />
+        <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
         <Route
           path="/start"
           element={
