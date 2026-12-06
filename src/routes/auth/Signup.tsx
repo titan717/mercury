@@ -260,8 +260,10 @@ function AccountStep() {
   const [focus, setFocus] = useState<"email" | "password" | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const pwRef = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
 
   useEffect(() => {
+    if (done.current) return;
     if (!name.trim() || !birthday || !username) nav("/signup", { replace: true });
   }, [name, birthday, username, nav]);
 
@@ -283,9 +285,10 @@ function AccountStep() {
       });
       // Brand-new accounts see the first-run tour, not What's new.
       useSettings.getState().set({ whatsNewSeen: null });
+      done.current = true;
       setSession(s);
-      reset();
       nav("/chats", { replace: true });
+      reset();
     } catch (err) {
       const code = err instanceof HttpError ? err.code : "";
       setError(authError(err));
