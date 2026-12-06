@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The bundled start page and the Mercury web app may check for and install updates.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://secretsgg.vercel.app/*", "https://secretsgg.vercel.app"]
+  },
+  "permissions": [
+    "core:default",
+    "updater:default",
+    "process:allow-restart",
+    "opener:allow-open-url"
+  ]
+}

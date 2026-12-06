@@ -1,0 +1,189 @@
+name: Release
+
+# Weekly installable builds for Windows (.exe), Linux (.deb, .AppImage) and Android (.apk).
+# The desktop apps update themselves from latest.json on the newest release; the Android app
+# reads the newest release and offers its APK.
+on:
+  schedule:
+    - cron: "30 3 * * 1" # Mondays 03:30 UTC (09:00 IST)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Release even if nothing changed since the last tag
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      code: ${{ steps.v.outputs.code }}
+      release_id: ${{ steps.r.outputs.id }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: v
+        run: |
+          version="$(date -u +%Y).$(date -u +%-m).${GITHUB_RUN_NUMBER}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          skip=false
+          if [ -n "$last" ] && [ "$(git rev-list "$last"..HEAD --count)" = "0" ] && [ "${{ inputs.force }}" != "true" ]; then skip=true; fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "Version $version (skip=$skip, last=$last)"
+      - id: r
+        if: steps.v.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.v.outputs.version }}
+          git tag "v$v" && git push origin "v$v"
+          node scripts/release-notes.mjs "$v" > notes.md
+          cat notes.md
+          gh release create "v$v" --draft --title "Mercury $v" --notes-file notes.md
+          id=$(gh api "repos/${{ github.repository }}/releases" --jq ".[] | select(.tag_name==\"v$v\") | .id" | head -1)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --bundles nsis
+          - os: ubuntu-22.04
+            args: --bundles deb,appimage
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: native/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: native/desktop/src-tauri -> target }
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev
+      - name: Stamp version
+        run: |
+          v=${{ needs.prepare.outputs.version }}
+          node -e "const f='src-tauri/tauri.conf.json',fs=require('fs');const c=JSON.parse(fs.readFileSync(f));c.version='$v';fs.writeFileSync(f,JSON.stringify(c,null,2))"
+          sed -i.bak "0,/^version = .*/s//version = \"$v\"/" src-tauri/Cargo.toml && rm src-tauri/Cargo.toml.bak
+      - run: npm install --no-audit --no-fund
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: native/desktop
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: ${{ matrix.args }}
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb
+          deb=$(ls src-tauri/target/release/bundle/deb/*.deb | head -1)
+          sudo apt-get install -y "./$deb"
+          which mercury
+          xvfb-run -a bash -c 'mercury & pid=$!; sleep 12; kill -0 $pid && echo "Mercury is running" && kill $pid'
+          appimage=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -1)
+          test -s "$appimage" && ls -la "$appimage"
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: native/desktop
+        run: |
+          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Start-Process -FilePath $exe.FullName -ArgumentList "/S" -Wait
+          $app = Join-Path $env:LOCALAPPDATA "Mercury\Mercury.exe"
+          if (-not (Test-Path $app)) { $app = (Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -Filter Mercury.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName }
+          if (-not $app) { throw "Mercury.exe not installed" }
+          $p = Start-Process -FilePath $app -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) { throw "Mercury exited early with code $($p.ExitCode)" }
+          Write-Host "Mercury is running from $app"
+          Stop-Process -Id $p.Id -Force
+
+  android:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: android-actions/setup-android@v3
+      - run: npm install --no-audit --no-fund && npx cap sync android
+      - name: Build signed APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.p12"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PversionCode=${{ needs.prepare.outputs.code }} -PversionName=${{ needs.prepare.outputs.version }}
+          rm -f "$RUNNER_TEMP/release.p12"
+      - name: Verify APK
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --print-certs "$apk"
+          "$bt/aapt2" dump badging "$apk" | grep -E "package:|uses-permission: name='android.permission.RECORD_AUDIO'"
+          cp "$apk" "Mercury-${{ needs.prepare.outputs.version }}.apk"
+      - name: Upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v${{ needs.prepare.outputs.version }}" "Mercury-${{ needs.prepare.outputs.version }}.apk" --clobber
+
+  publish:
+    needs: [prepare, desktop, android]
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ needs.prepare.outputs.version }}
+          assets=$(gh release view "v$v" -R ${{ github.repository }} --json assets --jq '.assets[].name')
+          echo "$assets"
+          for want in latest.json '.exe$' '.deb$' '.AppImage$' '.apk$'; do echo "$assets" | grep -q -- "$want" || { echo "missing $want"; exit 1; }; done
+          gh release edit "v$v" -R ${{ github.repository }} --draft=false --latest
+
+  cleanup:
+    needs: [prepare, desktop, android, publish]
+    if: failure() && needs.prepare.outputs.release_id != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove the unfinished draft and its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete "v${{ needs.prepare.outputs.version }}" -R ${{ github.repository }} --yes --cleanup-tag || true

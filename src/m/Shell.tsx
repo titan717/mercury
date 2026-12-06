@@ -47,6 +47,8 @@ import { useMx } from "./state";
 import { Px } from "./px";
 import { useAiRuns } from "../lib/ai/runner";
 
+const NativeUpdates = lazy(() => import("./NativeUpdates").then((m) => ({ default: m.NativeUpdates })));
+const IN_SHELL = typeof window !== "undefined" && ("__TAURI__" in window || /MercuryAndroid/.test(navigator.userAgent));
 const CallOverlay = lazy(() =>
   import("../routes/calls/CallOverlay").then((m) => ({
     default: m.CallOverlay,
@@ -357,6 +359,7 @@ export function MxShell() {
       <Toasts />
       <Suspense fallback={null}>
         <CallOverlay />
+        {IN_SHELL && <NativeUpdates />}
       </Suspense>
     </div>
   );

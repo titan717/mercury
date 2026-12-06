@@ -15,6 +15,7 @@ import { Avatar, Btn, Dialog, MOD, Toggle, shortWhen, useTitle } from "./kit";
 import { Px, type PxName } from "./px";
 import { ProfileCard, personTone } from "./ProfileCard";
 import { ProfileMedia } from "./ProfileMedia";
+import { AppVersionRow } from "./NativeUpdates";
 import { TONES, accentFor, type Tone } from "../lib/onboarding";
 
 const SECTIONS = [
@@ -752,6 +753,7 @@ function Preferences() {
   });
   return (
     <div className="section set-stack">
+      <AppVersionRow />
       <div className="pf" data-still={s.reduceMotion || undefined} aria-hidden>
         <div className="pf-thread">
           <span className="pf-msg">

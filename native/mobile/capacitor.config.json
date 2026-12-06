@@ -1,0 +1,15 @@
+{
+  "appId": "app.secretsgg.mercury",
+  "appName": "Mercury",
+  "webDir": "www",
+  "server": {
+    "url": "https://secretsgg.vercel.app/chats",
+    "androidScheme": "https",
+    "allowNavigation": ["secretsgg.vercel.app", "secretsapi.vercel.app", "*.supabase.co"],
+    "errorPath": "index.html"
+  },
+  "android": {
+    "backgroundColor": "#ece7fb",
+    "appendUserAgent": "MercuryAndroid"
+  }
+}

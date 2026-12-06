@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mercury",
+  "version": "0.0.0",
+  "identifier": "app.secretsgg.mercury",
+  "build": {
+    "frontendDist": "../shell"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Mercury",
+        "url": "index.html",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 380,
+        "minHeight": 560,
+        "center": true,
+        "backgroundColor": "#ece7fb"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb", "appimage"],
+    "createUpdaterArtifacts": true,
+    "publisher": "Mercury",
+    "category": "SocialNetworking",
+    "shortDescription": "Messages, calls, docks and agents",
+    "longDescription": "Mercury brings messages, voice and video calls, docks and coding agents into one calm app.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-nice"]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI4RDJFNjY5NUQ1RjQwRjkKUldUNVFGOWRhZWJTS0o3eWRqRW5DMlVmOHhNbWlFMWFrdE1iQmlLdSthOTFaS0lRUlVKQ0xiNFIK",
+      "endpoints": ["https://github.com/titan717/mercury/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}
