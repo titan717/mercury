@@ -145,3 +145,21 @@ Scores follow the brief: start 1.3, a good round adds 0.5 minus 0.2.
 | --- | --- | --- | --- |
 | 0 | 1.3 | Session and GitHub token in localStorage, no CSP, one big bundle. | One XSS would leak both tokens. |
 | 1 | 1.6 | Session moved to an httpOnly `__Host-` cookie with a CSRF header, GitHub token kept server side, strict CSP and HSTS, routes and heavy agent libraries lazy loaded with an entry budget checked in CI, self-hosted fonts, Web Vitals reporting, Dependabot, gitleaks, CodeQL and `pnpm audit` in CI. | Service worker deliberately not added yet. |
+
+## Week 50 rounds (0.5.0)
+
+Each round adds 0.5 and takes back 0.2, so a round is worth 0.3. Sections only move when they got real work and were checked on the live site.
+
+| Section | Before | After | Rounds | What changed | Still short |
+| --- | --- | --- | --- | --- | --- |
+| Messages | 1.9 | 2.5 | 2 | End-to-end encryption for DMs and groups with safety codes and an unlock prompt (live test: delivered in 874 ms, server stored only ciphertext); friends-only DMs; Add people to groups. | Attachments not end-to-end encrypted; no multi-device key sync beyond the password backup. |
+| Settings | 1.9 | 2.5 | 2 | Night theme, animated banners, Connections (Spotify now playing, GitHub, 11 profile links), Check for updates, backup rewrapped on password change. | Spotify needs API credentials to go live. |
+| Person profile | 1.6 | 1.9 | 1 | Friend actions (Add, Accept, Requested), connections, animated banners, official Mercury account with the new logo. | |
+| Activity and Calls | 1.9 | 2.2 | 1 | Friend requests panel; calls limited to friends. | No TURN relay. |
+| Sign in, sign up, hello, reset | 1.6 | 1.9 | 1 | Terms and Privacy checkbox required at sign-up, key unlock on sign-in. | Reset makes a new key, so older encrypted messages stay closed. |
+| Landing page | 1.6 | 1.9 | 1 | Downloads section read from the latest release, highlights your platform; new logo. | |
+| Desktop and Android apps, updates | 1.6 | 1.9 | 1 | Universal macOS build with signed updater bundle. | Not notarized; Windows not CA-signed. |
+| Security and speed | 1.6 | 1.9 | 1 | End-to-end encryption on top of the cookie session and CSP. | Initial CSS is 295 kB. |
+| Agents and Plugins | 1.9 | 2.2 | 1 | Saved Gemini model is used; retired 2.5 models are mapped to current ones. | |
+
+The 3.4 target is not reached yet for any section under this rule; the next rounds should go to Messages and Settings first.
