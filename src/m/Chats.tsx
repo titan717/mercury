@@ -9,6 +9,7 @@ import {
   useChat,
 } from "../stores/chat";
 import { useFriends } from "../stores/friends";
+import { E2EInfo } from "./E2EStatus";
 import { useSession } from "../stores/session";
 import { startCall } from "../stores/calls";
 import { toast } from "../stores/toast";
@@ -473,13 +474,7 @@ function InfoPanel({
             </p>
           )}
         </div>
-        <div className="info-sec">
-          <h4>Privacy</h4>
-          <p className="m-faint" style={{ margin: 0, fontSize: 13 }}>
-            Messages are sent over TLS. End-to-end encryption is in development
-            and not on yet.
-          </p>
-        </div>
+        <E2EInfo conv={conv} />
       </div>
     </aside>
   );

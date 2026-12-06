@@ -1,9 +1,9 @@
 /**
  * Message envelope — the ONLY shape messages travel in (DB, REST, WebSocket).
  *
- * PROTOTYPE: `ciphertext` holds plaintext JSON (see MessageBody) and `nonce` is null.
- * E2EE later replaces sealBody/openBody in this module only; nothing else may
- * read or write `ciphertext` directly.
+ * `ciphertext` holds JSON. For DMs and groups where every member has a key it is an
+ * end-to-end encrypted envelope (kind "e2e", see src/lib/e2e.ts); otherwise plain JSON.
+ * Nothing outside this module and e2e.ts may read or write `ciphertext` directly.
  */
 export interface MessageEnvelope {
   id: string;
@@ -21,7 +21,11 @@ export interface MessageBody {
   text?: string;
   reply_to?: string | null; // message id
   attachments?: Attachment[];
-  kind?: "text" | "system";
+  kind?: "text" | "system" | "e2e";
+  /** kind "e2e": user ids mentioned, so the server can notify without reading the text. */
+  mentions?: string[];
+  /** Client only: set when an encrypted body can't be shown (yet). */
+  locked?: "opening" | "locked" | "unreadable";
 }
 
 export interface Attachment {
@@ -38,7 +42,20 @@ export function sealBody(body: MessageBody): { ciphertext: string; nonce: string
   return { ciphertext: JSON.stringify(body), nonce: null };
 }
 
-export function openBody(env: Pick<MessageEnvelope, "ciphertext" | "nonce">): MessageBody {
+type Opener = (ciphertext: string, senderId: string | undefined) => MessageBody;
+let opener: Opener | null = null;
+
+/** Installed by the E2E module so openBody can return decrypted bodies synchronously. */
+export function setOpener(fn: Opener) {
+  opener = fn;
+}
+
+export function isEncrypted(env: Pick<MessageEnvelope, "ciphertext">): boolean {
+  return env.ciphertext.startsWith('{"kind":"e2e"');
+}
+
+export function openBody(env: Pick<MessageEnvelope, "ciphertext" | "nonce"> & { sender_id?: string }): MessageBody {
+  if (isEncrypted(env)) return opener ? opener(env.ciphertext, env.sender_id) : { kind: "e2e", locked: "locked" };
   try {
     return JSON.parse(env.ciphertext) as MessageBody;
   } catch {

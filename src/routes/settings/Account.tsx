@@ -1,3 +1,4 @@
+import { rewrapBackup } from "../../lib/e2e";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AtSign, CircleCheck, KeyRound, Laptop, Lock, Mail, Trash2 } from "lucide-react";
@@ -27,6 +28,7 @@ export function AccountScreen() {
     setBusy(true);
     try {
       await api("POST /v1/auth/change-password", { body: { current_password: pw.old, new_password: pw.next } });
+      await rewrapBackup(pw.old, pw.next);
       toast.success("Password changed");
       setPw({ old: "", next: "" });
       close();

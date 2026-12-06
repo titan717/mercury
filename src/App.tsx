@@ -1,3 +1,4 @@
+import { loadDeviceKey } from "./lib/e2e";
 import { useShallow } from "zustand/react/shallow";
 import { lazy, Suspense, useEffect } from "react";
 import {
@@ -128,6 +129,11 @@ export function App() {
   useEffect(() => {
     void restore();
   }, [restore]);
+
+  const userId = useSession((s) => s.user?.id);
+  useEffect(() => {
+    if (userId) void loadDeviceKey(userId);
+  }, [userId]);
 
   useEffect(() => {
     configureApi({

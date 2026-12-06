@@ -1,3 +1,4 @@
+import { rewrapBackup } from "../lib/e2e";
 import { appUrl } from "../root";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -521,6 +522,7 @@ function Account() {
                 await api("POST /v1/auth/change-password", {
                   body: { current_password: pw.old, new_password: pw.next },
                 });
+                await rewrapBackup(pw.old, pw.next);
                 toast.success("Password changed");
                 close();
               } catch (e2) {

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Conversation, MessageBody, MessageView, ServerFrame, User } from "@shared";
-import { openBody, sealBody } from "@shared";
+import { isEncrypted, openBody, sealBody } from "@shared";
+import { encryptBody, forgetPeer, isUnlocked, onE2EChange } from "../lib/e2e";
 import { api, apiRaw, errorMessage, HttpError } from "../lib/api";
 import { uuid } from "../lib/id";
 import { loadLastSync, loadOutbox, saveLastSync, saveOutbox, type PendingMsg } from "../lib/outbox";
@@ -137,7 +138,45 @@ export const useChat = create<ChatState>((set, get) => {
     if (active && byConv[active] && document.visibilityState === "visible") get().markRead(active);
   };
 
+  /** Members of chats that should be end-to-end encrypted (DMs and groups). */
+  const e2eMembers = (conversationId: string): string[] | null => {
+    const c = get().conversations[conversationId];
+    if (!c || (c.kind !== "dm" && c.kind !== "group") || !isUnlocked()) return null;
+    return c.members.map((m) => m.id);
+  };
+
+  const mentionsOf = (conversationId: string, text: string | undefined): string[] => {
+    if (!text?.includes("@")) return [];
+    const c = get().conversations[conversationId];
+    const names = new Set([...text.matchAll(/@([a-z0-9_.]{3,24})/gi)].map((x) => x[1].toLowerCase()));
+    return (c?.members ?? []).filter((m) => names.has(m.username.toLowerCase())).map((m) => m.id);
+  };
+
+  /** Seal a body for a chat: encrypted when every member has a key, plain JSON otherwise. */
+  const sealFor = async (conversationId: string, body: MessageBody) => {
+    const members = e2eMembers(conversationId);
+    if (members) {
+      const ct = await encryptBody(body, members, mentionsOf(conversationId, body.text)).catch(() => null);
+      if (ct) return { ciphertext: ct, nonce: null };
+    }
+    return sealBody(body);
+  };
+
   const transmit = (p: PendingMsg) => {
+    // Pending bodies are kept readable on this device; encrypt right before they leave it.
+    if (!isEncrypted(p) && e2eMembers(p.conversation_id)) {
+      void sealFor(p.conversation_id, openBody(p)).then((sealed) => {
+        const cur = get().pending[p.client_msg_id];
+        if (!cur) return;
+        if (sealed.ciphertext !== p.ciphertext) setPending(p.client_msg_id, { ciphertext: sealed.ciphertext });
+        transmitNow({ ...cur, ciphertext: sealed.ciphertext });
+      });
+      return;
+    }
+    transmitNow(p);
+  };
+
+  const transmitNow = (p: PendingMsg) => {
     const deviceId = useSession.getState().deviceId;
     const ok = realtime.send({
       t: "msg.send",
@@ -258,6 +297,9 @@ export const useChat = create<ChatState>((set, get) => {
         set({ conversations });
         break;
       }
+      case "keys.changed":
+        forgetPeer(f.user_id);
+        break;
       case "presence":
         set({ presence: { ...get().presence, [f.user_id]: f.online }, ...(f.last_seen ? { lastSeen: { ...get().lastSeen, [f.user_id]: f.last_seen } } : {}) });
         break;
@@ -445,7 +487,11 @@ export const useChat = create<ChatState>((set, get) => {
 
     edit: async (messageId, body) => {
       try {
-        const m = await apiRaw<MessageView>("PATCH /v1/messages/:id", { params: { id: messageId }, body: sealBody(body) });
+        let convId: string | null = null;
+        for (const [cid, list] of Object.entries(get().messages)) if (list.some((x) => x.id === messageId)) convId = cid;
+        const { locked: _l, kind: _k, mentions: _m, ...clean } = body;
+        const sealed = convId ? await sealFor(convId, { ...clean, kind: "text" }) : sealBody(clean);
+        const m = await apiRaw<MessageView>("PATCH /v1/messages/:id", { params: { id: messageId }, body: sealed });
         get().applyMessage(m);
       } catch (e) {
         toast.error(errorMessage(e));
@@ -555,5 +601,17 @@ export function previewText(m: MessageView | null | undefined): string {
   const b = openBody(m);
   if (b.text?.trim()) return b.text.trim();
   if (b.attachments?.length) return b.attachments.length > 1 ? `${b.attachments.length} photos` : "Photo";
+  if (b.locked) return "Encrypted message";
   return "";
 }
+
+/* When encrypted messages finish opening, hand React fresh objects so they re-render. */
+onE2EChange(() => {
+  const { messages, conversations } = useChat.getState();
+  const nextMsgs: typeof messages = {};
+  for (const [cid, list] of Object.entries(messages)) nextMsgs[cid] = list.some((m) => isEncrypted(m)) ? list.map((m) => (isEncrypted(m) ? { ...m } : m)) : list;
+  const nextConvs: typeof conversations = {};
+  for (const [cid, c] of Object.entries(conversations))
+    nextConvs[cid] = c.last_message && isEncrypted(c.last_message) ? { ...c, last_message: { ...c.last_message } } : c;
+  useChat.setState({ messages: nextMsgs, conversations: nextConvs });
+});

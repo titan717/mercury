@@ -790,3 +790,54 @@
     background: var(--s3);
   }
 }
+@scope (.mx) to (.legacy) {
+  :scope .m-msg-text.locked {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-3);
+    font-style: normal;
+    font-size: 13px;
+  }
+  :scope .m-msg-text.locked[data-lock="opening"] {
+    animation: e2e-breathe 1.2s var(--ease, ease) infinite alternate;
+  }
+  :scope .e2e-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 16px 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    background: var(--ember-tint);
+    animation: sc-rise 0.35s var(--spring, ease) both;
+  }
+  :scope .e2e-bar[data-on="true"] {
+    background: color-mix(in oklab, var(--good, #2f9e6a) 14%, transparent);
+  }
+  :scope .e2e-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+    background: var(--paper, #fff);
+    color: inherit;
+    font: inherit;
+  }
+  :scope .e2e-code {
+    font-family: var(--mono, ui-monospace, monospace);
+    letter-spacing: 0.06em;
+    font-size: 13px;
+    color: var(--ink);
+  }
+}
+@keyframes e2e-breathe {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx .m-msg-text.locked[data-lock="opening"] { animation: none; }
+}

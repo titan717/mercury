@@ -15,6 +15,7 @@ import { toast } from "../stores/toast";
 import { Avatar, Ib, clock, dayLabel } from "./kit";
 import { ProfilePeek } from "./ProfilePeek";
 import { Px } from "./px";
+import { E2EBar } from "./E2EStatus";
 
 const QUICK = ["👍", "❤️", "😂", "🎉", "👀", "🙏"];
 const GROUP_MS = 5 * 60_000;
@@ -293,12 +294,21 @@ export function Thread({
                       <span>
                         {quoted.deleted
                           ? "Message deleted"
-                          : (openBody(quoted).text ?? "Attachment")}
+                          : (openBody(quoted).text ?? (openBody(quoted).locked ? "Encrypted message" : "Attachment"))}
                       </span>
                     </div>
                   )}
                   {m.deleted ? (
                     <div className="m-msg-text deleted">Message deleted</div>
+                  ) : body.locked ? (
+                    <div className="m-msg-text locked" data-lock={body.locked}>
+                      <Px name="lock" size={12} />
+                      {body.locked === "opening"
+                        ? "Opening encrypted message…"
+                        : body.locked === "locked"
+                          ? "Encrypted. Unlock this device to read it."
+                          : "Encrypted for another device or an older key. It can’t be opened here."}
+                    </div>
                   ) : (
                     <div className="m-msg-text">
                       {body.text}
@@ -480,6 +490,8 @@ export function Thread({
           <div className="readonly-note">{readOnly}</div>
         </div>
       ) : (
+        <>
+        <E2EBar conv={conv} />
         <Composer
           key={conversationId}
           conversationId={conversationId}
@@ -502,6 +514,7 @@ export function Thread({
             if (last) setEditing(last);
           }}
         />
+        </>
       )}
     </>
   );

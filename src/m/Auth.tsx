@@ -1,3 +1,4 @@
+import { unlockWithPassword } from "../lib/e2e";
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Link,
@@ -235,6 +236,7 @@ export function SignIn() {
               body: isEmail ? { identifier: u, email: u, password } : { identifier: u, username: u, password },
             });
             useSession.getState().setSession(s);
+            void unlockWithPassword(s.user.id, password);
             after();
           } catch (e2) {
             setErr(authError(e2, "login"));
@@ -397,6 +399,7 @@ export function SignUp() {
               },
             });
             useSession.getState().setSession(s);
+            void unlockWithPassword(s.user.id, password);
             nav("/start", { replace: true });
           } catch (e2) {
             setErr(authError(e2));
