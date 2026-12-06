@@ -610,7 +610,7 @@
     isolation: isolate;
   }
   :scope .pc-anim::after {
-    z-index: 2;
+    display: none;
   }
   :scope .pc-anim i {
     position: absolute;
