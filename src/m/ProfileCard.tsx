@@ -77,7 +77,9 @@ function heights(preset: BannerId, seed: string, count: number) {
 /** A row of soft blocks across the cover, seeded by the user so each cover is theirs. */
 export function Cover({ seed, count, banner }: { seed: string; count: number; banner?: string | null }) {
   const { preset, image } = parseBanner(banner);
-  const cols = image ? [] : heights(preset, seed, count);
+  // Small covers fit three blocks; the full card has room for five.
+  const cap = count <= 9 ? 3 : 5;
+  const cols = image ? [] : heights(preset, seed, count).map((c) => ({ ...c, rise: Math.min(c.rise, cap) }));
   return (
     <div className="pc-cover" data-banner={image ? "image" : preset} aria-hidden>
       {image ? <img className="pc-cover-img" src={image} alt="" decoding="async" /> : null}

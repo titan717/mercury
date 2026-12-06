@@ -4270,6 +4270,12 @@
 
 /* ---------- Profile banners ---------- */
 @scope (.mx) to (.legacy) {
+  :scope .pc[data-compact] .pc-col {
+    max-width: 22px;
+  }
+  :scope .pc-cover {
+    overflow: hidden;
+  }
   :scope .pc-cover-img {
     position: absolute;
     inset: 0;
@@ -4434,7 +4440,11 @@
     animation: peek-in 0.26s var(--spring) both;
     transform-origin: left top;
   }
-  :scope .peek .pc { animation: none; }
+  :scope .peek .pc {
+    animation: none;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(76, 56, 160, 0.1);
+  }
   :scope .peek-more {
     display: inline-flex;
     align-items: center;

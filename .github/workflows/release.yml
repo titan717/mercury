@@ -180,7 +180,7 @@ jobs:
 
   cleanup:
     needs: [prepare, desktop, android, publish]
-    if: failure() && needs.prepare.outputs.release_id != ''
+    if: always() && needs.prepare.outputs.release_id != '' && (needs.desktop.result != 'success' || needs.android.result != 'success' || needs.publish.result != 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Remove the unfinished draft and its tag
