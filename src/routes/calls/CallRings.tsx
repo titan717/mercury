@@ -1,97 +1,141 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { Phone, PhoneOff, Video } from "lucide-react";
-import { Avatar, Mascot } from "../../ui";
+import { Avatar } from "../../m/kit";
+import { Px } from "../../m/px";
 import { useCalls, type IncomingCall } from "../../stores/calls";
-import { dur, ease, spring, stagger, useMotionOK } from "../../lib/motion";
+import { useSettings } from "../../stores/settings";
 import { haptic } from "../../lib/haptics";
-import "../../styles/calls.css";
+import "../../m/call.css";
 
-/** Connecting: rings orbit the mascot (static rings under reduced motion). */
+/** Shown while the call chunk loads: the same waves as "Calling". */
 export function CallConnecting({ label = "Connecting" }: { label?: string }) {
   return (
-    <div className="call-connecting" role="status" aria-label={label}>
-      <div className="call-orbit" aria-hidden>
-        <span className="co-ring co-a" />
-        <span className="co-ring co-b" />
-        <span className="co-ring co-c">
-          <i className="co-diamond" />
-        </span>
-      </div>
-      <Mascot size={112} state="think" glow />
+    <div className="cs-hero" role="status" aria-label={label}>
+      <span className="cs-wave w1" aria-hidden />
+      <span className="cs-wave w2" aria-hidden />
+      <span className="cs-wave w3" aria-hidden />
+      <span style={{ width: 96, height: 96, borderRadius: 30, background: "rgba(255,255,255,.14)" }} />
     </div>
   );
 }
 
-/** Incoming call: the loudest moment in the app. Ripple rings + ember glow + pulsing accept. */
+/**
+ * A soft two-note chime, made on the fly so there is no audio file to load. Plays every 2.4s
+ * while ringing, quietly, and never when the tab is muted by the user's sound setting.
+ */
+function useRingtone(on: boolean) {
+  const ctxRef = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let ctx: AudioContext;
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctx = new AC();
+    } catch {
+      return;
+    }
+    ctxRef.current = ctx;
+    const chime = () => {
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.02;
+      [
+        [659.25, 0],
+        [880, 0.18],
+        [783.99, 0.36],
+      ].forEach(([f, d]) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + d);
+        g.gain.linearRampToValueAtTime(0.09, t0 + d + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.7);
+        o.connect(g).connect(ctx.destination);
+        o.start(t0 + d);
+        o.stop(t0 + d + 0.75);
+      });
+    };
+    chime();
+    const t = window.setInterval(chime, 2400);
+    return () => {
+      clearInterval(t);
+      void ctx.close().catch(() => {});
+      ctxRef.current = null;
+    };
+  }, [on]);
+}
+
 export function IncomingCallScreen({ call, onAccept, onDecline }: { call: IncomingCall; onAccept: () => void; onDecline: () => void }) {
-  const ok = useMotionOK();
+  const sounds = useSettings((s) => s.notif?.sounds ?? true);
+  const accept = useRef<HTMLButtonElement>(null);
+  useRingtone(sounds);
   useEffect(() => {
     haptic(30);
-    if (!ok) return;
-    const t = window.setInterval(() => haptic(30), 2200);
+    const t = window.setInterval(() => haptic(30), 2400);
+    accept.current?.focus();
     return () => clearInterval(t);
-  }, [ok]);
+  }, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onDecline();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onDecline();
+      if (e.key === "Enter" && document.activeElement === document.body) onAccept();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onDecline]);
+  }, [onAccept, onDecline]);
   const video = call.kind === "video";
   return (
-    <motion.div
-      className="call-incoming"
-      role="alertdialog"
-      aria-modal="true"
-      aria-label={`Incoming ${video ? "video" : "voice"} call from ${call.title}`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: dur.base, ease: ease.out }}
-    >
-      <div className="ci-glow" aria-hidden />
-      <motion.div className="ci-who" {...(ok ? { initial: { y: 24, scale: 0.92 }, animate: { y: 0, scale: 1 }, transition: spring.soft } : {})}>
-        <span className="call-ripple ci-ripple">
-          <span />
-          <span />
-          <span />
-          <div className="ci-avatar">
-            <Avatar name={call.title} src={call.avatar_url} seed={call.from_id ?? call.conversation_id} size={112} />
-          </div>
-        </span>
-        <h2 className="ci-name">{call.title}</h2>
-        <p className="ci-kind">Incoming {video ? "video" : "voice"} call</p>
-      </motion.div>
-      <div className="ci-actions">
-        {[
-          { key: "decline", label: "Decline", cls: "ci-decline", icon: <PhoneOff size={26} strokeWidth={1.75} />, on: onDecline },
-          { key: "accept", label: "Accept", cls: "ci-accept", icon: video ? <Video size={26} strokeWidth={1.75} /> : <Phone size={26} strokeWidth={1.75} />, on: onAccept },
-        ].map((b, i) => (
-          <motion.div
-            key={b.key}
-            className="ci-action"
-            initial={ok ? { opacity: 0, y: 20 } : { opacity: 0 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={ok ? { ...spring.pop, ...stagger(i + 2, 0.06) } : { duration: dur.fast }}
-          >
-            <motion.button
-              type="button"
-              className={`ci-btn ${b.cls}`}
-              aria-label={b.label}
-              whileTap={ok ? { scale: 0.92 } : undefined}
-              onClick={() => {
-                haptic(12);
-                b.on();
-              }}
-            >
-              {b.icon}
-            </motion.button>
-            <span className="ci-label">{b.label}</span>
-          </motion.div>
-        ))}
+    <div className="ci2" role="alertdialog" aria-modal="true" aria-label={`Incoming ${video ? "video" : "voice"} call from ${call.title}`}>
+      <div className="cs-sky" aria-hidden>
+        <span className="cs-cloud c1" />
+        <span className="cs-cloud c2" />
+        <span className="cs-cube k1" />
+        <span className="cs-cube k2" />
+        <span className="cs-cube k3" />
       </div>
-    </motion.div>
+      <div className="ci2-who">
+        <div className="ci2-face">
+          <span className="cs-wave w1" aria-hidden />
+          <span className="cs-wave w2" aria-hidden style={{ animationDelay: "0.6s" }} />
+          <span className="cs-wave w3" aria-hidden style={{ animationDelay: "1.2s" }} />
+          <Avatar user={call.from_id ? { id: call.from_id, display_name: call.title, username: call.title, avatar_url: call.avatar_url ?? null } : undefined} name={call.title} url={call.avatar_url} size={136} />
+        </div>
+        <h2 className="ci2-name">{call.title}</h2>
+        <p className="ci2-kind">{video ? "Video call" : "Voice call"} for you</p>
+      </div>
+      <div className="ci2-actions">
+        <div className="ci2-action">
+          <button
+            type="button"
+            className="ci2-btn ci2-decline"
+            aria-label="Decline"
+            onClick={() => {
+              haptic(12);
+              onDecline();
+            }}
+          >
+            <Px name="hangup" size={24} bevel={false} />
+          </button>
+          Decline
+        </div>
+        <div className="ci2-action">
+          <button
+            ref={accept}
+            type="button"
+            className="ci2-btn ci2-accept"
+            aria-label="Accept"
+            onClick={() => {
+              haptic(12);
+              onAccept();
+            }}
+          >
+            <Px name={video ? "video" : "phone"} size={24} bevel={false} />
+          </button>
+          Accept
+        </div>
+      </div>
+      <p className="ci2-hint">Enter to answer · Esc to decline</p>
+    </div>
   );
 }
 
@@ -100,7 +144,6 @@ export function IncomingCallHost() {
   const incoming = useCalls((s) => s.incoming);
   const accept = useCalls((s) => s.accept);
   const decline = useCalls((s) => s.decline);
-  // Dev/QA hook: window.__secretsRing({ conversation_id, kind, title }) rings without a backend.
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const w = window as unknown as { __secretsRing?: unknown; __secretsCalls?: unknown };
@@ -111,8 +154,5 @@ export function IncomingCallHost() {
       delete w.__secretsCalls;
     };
   }, []);
-  return createPortal(
-    <AnimatePresence>{incoming && <IncomingCallScreen key={incoming.id} call={incoming} onAccept={() => void accept()} onDecline={decline} />}</AnimatePresence>,
-    document.body,
-  );
+  return createPortal(incoming ? <IncomingCallScreen key={incoming.id} call={incoming} onAccept={() => void accept()} onDecline={decline} /> : null, document.body);
 }

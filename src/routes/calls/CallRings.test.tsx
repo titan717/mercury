@@ -23,6 +23,7 @@ describe("incoming call", () => {
     useCalls.setState({ start });
     useCalls.getState().ring({ conversation_id: "c2", kind: "video", title: "Noah" });
     await useCalls.getState().accept();
+    // Without a caller peer (dev ring / demo) accepting simply opens a call to that conversation.
     expect(start).toHaveBeenCalledWith({ conversation_id: "c2", kind: "video", title: "Noah" });
     expect(useCalls.getState().incoming).toBeNull();
   });

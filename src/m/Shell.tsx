@@ -33,6 +33,7 @@ import { useFlags } from "../lib/flags";
 import { USE_MOCKS } from "../config";
 import { Avatar, Dialog, Kbd, MOD, Toasts } from "./kit";
 import { useSignOut } from "./signOut";
+import "../stores/calls"; // registers the call.signal listener so calls can ring anywhere
 import { prefetchPath } from "../routeLoaders";
 import { RouteBoundary } from "../ui/RouteBoundary";
 

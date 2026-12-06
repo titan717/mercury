@@ -1,16 +1,61 @@
-import { describe, expect, it } from "vitest";
-import { CALLS_NOT_SET_UP, failureMessage } from "./calls";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ServerFrame } from "@shared";
+import { handleCallFrame, useCalls } from "./calls";
+import { useSession } from "./session";
+import { realtime } from "../lib/realtime";
 
-const res = (status: number, body: unknown = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const sig = (kind: string, extra: Partial<Extract<ServerFrame, { t: "call.signal" }>> = {}): ServerFrame =>
+  ({ t: "call.signal", conversation_id: "c1", call_id: "k1", from: "u2", from_device: "d2", kind, media: "voice", data: { peer: "p2" }, ...extra }) as ServerFrame;
 
-describe("voice service failures", () => {
-  it("503 or livekit_not_configured -> calls aren't set up", async () => {
-    expect(await failureMessage(res(503))).toBe(CALLS_NOT_SET_UP);
-    expect(await failureMessage(res(500, { error: "livekit_not_configured" }))).toBe(CALLS_NOT_SET_UP);
+describe("call signaling", () => {
+  let sent: unknown[];
+  beforeEach(() => {
+    sent = [];
+    vi.spyOn(realtime, "send").mockImplementation((f) => {
+      sent.push(f);
+      return true;
+    });
+    useSession.setState({ user: { id: "u1", username: "me", display_name: "Me" } as never });
+    useCalls.setState({ active: null, incoming: null, history: [] });
   });
-  it("maps auth and membership errors", async () => {
-    expect(await failureMessage(res(401))).toMatch(/sign in again/);
-    expect(await failureMessage(res(403))).toMatch(/not a member/);
-    expect(await failureMessage(res(400, { message: "Bad kind" }))).toBe("Bad kind");
+  afterEach(() => vi.restoreAllMocks());
+
+  it("an invite rings and tells the caller we're ringing", async () => {
+    await handleCallFrame(sig("invite"));
+    expect(useCalls.getState().incoming).toMatchObject({ id: "k1", from_id: "u2", from_peer: "p2", kind: "voice" });
+    expect(sent).toContainEqual(expect.objectContaining({ t: "call.signal", kind: "ringing", to: "u2" }));
+  });
+
+  it("answers busy while already in another call", async () => {
+    useCalls.setState({ active: { id: "other", conversation_id: "c9" } as never });
+    await handleCallFrame(sig("invite"));
+    expect(useCalls.getState().incoming).toBeNull();
+    expect(sent).toContainEqual(expect.objectContaining({ kind: "busy", to: "u2" }));
+  });
+
+  it("stops ringing when I answer on another device", async () => {
+    await handleCallFrame(sig("invite"));
+    await handleCallFrame(sig("accept", { from: "u1" }));
+    expect(useCalls.getState().incoming).toBeNull();
+  });
+
+  it("records a missed call when the caller hangs up first", async () => {
+    await handleCallFrame(sig("invite"));
+    await handleCallFrame(sig("hangup"));
+    expect(useCalls.getState().incoming).toBeNull();
+    expect(useCalls.getState().history[0]).toMatchObject({ id: "k1", outcome: "missed", direction: "in" });
+  });
+
+  it("decline sends a decline to the caller and logs it", async () => {
+    await handleCallFrame(sig("invite"));
+    useCalls.getState().decline();
+    expect(sent).toContainEqual(expect.objectContaining({ kind: "decline", to: "u2" }));
+    expect(useCalls.getState().history[0]).toMatchObject({ outcome: "missed", reason: "Declined" });
+  });
+
+  it("a declined 1:1 call shows the reason before closing", async () => {
+    useCalls.setState({ active: { id: "k1", conversation_id: "c1", title: "Ben", kind: "voice", direction: "out", started_at: "", phase: "ringing", connectedAt: null } });
+    await handleCallFrame(sig("decline"));
+    expect(useCalls.getState().active).toMatchObject({ phase: "ended", reason: "Ben declined" });
   });
 });
