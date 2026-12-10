@@ -12,7 +12,7 @@ import '../state/auth_controller.dart';
 import 'auth_widgets.dart';
 import 'sign_in_screen.dart';
 
-final _usernameRe = RegExp(r'^[a-z0-9_.]{3,32}$');
+final _usernameRe = RegExp(r'^[a-z0-9_.]{3,24}$');
 final _emailRe = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -156,7 +156,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 validator: (v) =>
                     _usernameRe.hasMatch((v ?? '').trim().toLowerCase())
                     ? null
-                    : '3–32 characters: letters, numbers, _ or .',
+                    : '3–24 characters: letters, numbers, _ or .',
               ),
               const SizedBox(height: Space.s3),
               TextFormField(

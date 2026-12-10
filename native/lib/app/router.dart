@@ -7,6 +7,7 @@ import '../features/auth/state/auth_controller.dart';
 import '../features/auth/ui/sign_in_screen.dart';
 import '../features/auth/ui/sign_up_screen.dart';
 import '../features/auth/ui/verify_email_screen.dart';
+import '../features/profile/profile_route.dart';
 import '../features/shell/home_shell.dart';
 
 const _publicPaths = {'/signin', '/signup'};
@@ -16,6 +17,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref
     ..listen(authControllerProvider, (_, _) => refresh.value++)
     ..listen(verifySkippedProvider, (_, _) => refresh.value++)
+    ..listen(emailVerificationRequiredProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -32,7 +34,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         return _publicPaths.contains(path) ? null : '/signin';
       }
       final needsVerify =
-          session.user.needsVerification && !ref.read(verifySkippedProvider);
+          ref.read(emailVerificationRequiredProvider) &&
+          session.user.needsVerification &&
+          !ref.read(verifySkippedProvider);
       if (needsVerify && path != '/verify') return '/verify';
       if (!needsVerify &&
           path == '/verify' &&
@@ -53,6 +57,36 @@ final routerProvider = Provider<GoRouter>((ref) {
             VerifyEmailScreen(token: s.uri.queryParameters['token']),
       ),
       GoRoute(path: '/home', builder: (_, _) => const HomeShell()),
+      GoRoute(
+        path: '/chat/:id',
+        builder: (_, s) => HomeShell(chatId: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/docks',
+        builder: (_, _) => const HomeShell(tab: HomeTab.docks),
+      ),
+      GoRoute(
+        path: '/dock/:id',
+        builder: (_, s) =>
+            HomeShell(tab: HomeTab.docks, dockId: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/ai',
+        builder: (_, _) => const HomeShell(tab: HomeTab.ai),
+      ),
+      GoRoute(
+        path: '/ai/:id',
+        builder: (_, s) =>
+            HomeShell(tab: HomeTab.ai, chatId: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const HomeShell(tab: HomeTab.settings),
+      ),
+      GoRoute(
+        path: '/profile/:id',
+        builder: (c, s) => ProfileRoute(idOrUsername: s.pathParameters['id']!),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

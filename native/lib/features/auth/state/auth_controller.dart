@@ -130,3 +130,20 @@ class AuthController extends AsyncNotifier<Session?> {
     state = const AsyncData(null);
   }
 }
+
+/// `GET /v1/config` (feature flags). Null until loaded or when offline.
+final serverConfigProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
+  try {
+    return await ref.read(authRepositoryProvider).config();
+  } on Object {
+    return null;
+  }
+});
+
+/// Whether this server requires verified email. Defaults to false when the
+/// config hasn't loaded, so an offline start never blocks on verification.
+final emailVerificationRequiredProvider = Provider<bool>((ref) {
+  final cfg = ref.watch(serverConfigProvider).value;
+  final f = cfg?['features'];
+  return f is Map && f['emailVerification'] == true;
+});
