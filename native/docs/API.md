@@ -189,12 +189,21 @@ Effort → steps: instant 2, low 4, medium 10, high 20, ultra 40. AI chats are *
 ## Meta
 
 `GET /v1/config` → `{features, auth:{email_login, password_reset, mail, google?}, ai:{server_keys}, changelog}`.
-Native addition: `GET /v1/app/version?platform=android|ios|windows|macos` →
-`{latest, minimum, url, notes?}` (from env `APP_VERSION_*`, falls back to the latest GitHub Release).
+Native additions (implemented in api.secrets `modules/native`, migration `019_native_apps`):
+`auth.google = {enabled, provider:"supabase", supabase_url, anon_key} | null` and `push = {fcm: bool}`.
+`GET /v1/app/version?platform=android|ios|windows|macos` →
+`{platform, latest_version, minimum_version, download_url, release_notes_url}` from env
+`APP_LATEST_VERSION[_<PLATFORM>]`, `APP_MIN_VERSION[_<PLATFORM>]`, `APP_DOWNLOAD_URL[_<PLATFORM>]`.
 
 ## Safety (native additions)
 
-`POST /v1/reports {target: "message"|"user"|"dock", target_id, reason, details?, messages?}` (for
-E2EE chats the reporter's device attaches the decrypted messages it chooses),
-`POST /v1/blocks {user_id}` / `DELETE /v1/blocks/:userId` / `GET /v1/blocks`,
-`POST /v1/bug-reports {app_version, platform, os_version?, description, log?, screenshot?(base64 png ≤ 1 MB)}`.
+- `POST /v1/reports {target_kind: "user"|"message"|"dock"|"conversation", target_id, reason, details?}` → `201 {id}` (10/hour).
+- `POST /v1/blocks {user_id}`, `DELETE /v1/blocks/:userId`, `GET /v1/blocks` → `{blocks:[{user, blocked_at}]}`.
+  A block stops DM sends both ways (`403 blocked`) and suppresses pushes from the blocked user.
+- `POST /v1/bug-reports {description, app_version?, platform?, os_version?, device?, log?: string[], screenshot_id?}` → `201 {id}` (5/hour).
+  `screenshot_id` is an attachment uploaded by the same user. Never include message content.
+- `POST /v1/auth/google {access_token}` → Session (`201` when the account was created). Links by
+  `supabase_id`, then by verified email; new accounts get a username from the email and no password.
+- Push: FCM HTTP v1 when `FCM_SERVICE_ACCOUNT` (JSON or base64) is set. Honors `chat_prefs`
+  (`mute` = nothing, `mentions` = mentions only) and blocks. E2EE messages push "New message".
+- Uploads: `ATTACHMENTS_PER_HOUR` (default 5, `0` = unlimited) → `429 attachment_limit` + `Retry-After`.
