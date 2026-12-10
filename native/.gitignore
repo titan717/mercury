@@ -1,3 +1,24 @@
 node_modules/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
+
+# Flutter app
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+# Secrets: never commit
+.env
+*.env
+android/key.properties
+android/app/*.jks
+*.keystore
+*.jks
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+*.p12
+*.mobileprovision
+*.pfx
