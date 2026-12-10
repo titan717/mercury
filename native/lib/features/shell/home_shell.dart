@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import '../chats/ui/chat_page.dart';
 import '../chats/ui/messages_page.dart';
 import '../docks/ui/docks_page.dart';
 import '../settings/ui/settings_page.dart';
+import 'quick_switcher.dart';
 
 enum HomeTab { messages, docks, ai, settings }
 
@@ -93,26 +95,30 @@ class HomeShell extends ConsumerWidget {
 
     if (wide) {
       final main = chatPane(withBack: false);
-      return Scaffold(
-        body: Row(
-          children: [
-            _Rail(tab: effectiveTab, onTab: goTab),
-            if (effectiveTab == HomeTab.settings || effectiveTab == HomeTab.ai)
-              Expanded(child: listPane())
-            else ...[
-              SizedBox(width: Layout.list, child: listPane()),
-              VerticalDivider(width: 1, color: context.palette.border),
-              Expanded(
-                child:
-                    main ??
-                    const EmptyState(
-                      icon: Icons.forum_outlined,
-                      title: 'Pick a conversation',
-                      body: 'Choose a chat on the left, or start a new one.',
-                    ),
-              ),
+      return _withShortcuts(
+        context,
+        Scaffold(
+          body: Row(
+            children: [
+              _Rail(tab: effectiveTab, onTab: goTab),
+              if (effectiveTab == HomeTab.settings ||
+                  effectiveTab == HomeTab.ai)
+                Expanded(child: listPane())
+              else ...[
+                SizedBox(width: Layout.list, child: listPane()),
+                VerticalDivider(width: 1, color: context.palette.border),
+                Expanded(
+                  child:
+                      main ??
+                      const EmptyState(
+                        icon: Icons.forum_outlined,
+                        title: 'Pick a conversation',
+                        body: 'Choose a chat on the left, or start a new one.',
+                      ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       );
     }
@@ -157,6 +163,17 @@ class HomeShell extends ConsumerWidget {
     );
   }
 }
+
+/// Ctrl+K (Windows) / Cmd+K (macOS) opens the quick switcher.
+Widget _withShortcuts(BuildContext context, Widget child) => CallbackShortcuts(
+  bindings: {
+    const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
+        showQuickSwitcher(context),
+    const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+        showQuickSwitcher(context),
+  },
+  child: Focus(autofocus: true, child: child),
+);
 
 class _BottomNav extends ConsumerWidget {
   const _BottomNav({required this.tab, required this.onTab});

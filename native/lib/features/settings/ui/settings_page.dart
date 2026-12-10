@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config.dart';
+import '../../../app/desktop.dart';
 import '../../../app/theme/theme_mode.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/providers.dart';
@@ -201,13 +202,15 @@ Future<void> runUpdateCheck(BuildContext context, WidgetRef ref) async {
             child: const Text('Later'),
           ),
           FilledButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(c);
-              openUrl(
+              // Desktop release builds update in place through the appcast.
+              if (await desktopCheckForUpdates()) return;
+              await openUrl(
                 u.downloadUrl.isEmpty ? AppConfig.downloadUrl : u.downloadUrl,
               );
             },
-            child: const Text('Download'),
+            child: Text(desktopUpdaterEnabled ? 'Update' : 'Download'),
           ),
         ],
       ),
