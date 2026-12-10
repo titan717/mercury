@@ -216,6 +216,37 @@ class ChatSession {
     });
     unawaited(outbox.pump());
     await sync.start();
+    unawaited(syncPrefs());
+  }
+
+  /* ---------- per-chat notification mode (all | mentions | mute) ---------- */
+
+  Future<void> syncPrefs() async {
+    try {
+      final r = await api.get<Map<String, dynamic>>('/v1/me/chat-prefs');
+      for (final p
+          in (r['prefs'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>()) {
+        final id = p['conversation_id'], mode = p['mode'];
+        if (id is String && mode is String) await store.setNotifyMode(id, mode);
+      }
+    } on Object {
+      // Offline or older server: keep the local values.
+    }
+  }
+
+  Future<void> setNotifyMode(String chatId, String mode) async {
+    final before = (await store.chat(chatId))?.notifyMode ?? 'all';
+    await store.setNotifyMode(chatId, mode);
+    try {
+      await api.put<dynamic>(
+        '/v1/me/chat-prefs',
+        body: {'conversation_id': chatId, 'mode': mode},
+      );
+    } on Object {
+      await store.setNotifyMode(chatId, before);
+      rethrow;
+    }
   }
 
   void _onE2e() {
