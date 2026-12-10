@@ -50,6 +50,7 @@ const Verify = named("auth", "Verify");
 const Onboarding = named("onboarding", "Onboarding");
 const ConnectScreen = named("connect", "ConnectScreen");
 const LegalScreen = named("legal", "LegalScreen");
+const DownloadScreen = named("download", "DownloadScreen");
 
 const MomentsPage = lazy(() => import("./routes/moments"));
 const NotesPage = lazy(() => import("./routes/notes"));
@@ -192,6 +193,7 @@ export function App() {
         <Route path="/forgot" element={<Forgot />} />
         <Route path="/reset" element={<Reset />} />
         <Route path="/verify" element={<Verify />} />
+        <Route path="/download" element={<RouteBoundary><DownloadScreen /></RouteBoundary>} />
         <Route path="/legal" element={<RouteBoundary><LegalScreen /></RouteBoundary>} />
         <Route path="/legal/:doc" element={<RouteBoundary><LegalScreen /></RouteBoundary>} />
         <Route path="/terms" element={<Navigate to="/legal/terms" replace />} />

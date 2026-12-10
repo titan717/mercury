@@ -1,0 +1,56 @@
+/* /download — same Voxel sky as the legal pages; 4px spacing scale. */
+.dl-main { max-width: 1040px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 40px) 0; }
+.dl-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 24px 0 40px; }
+.dl-hero h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 8px 0 0; color: var(--ink); }
+.dl-sub { max-width: 560px; margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.dl-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 16px; min-height: 96px; }
+.dl-btn {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 14px 28px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--ember); color: var(--on-ember); font: inherit; font-weight: 700; font-size: 16px;
+  text-decoration: none; box-shadow: 0 8px 24px rgba(106, 76, 240, 0.28);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.dl-btn small { font-weight: 500; font-size: 12px; opacity: 0.86; }
+.dl-btn:hover { background: var(--ember-hi); transform: translateY(-1px); }
+.dl-btn:active { transform: translateY(1px) scale(0.98); }
+.dl-btn:focus-visible, .dl-file:focus-visible, .dl-sha:focus-visible { outline: 2px solid var(--ember-ink); outline-offset: 2px; }
+.dl-muted { color: var(--ink-3); font-size: 14px; line-height: 1.5; margin: 0; }
+.dl-muted a, .dl-foot a, .dl-sums a { color: var(--ember-ink); }
+.dl-err { color: var(--bad); margin: 0; }
+.dl-skel { display: block; border-radius: 999px; background: linear-gradient(90deg, var(--s3), var(--s4), var(--s3)); background-size: 200% 100%; animation: dl-shimmer 1.2s linear infinite; }
+.dl-skel-btn { width: 240px; height: 52px; }
+.dl-skel-line { width: 180px; height: 12px; }
+@keyframes dl-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .dl-skel { animation: none; } .dl-btn { transition: none; } }
+
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.dl-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--r3);
+  background: var(--s1); border: 1px solid var(--line-2); backdrop-filter: blur(12px);
+}
+.dl-card.is-mine { border-color: var(--ember); box-shadow: 0 0 0 3px var(--ember-tint); }
+.dl-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dl-card h2 { font-size: 18px; margin: 0; color: var(--ink); }
+.dl-chip { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 999px; background: var(--ember-tint); color: var(--ember-ink); }
+.dl-files { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.dl-files li { display: flex; flex-direction: column; gap: 4px; }
+.dl-file {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: var(--r1); border: 1px solid var(--line-2);
+  background: var(--s2); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px;
+}
+.dl-file.is-primary { background: var(--ember-tint); border-color: transparent; color: var(--ember-ink); }
+.dl-file small { color: var(--ink-3); font-weight: 500; }
+.dl-sha { align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink-3); }
+.dl-sha code { font-family: var(--mono); font-size: 12px; }
+
+.dl-sums { margin-top: 40px; padding: 20px; border-radius: var(--r3); background: var(--s1); border: 1px solid var(--line-2); overflow-x: auto; }
+.dl-sums h2 { font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+.dl-sums table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+.dl-sums th, .dl-sums td { text-align: left; padding: 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.dl-sums th { color: var(--ink-3); font-weight: 600; }
+.dl-sums td:first-child { white-space: nowrap; color: var(--ink); }
+.dl-sums code { font-family: var(--mono); font-size: 12px; word-break: break-all; color: var(--ink-2); }
+.dl-foot { text-align: center; padding: 32px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

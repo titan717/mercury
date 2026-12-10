@@ -15,6 +15,7 @@ export const loaders = {
   onboarding: () => import("./m/Onboarding"),
   connect: () => import("./m/device/Connect"),
   legal: () => import("./m/Legal"),
+  download: () => import("./m/Download"),
 };
 
 type Key = keyof typeof loaders;
@@ -36,6 +37,7 @@ const BY_PATH: [RegExp, Key][] = [
   [/^\/u\//, "person"],
   [/^\/changelog/, "changelog"],
   [/^\/(legal|terms|privacy)/, "legal"],
+  [/^\/download/, "download"],
 ];
 
 /** Warm the chunk for a path, e.g. from onPointerEnter on a link. */
