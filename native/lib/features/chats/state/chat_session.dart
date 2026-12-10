@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
-import '../../../core/db/database.dart' hide User;
+import '../../../core/db/database.dart' hide User, Attachment;
 import '../../../core/models/user.dart';
 import '../../../core/models/message.dart';
 import '../../../core/providers.dart';
@@ -31,6 +32,8 @@ class ChatSession {
     this.outbox,
     this.e2ee,
     this._password,
+    this._seal,
+    this.api,
   );
 
   factory ChatSession.open({
@@ -86,6 +89,8 @@ class ChatSession {
       outbox,
       e2ee,
       password,
+      seal,
+      api,
     );
   }
 
@@ -117,6 +122,80 @@ class ChatSession {
   final OutboxService outbox;
   final E2eeService e2ee;
   String? _password;
+  final Sealer _seal;
+  final ApiClient api;
+
+  /* ---------- attachments (5 per rolling hour, enforced by the server) ---------- */
+
+  static const attachmentsPerHour = 5;
+
+  Future<List<int>> _uploadTimes() async {
+    final raw = await db.getKv('att.times');
+    final cut = DateTime.now().millisecondsSinceEpoch - 3600 * 1000;
+    if (raw == null) return [];
+    return raw
+        .split(',')
+        .map(int.tryParse)
+        .whereType<int>()
+        .where((t) => t > cut)
+        .toList();
+  }
+
+  /// How many uploads are left this hour (local estimate; the server decides).
+  Future<int> attachmentsLeft() async =>
+      (attachmentsPerHour - (await _uploadTimes()).length).clamp(
+        0,
+        attachmentsPerHour,
+      );
+
+  /// Uploads one file. Throws [ApiError] `attachment_limit` (429) at the cap.
+  Future<Attachment> upload(List<int> bytes, String name, String mime) async {
+    final form = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: name,
+        contentType: DioMediaType.parse(mime),
+      ),
+    });
+    final r = await api.post<Map<String, dynamic>>(
+      '/v1/attachments',
+      body: form,
+    );
+    final times = await _uploadTimes()
+      ..add(DateTime.now().millisecondsSinceEpoch);
+    await db.setKv('att.times', times.join(','));
+    return Attachment.fromJson(r);
+  }
+
+  /* ---------- message actions ---------- */
+
+  Future<void> edit(String chatId, String messageId, MessageBody body) async {
+    final sealed = await _seal(chatId, body);
+    final r = await api.patch<Map<String, dynamic>>(
+      '/v1/messages/$messageId',
+      body: {'ciphertext': sealed.ciphertext, 'nonce': sealed.nonce},
+    );
+    final m = MessageView.fromJson(r);
+    await store.upsertMessages([m]);
+  }
+
+  Future<void> deleteMessage(String messageId) async {
+    final r = await api.delete<Map<String, dynamic>>('/v1/messages/$messageId');
+    await store.upsertMessages([MessageView.fromJson(r)]);
+  }
+
+  Future<void> react(String messageId, String emoji, {required bool on}) async {
+    final r = on
+        ? await api.post<Map<String, dynamic>>(
+            '/v1/messages/$messageId/reactions',
+            body: {'emoji': emoji},
+          )
+        : await api.delete<Map<String, dynamic>>(
+            '/v1/messages/$messageId/reactions/${Uri.encodeComponent(emoji)}',
+          );
+    await store.upsertMessages([MessageView.fromJson(r)]);
+  }
+
   AppLifecycleListener? _life;
   StreamSubscription<RtStatus>? _rtSub;
 
