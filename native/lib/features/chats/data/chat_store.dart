@@ -164,6 +164,15 @@ class ChatStore {
           .watch()
           .map((r) => r.map((m) => m.userId).toList());
 
+  Stream<Map<String, List<String>>> watchAllMembers() =>
+      db.select(db.members).watch().map((rows) {
+        final out = <String, List<String>>{};
+        for (final r in rows) {
+          (out[r.chatId] ??= []).add(r.userId);
+        }
+        return out;
+      });
+
   Future<void> setUnread(String chatId, int n) => (db.update(
     db.chats,
   )..where((t) => t.id.equals(chatId))).write(ChatsCompanion(unread: Value(n)));

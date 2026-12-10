@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/db/database.dart' hide User;
+import '../../../core/models/user.dart';
 import '../../../core/models/message.dart';
 import '../../../core/providers.dart';
 import '../../../core/realtime/realtime_client.dart';
@@ -216,9 +217,9 @@ final chatListProvider = StreamProvider<List<Chat>>((ref) {
   return s.store.watchChats();
 });
 
-final usersProvider = StreamProvider((ref) {
+final usersProvider = StreamProvider<Map<String, User>>((ref) {
   final s = ref.watch(chatSessionProvider);
-  if (s == null) return Stream.value(const <String, Never>{});
+  if (s == null) return Stream.value(const <String, User>{});
   return s.store.watchUsers();
 });
 
