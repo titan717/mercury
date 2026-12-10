@@ -69,7 +69,7 @@ jobs:
         if: env.KEYSTORE_B64 != ''
         run: |
           echo "$KEYSTORE_B64" | base64 -d > android/app/release.jks
-          printf 'storeFile=app/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+          printf 'storeFile=app/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" > android/key.properties
       - name: Firebase config (optional)
         if: env.GOOGLE_SERVICES_JSON_B64 != ''
         run: echo "$GOOGLE_SERVICES_JSON_B64" | base64 -d > android/app/google-services.json

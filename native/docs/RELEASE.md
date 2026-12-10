@@ -39,7 +39,7 @@ Add them in GitHub under **Settings → Secrets and variables → Actions** in `
 | `ANDROID_KEYSTORE_BASE64` | Release keystore (`base64 -w0 release.jks`) | APK/AAB are debug-signed: fine for sideloading, rejected by Play |
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password | — |
 | `ANDROID_KEY_ALIAS` | Key alias | — |
-| `ANDROID_KEY_PASSWORD` | Key password | — |
+| `ANDROID_KEY_PASSWORD` | Key password (optional; defaults to the store password, as in the existing PKCS12 keystore) | — |
 | `GOOGLE_SERVICES_JSON_BASE64` | `android/app/google-services.json` (FCM) | No push on Android; in-app notifications only |
 | `GOOGLE_SERVICE_INFO_PLIST_BASE64` | `ios/Runner/GoogleService-Info.plist` (FCM) | No push on iOS |
 | `FIREBASE_DART_DEFINES` | Space-separated `FIREBASE_API_KEY=… FIREBASE_PROJECT_ID=… FIREBASE_SENDER_ID=… FIREBASE_ANDROID_APP_ID=… FIREBASE_IOS_APP_ID=…` | Push switched off (the app checks `AppConfig.firebaseConfigured`) |
