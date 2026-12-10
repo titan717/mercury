@@ -311,7 +311,7 @@ class ChatStore {
     db.messages,
   )..where((t) => t.id.equals('local:$clientMsgId'))).go();
 
-  /// Newest [limit] messages of a chat, oldest first. Grows as the user scrolls up.
+  /// Newest [limit] messages of a chat, newest first (the list is reversed). Grows as the user scrolls up.
   Stream<List<Message>> watchMessages(String chatId, {int limit = 60}) {
     final q = db.select(db.messages)
       ..where((t) => t.chatId.equals(chatId))
