@@ -287,9 +287,11 @@ jobs:
           fi
       - name: Desktop appcast
         run: |
+          tag=${GITHUB_REF_NAME}
+          [[ "$GITHUB_REF_TYPE" == "tag" ]] || tag="native-v${{ needs.meta.outputs.version }}"
           python3 native/tool/release/appcast.py \
             --version "${{ needs.meta.outputs.version }}" --build "${{ needs.meta.outputs.build }}" \
-            --base "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}" \
+            --base "https://github.com/${{ github.repository }}/releases/download/$tag" \
             --dist dist --out appcast.xml
           gh release view native-appcast > /dev/null 2>&1 || gh release create native-appcast --title "Native appcast" --notes "Auto-update feed for the desktop apps. Do not delete." --prerelease --latest=false
           gh release upload native-appcast appcast.xml --clobber
