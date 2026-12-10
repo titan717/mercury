@@ -33,6 +33,10 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: E2EE interop (web opens Dart envelopes)
+        run: node tool/e2e_web.mjs verify build/e2e_dart.json
 
   android:
     name: Android
