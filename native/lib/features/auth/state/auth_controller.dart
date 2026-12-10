@@ -6,6 +6,7 @@ import '../../../core/api/api_error.dart';
 import '../../../core/log/app_log.dart';
 import '../../../core/models/user.dart';
 import '../../../core/providers.dart';
+import '../../../core/storage/secure_store.dart';
 import '../data/auth_repository.dart';
 import '../data/google_sign_in.dart';
 
@@ -76,7 +77,9 @@ class AuthController extends AsyncNotifier<Session?> {
   }
 
   Future<void> login(String identifier, String password) async {
-    await _adopt(await _repo.login(identifier, password));
+    final s = await _repo.login(identifier, password);
+    ref.read(pendingPasswordProvider).value = password;
+    await _adopt(s);
   }
 
   Future<void> signup({
@@ -86,15 +89,15 @@ class AuthController extends AsyncNotifier<Session?> {
     String? displayName,
     String? birthday,
   }) async {
-    await _adopt(
-      await _repo.signup(
-        username: username,
-        password: password,
-        email: email,
-        displayName: displayName,
-        birthday: birthday,
-      ),
+    final s = await _repo.signup(
+      username: username,
+      password: password,
+      email: email,
+      displayName: displayName,
+      birthday: birthday,
     );
+    ref.read(pendingPasswordProvider).value = password;
+    await _adopt(s);
   }
 
   Future<void> signInWithGoogle() async {
@@ -115,7 +118,13 @@ class AuthController extends AsyncNotifier<Session?> {
   }
 
   Future<void> signOut() async {
+    final uid = state.value?.user.id;
     await _repo.logout();
+    if (uid != null) {
+      await ref
+          .read(secureStoreProvider)
+          .delete('${SecureKeys.e2ePrivate}.$uid');
+    }
     await _repo.clear();
     _setToken(null);
     state = const AsyncData(null);

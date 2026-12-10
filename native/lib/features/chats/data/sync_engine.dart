@@ -23,6 +23,9 @@ class SyncEngine {
   final RealtimeClient rt;
   final String myId;
 
+  /// Called with a user id when their encryption key changed.
+  void Function(String userId)? onKeysChanged;
+
   StreamSubscription<Map<String, dynamic>>? _sub;
   final _typing =
       StreamController<({String chatId, String userId})>.broadcast();
@@ -208,6 +211,12 @@ class SyncEngine {
         case 'read':
           if (f['user_id'] == myId && f['conversation_id'] is String) {
             await store.setUnread(f['conversation_id'] as String, 0);
+          }
+        case 'keys.changed':
+          final id = f['user_id'] as String?;
+          if (id != null) {
+            onKeysChanged?.call(id);
+            unawaited(store.redecodeLocked());
           }
         case 'error':
           _errors.add(f);

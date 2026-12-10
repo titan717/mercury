@@ -8,6 +8,8 @@ import '../../../core/db/database.dart' hide User;
 import '../../../core/models/message.dart';
 import '../../../core/providers.dart';
 import '../../../core/realtime/realtime_client.dart';
+import '../../../core/storage/secure_store.dart';
+import '../../e2ee/e2ee_service.dart';
 import '../../auth/state/auth_controller.dart';
 import '../data/chat_store.dart';
 import '../data/message_codec.dart';
@@ -26,6 +28,8 @@ class ChatSession {
     this.rt,
     this.sync,
     this.outbox,
+    this.e2ee,
+    this._password,
   );
 
   factory ChatSession.open({
@@ -33,6 +37,8 @@ class ChatSession {
     required String? deviceId,
     required ApiClient api,
     required String? Function() token,
+    required SecureStore secure,
+    String? password,
     AppDatabase? db,
   }) {
     final database = db ?? AppDatabase.forUser(userId);
@@ -40,18 +46,34 @@ class ChatSession {
     final store = ChatStore(database, codec);
     final rt = RealtimeClient(api: api, token: token);
     final sync = SyncEngine(api: api, store: store, rt: rt, myId: userId);
+    final e2ee = E2eeService(api: api, store: secure, userId: userId);
+    Future<Sealed> seal(String chatId, MessageBody body) async {
+      final chat = await store.chat(chatId);
+      if (chat != null && (chat.kind == 'dm' || chat.kind == 'group')) {
+        final members = await store.memberIds(chatId);
+        final ct = await e2ee.seal(
+          body,
+          members,
+          mentions: await _mentions(store, members, body.text),
+        );
+        if (ct != null) return (ciphertext: ct, nonce: null, encrypted: true);
+      }
+      return (
+        ciphertext: MessageCodec.encodePlain(body),
+        nonce: null,
+        encrypted: false,
+      );
+    }
+
     final outbox = OutboxService(
       db: database,
       store: store,
       api: api,
       myId: userId,
       deviceId: deviceId,
-      seal: (chatId, body) async => (
-        ciphertext: MessageCodec.encodePlain(body),
-        nonce: null,
-        encrypted: false,
-      ),
+      seal: seal,
     );
+    sync.onKeysChanged = e2ee.forgetPeer;
     return ChatSession._(
       userId,
       deviceId,
@@ -61,7 +83,27 @@ class ChatSession {
       rt,
       sync,
       outbox,
+      e2ee,
+      password,
     );
+  }
+
+  static Future<List<String>> _mentions(
+    ChatStore store,
+    List<String> members,
+    String text,
+  ) async {
+    if (!text.contains('@')) return const [];
+    final names = RegExp(
+      r'@([a-z0-9_.]{3,24})',
+      caseSensitive: false,
+    ).allMatches(text).map((m) => m.group(1)!.toLowerCase()).toSet();
+    final out = <String>[];
+    for (final id in members) {
+      final u = await store.user(id);
+      if (u != null && names.contains(u.username.toLowerCase())) out.add(id);
+    }
+    return out;
   }
 
   final String userId;
@@ -72,16 +114,43 @@ class ChatSession {
   final RealtimeClient rt;
   final SyncEngine sync;
   final OutboxService outbox;
+  final E2eeService e2ee;
+  String? _password;
   AppLifecycleListener? _life;
   StreamSubscription<RtStatus>? _rtSub;
 
   Future<void> start() async {
+    e2ee.state.addListener(_onE2e);
+    final pw = _password;
+    _password = null;
+    unawaited(() async {
+      await e2ee.init();
+      // A password sign-in opens (or creates) the account key on this device.
+      if (pw != null && !e2ee.isReady) {
+        await e2ee.unlockWithPassword(pw);
+      }
+    }());
     _life = AppLifecycleListener(onResume: () => unawaited(resume()));
     _rtSub = rt.status.listen((s) {
       if (s == RtStatus.online) unawaited(outbox.wake());
     });
     unawaited(outbox.pump());
     await sync.start();
+  }
+
+  void _onE2e() {
+    if (e2ee.isReady && codec.decryptE2e == null) {
+      codec.decryptE2e = e2ee.open;
+      unawaited(store.redecodeLocked());
+    } else if (!e2ee.isReady) {
+      codec.decryptE2e = null;
+    }
+  }
+
+  /// Unlock from the "enter your password" prompt.
+  Future<bool> unlock(String password) async {
+    await e2ee.unlockWithPassword(password);
+    return e2ee.isReady;
   }
 
   Future<void> resume() async {
@@ -97,6 +166,8 @@ class ChatSession {
       outbox.send(chatId, body);
 
   Future<void> close() async {
+    e2ee.state.removeListener(_onE2e);
+    e2ee.dispose();
     _life?.dispose();
     await _rtSub?.cancel();
     outbox.dispose();
@@ -120,6 +191,8 @@ final chatSessionProvider = Provider<ChatSession?>((ref) {
   if (key == null) return null;
   final holder = ref.read(tokenHolderProvider);
   final s = ChatSession.open(
+    secure: ref.read(secureStoreProvider),
+    password: ref.read(pendingPasswordProvider).take(),
     userId: key.$1,
     deviceId: key.$2,
     api: ref.read(apiClientProvider),
@@ -153,4 +226,18 @@ final totalUnreadProvider = StreamProvider<int>((ref) {
   final s = ref.watch(chatSessionProvider);
   if (s == null) return Stream.value(0);
   return s.store.watchTotalUnread();
+});
+
+final e2eStateProvider = StreamProvider<E2eState>((ref) {
+  final s = ref.watch(chatSessionProvider);
+  if (s == null) return Stream.value(E2eState.unknown);
+  final ctl = StreamController<E2eState>();
+  void push() => ctl.add(s.e2ee.state.value);
+  s.e2ee.state.addListener(push);
+  push();
+  ref.onDispose(() {
+    s.e2ee.state.removeListener(push);
+    unawaited(ctl.close());
+  });
+  return ctl.stream;
 });
