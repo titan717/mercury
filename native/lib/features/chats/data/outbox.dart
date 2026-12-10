@@ -48,7 +48,7 @@ class OutboxService {
   Sealer seal;
   final DateTime Function() _now;
 
-  bool _pumping = false;
+  Future<void>? _current;
   bool _again = false;
   Timer? _timer;
   bool _disposed = false;
@@ -127,21 +127,25 @@ class OutboxService {
     db.outbox,
   )..where((t) => t.clientMsgId.equals(clientMsgId))).getSingleOrNull())?.error;
 
-  Future<void> pump() async {
-    if (_disposed) return;
-    if (_pumping) {
+  /// Sends everything due. Calls while a pass is running join that pass
+  /// (and trigger one more), so awaiting this always means "queue drained".
+  Future<void> pump() {
+    if (_disposed) return Future.value();
+    final cur = _current;
+    if (cur != null) {
       _again = true;
-      return;
+      return cur;
     }
-    _pumping = true;
-    try {
-      do {
-        _again = false;
-        await _drain();
-      } while (_again && !_disposed);
-    } finally {
-      _pumping = false;
-    }
+    final f = _loop();
+    _current = f;
+    return f.whenComplete(() => _current = null);
+  }
+
+  Future<void> _loop() async {
+    do {
+      _again = false;
+      await _drain();
+    } while (_again && !_disposed);
   }
 
   Future<void> _drain() async {
