@@ -13,9 +13,14 @@ untouched and are not part of the Flutter build.
 | M1 Auth | done (`native-m1`): email + Google (system browser), verification, session restore, secure storage |
 | M2 Data and sync | done (`native-m2`): drift schema, realtime with backoff, resync on resume, pagination, outbox |
 | M3 E2EE v1 interop | done (`native-m3`): fixtures from web crypto, tests pass both ways |
-| M4 Chat UI | done, waiting for CI: messages page, chat page, composer, docks, profile, shell |
-| M5 Notifications | done, waiting for CI: FCM when configured, local alerts, mute and mention-only, tap opens chat |
-| M6 AI chat | next |
+| M4 Chat UI | done (`native-m4`): messages page, chat page, composer, docks, profile, shell |
+| M5 Notifications | done (`native-m5`): FCM when configured, local alerts, mute and mention-only, tap opens chat |
+| M6 AI chat | done (`native-m6`): streaming, model selector (search, free/paid, last used per chat), effort slider, provider presets with Test connection, 429 countdown |
+| M7 Settings and safety | done (`native-m7`): profile, password, appearance, notifications, AI providers, blocked users, report, bug report, legal, delete-account link, update check |
+| M8 Desktop | done (`native-m8`): three-pane when wide, bottom nav when narrow, min window 420x560 with saved size, Ctrl/Cmd+K switcher, desktop notifications, auto_updater on the appcast |
+| M9 Release engineering | done (`native-m9`): `native-release.yml`, APK/AAB, Windows installer + zip, DMG, IPA, SHA-256 sums, appcast, `docs/RELEASE.md` |
+| M10 Hardening | done: crypto/outbox/sync/AI/settings tests, 10,000-message test, widget tests for list/AI screens, semantics labels, 2x text test, empty/error/retry states |
+| Web `/download` | done: reads the newest `native-v*` release, detects OS, lists every platform with SHA-256 |
 
 ## Assumptions
 
@@ -47,6 +52,19 @@ untouched and are not part of the Flutter build.
 - Username rule is `^[a-z0-9_.]{3,24}$` to match the server. Email verification is skipped when
   `/v1/config` reports `features.emailVerification: false` (production today).
 
+- AI chats are stored only on the device, in the per-user drift key-value table (`ai.chats`).
+  API keys are kept in secure storage as `mercury.ai.key.<provider>` and never synced.
+- OpenRouter "Test connection" calls `https://openrouter.ai/api/v1/key`; other providers list models.
+- The model list is cached for 6 hours, with a bundled fallback list when offline. "Free" means
+  zero prompt and completion price.
+- window_manager 0.7 ships a new API; the app uses it (not `legacy.dart`).
+- The desktop appcast lives on a fixed release, `native-appcast`. Native releases are published
+  with `--latest=false` so the Tauri `v*` releases keep "Latest".
+- Delete account opens `${webUrl}/settings/account` (the server has no native delete flow yet).
+- Sparkle on macOS needs an EdDSA key or a Developer ID signature to update in place; without
+  them the update check still offers the download page.
+- Android release builds skip AGP lint (it crashed on a plugin's Javadoc); the Dart analyzer is the gate.
+
 ## Blockers
 
 - None. CI runner queues are slow (a full run takes about 15 minutes, newer pushes supersede
@@ -54,4 +72,4 @@ untouched and are not part of the Flutter build.
 
 ## Next
 
-- M6 AI chat, M7 settings and safety, M9 release engineering, M8 desktop, M10 hardening.
+- See `docs/HANDOFF.md` for the secrets and human steps, known gaps and backlog.
