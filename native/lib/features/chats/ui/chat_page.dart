@@ -11,6 +11,7 @@ import '../../../core/models/message.dart';
 import '../../../core/ui/avatar.dart';
 import '../../../core/ui/states.dart';
 import '../../e2ee/e2ee_service.dart';
+import '../../notifications/notification_service.dart';
 import '../../profile/profile_sheet.dart';
 import '../../safety/report_dialog.dart';
 import '../state/chat_list.dart';
@@ -92,7 +93,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    _notifier = ref.read(activeChatProvider.notifier);
+    _setActive();
     _loadNewest();
+  }
+
+  late final ActiveChat _notifier;
+
+  void _setActive() {
+    final id = widget.chatId;
+    Future.microtask(() {
+      _notifier.set(id);
+      unawaited(ref.read(notificationServiceProvider).clearChat(id));
+    });
   }
 
   @override
@@ -104,12 +117,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _lastRead = null;
       _firstLoad = true;
       _error = null;
+      _setActive();
       _loadNewest();
     }
   }
 
   @override
   void dispose() {
+    final id = widget.chatId;
+    Future.microtask(() => _notifier.clear(id));
     _scroll.dispose();
     super.dispose();
   }

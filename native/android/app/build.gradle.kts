@@ -6,6 +6,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push is optional: Firebase is wired only when CI (or a developer) drops in
+// android/app/google-services.json. Without it the app builds and runs with
+// push switched off.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Release signing comes from android/key.properties (written by CI from secrets).
 // Without it, release builds are debug-signed so they still install.
 val keystoreProps = Properties().apply {

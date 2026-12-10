@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/notifications/notification_service.dart';
 import 'deep_links.dart';
 import 'router.dart';
 import 'theme/theme.dart';
@@ -22,6 +23,10 @@ class _MercuryAppState extends ConsumerState<MercuryApp> {
     super.initState();
     if (widget.enableDeepLinks) {
       _links = DeepLinks((loc) => ref.read(routerProvider).go(loc))..start();
+      final n = ref.read(notificationServiceProvider);
+      n.init().then(
+        (_) => n.setOpenHandler((loc) => ref.read(routerProvider).go(loc)),
+      );
     }
   }
 
@@ -34,6 +39,7 @@ class _MercuryAppState extends ConsumerState<MercuryApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    if (widget.enableDeepLinks) ref.watch(notificationBindingProvider);
     return MaterialApp.router(
       title: 'Mercury',
       debugShowCheckedModeBanner: false,

@@ -33,6 +33,7 @@ class SyncEngine {
   final _presenceCtl = StreamController<Map<String, bool>>.broadcast();
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
   final _acks = StreamController<MessageView>.broadcast();
+  final _incoming = StreamController<MessageView>.broadcast();
   final Set<String> _exhausted = {};
   bool _syncing = false;
 
@@ -41,6 +42,10 @@ class SyncEngine {
   Map<String, bool> get presenceNow => Map.unmodifiable(_presence);
   Stream<Map<String, dynamic>> get frameErrors => _errors.stream;
   Stream<MessageView> get acks => _acks.stream;
+
+  /// Live messages from other people (not catch-up batches), after they
+  /// are stored. Drives local notifications.
+  Stream<MessageView> get incoming => _incoming.stream;
 
   Future<void> start() async {
     _sub ??= rt.frames.listen((f) => unawaited(handle(f)));
@@ -169,6 +174,7 @@ class SyncEngine {
           );
           await _ensureChats([m]);
           await store.upsertMessages([m], bumpUnread: true, myId: myId);
+          if (m.senderId != myId) _incoming.add(m);
         case 'msg.update':
           final m = MessageView.fromJson(
             (f['message'] as Map).cast<String, dynamic>(),
@@ -247,5 +253,6 @@ class SyncEngine {
     await _presenceCtl.close();
     await _errors.close();
     await _acks.close();
+    await _incoming.close();
   }
 }

@@ -119,6 +119,7 @@ class AuthController extends AsyncNotifier<Session?> {
 
   Future<void> signOut() async {
     final uid = state.value?.user.id;
+    await ref.read(signOutHooksProvider).run();
     await _repo.logout();
     if (uid != null) {
       await ref
