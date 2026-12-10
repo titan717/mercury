@@ -33,6 +33,12 @@ abstract final class AppConfig {
   /// Custom URL scheme for deep links and the mobile OAuth redirect.
   static const scheme = 'mercury';
 
+  static String get termsUrl => '$webUrl/legal/terms';
+  static String get privacyUrl => '$webUrl/legal/privacy';
+  static String get legalUrl => '$webUrl/legal';
+  static String get downloadUrl => '$webUrl/download';
+  static String get forgotUrl => '$webUrl/forgot';
+
   static String get apiBase => apiUrl.replaceAll(RegExp(r'/+$'), '');
 
   static String get wsBase => apiBase.replaceFirst(RegExp('^http'), 'ws');
