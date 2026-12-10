@@ -16,7 +16,7 @@ val hasReleaseKey = keystoreProps.getProperty("storeFile")?.let { rootProject.fi
 
 android {
     namespace = "gg.mercury.mercury"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

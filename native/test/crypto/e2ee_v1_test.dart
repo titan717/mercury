@@ -73,10 +73,12 @@ void main() {
         );
         expect(o.inner['text'], expected['text']);
         expect(o.replyTo, expected['reply_to']);
-        if (expected['attachments'] != null)
+        if (expected['attachments'] != null) {
           expect(o.inner['attachments'], expected['attachments']);
-        if (expected['mentions'] != null)
+        }
+        if (expected['mentions'] != null) {
           expect(o.mentions, expected['mentions']);
+        }
       }
       for (final r in (m['not'] as List).cast<String>()) {
         expect(
