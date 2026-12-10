@@ -188,8 +188,9 @@ void main() {
     api.on('GET', '/v1/conversations/c1/messages', (o) {
       final before = o.queryParameters['before'] as String?;
       pages.add(before);
-      if (before == null)
+      if (before == null) {
         return [for (var i = 59; i >= 10; i--) msg('m$i', 't$i', min: i)];
+      }
       return [for (var i = 9; i >= 0; i--) msg('m$i', 't$i', min: i)];
     });
     expect(await sync.loadPage('c1'), isTrue);

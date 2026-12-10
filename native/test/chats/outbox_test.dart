@@ -127,11 +127,12 @@ void main() {
     var reject = true;
     api.on('POST', '/v1/conversations/c1/messages', (o) {
       final b = o.data as Map<String, dynamic>;
-      if (reject)
+      if (reject) {
         return FakeReply(403, {
           'error': 'friends_only',
           'message': 'Add them as a friend first',
         });
+      }
       return FakeReply(
         201,
         serverMsg(

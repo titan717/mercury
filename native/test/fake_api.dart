@@ -29,12 +29,13 @@ class FakeAdapter implements HttpClientAdapter {
   ) async {
     calls.add(o);
     final h = routes['${o.method} ${o.path}'];
-    if (h == null)
+    if (h == null) {
       return ResponseBody.fromString(
         '{"error":"not_found"}',
         404,
         headers: _json,
       );
+    }
     final r = h(o);
     final reply = r is FakeReply ? r : FakeReply(200, r);
     return ResponseBody.fromString(
