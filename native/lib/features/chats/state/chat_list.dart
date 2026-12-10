@@ -134,3 +134,31 @@ class ChatFilterState extends Notifier<ChatFilter> {
   ChatFilter build() => ChatFilter.all;
   void set(ChatFilter f) => state = f;
 }
+
+/// Which chats are end-to-end encrypted from this device: DMs/groups where
+/// this device holds the key and every member has published one.
+final e2eChatsProvider = FutureProvider<Map<String, bool>>((ref) async {
+  final s = ref.watch(chatSessionProvider);
+  final items = ref.watch(chatItemsProvider).value ?? const <ChatItem>[];
+  ref.watch(e2eStateProvider);
+  if (s == null || !s.e2ee.isReady) {
+    return {for (final i in items) i.chat.id: false};
+  }
+  final ids = {for (final i in items.where((i) => i.canBeE2e)) ...i.members};
+  try {
+    await s.e2ee.fetchPeers(ids);
+  } on Object {
+    // offline: use what we know
+  }
+  return {
+    for (final i in items)
+      i.chat.id:
+          i.canBeE2e &&
+          i.members.isNotEmpty &&
+          i.members.every((m) => s.e2ee.peer(m) != null),
+  };
+});
+
+final currentUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(currentUserProvider)?.id,
+);

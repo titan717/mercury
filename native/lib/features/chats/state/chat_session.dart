@@ -242,3 +242,16 @@ final e2eStateProvider = StreamProvider<E2eState>((ref) {
   });
   return ctl.stream;
 });
+
+final presenceProvider = StreamProvider<Map<String, bool>>((ref) {
+  final s = ref.watch(chatSessionProvider);
+  if (s == null) return Stream.value(const {});
+  final ctl = StreamController<Map<String, bool>>();
+  ctl.add(s.sync.presenceNow);
+  final sub = s.sync.presence.listen(ctl.add);
+  ref.onDispose(() {
+    unawaited(sub.cancel());
+    unawaited(ctl.close());
+  });
+  return ctl.stream;
+});
