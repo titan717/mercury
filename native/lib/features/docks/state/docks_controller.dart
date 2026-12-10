@@ -67,6 +67,19 @@ class DocksController extends AsyncNotifier<List<Dock>> {
     return state.value!.firstWhere((d) => d.id == dockId);
   }
 
+  Future<Dock> joinByCode(String code) async {
+    final r = await ref
+        .read(apiClientProvider)
+        .post<Map<String, dynamic>>(
+          '/v1/docks/join-by-code',
+          body: {'invite_code': code.trim()},
+        );
+    final d = Dock.fromJson(r);
+    await refresh();
+    await ref.read(chatSessionProvider)?.sync.refreshChats();
+    return d;
+  }
+
   Future<void> leave(String dockId) async {
     await ref.read(apiClientProvider).post<dynamic>('/v1/docks/$dockId/leave');
     await refresh();
