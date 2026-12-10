@@ -76,7 +76,7 @@ class HomeShell extends ConsumerWidget {
     };
 
     Widget? chatPane({required bool withBack}) =>
-        chatId == null || (chatItem?.isAi ?? false)
+        chatId == null || (chatItem?.isAi ?? false) || tab == HomeTab.ai
         ? null
         : ChatPage(
             chatId: chatId!,
@@ -114,6 +114,17 @@ class HomeShell extends ConsumerWidget {
             ],
           ],
         ),
+      );
+    }
+
+    // Phone: an AI chat takes the whole screen too.
+    if (effectiveTab == HomeTab.ai && chatId != null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.go('/ai');
+        },
+        child: AiPage(chatId: chatId, onBack: () => context.go('/ai')),
       );
     }
 
