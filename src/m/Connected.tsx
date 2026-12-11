@@ -259,7 +259,7 @@ export function MeMenu({
 
 /* ---------- Home: make it yours ---------- */
 
-export function ProfileNudge() {
+export function ProfileNudge({ hideWhenDone = false }: { hideWhenDone?: boolean } = {}) {
   const user = useSession((s) => s.user);
   const nav = useNavigate();
   const reduce = useReducedMotion();
@@ -285,6 +285,7 @@ export function ProfileNudge() {
   ];
   const done = steps.filter((s) => s.done).length;
   const all = done === steps.length;
+  if (all && hideWhenDone) return null;
   const r = 15;
   const c = 2 * Math.PI * r;
   return (

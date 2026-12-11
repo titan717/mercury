@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useShallow } from "zustand/react/shallow";
@@ -9,13 +9,17 @@ import { useNotifications } from "../stores/notifications";
 import { useChangelog } from "../lib/changelog";
 import { useFlags } from "../lib/flags";
 import { useAiChats, assistantText, type AiChat, type AssistantItem } from "../lib/ai/chats";
-import { useAiRuns } from "../lib/ai/runner";
+import { sendMessage, useAiRuns } from "../lib/ai/runner";
+import { TOOLKIT_PROMPTS } from "../lib/ai/toolkit";
 import { Avatar, shortWhen, useTitle } from "./kit";
 import { DockGlyph } from "./Docks";
 import { useMx } from "./state";
 import { ProfileNudge } from "./Connected";
 import { Px, type PxName } from "./px";
 import island from "../assets/island.webp";
+import "./home.css";
+
+const PROMPT_ICON: Record<string, PxName> = { research: "search", docks: "people", unread: "chat", "new-dock": "plus" };
 
 function partOfDay(h: number) {
   if (h < 5) return "Still up";
@@ -57,7 +61,7 @@ const rise = {
 };
 
 export function HomeScreen() {
-  useTitle("Home · Mercury");
+  useTitle("Home");
   const nav = useNavigate();
   const reduce = useReducedMotion();
   const mx = useMx();
@@ -75,14 +79,26 @@ export function HomeScreen() {
     void useChangelog.getState().load();
   }, []);
 
+  const [draft, setDraft] = useState("");
+  const ask = (text: string) => {
+    const t = text.trim();
+    if (!t) return;
+    const id = useAiChats.getState().create();
+    setDraft("");
+    nav(`/ai/${id}`);
+    void sendMessage(id, t);
+  };
+
   const recent = useMemo(
     () =>
       Object.values(conversations)
         .filter((c) => c.kind !== "channel" || c.unread_count > 0)
-        .sort((a, b) =>
-          (b.last_message?.created_at ?? b.created_at).localeCompare(a.last_message?.created_at ?? a.created_at),
+        .sort(
+          (a, b) =>
+            Number(b.unread_count > 0) - Number(a.unread_count > 0) ||
+            (b.last_message?.created_at ?? b.created_at).localeCompare(a.last_message?.created_at ?? a.created_at),
         )
-        .slice(0, 4),
+        .slice(0, 5),
     [conversations],
   );
   const unread = useMemo(
@@ -174,6 +190,46 @@ export function HomeScreen() {
                   ))}
                 </ul>
               )}
+              {flags.ai ? (
+                <form
+                  className="ask"
+                  role="search"
+                  aria-label="Ask Grace"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    ask(draft);
+                  }}
+                >
+                  <Px name="spark" size={15} />
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Ask Grace anything"
+                    aria-label="Ask Grace"
+                    enterKeyHint="send"
+                    maxLength={2000}
+                  />
+                  <button type="submit" className="m-btn m-btn-primary" disabled={!draft.trim()}>
+                    Ask
+                  </button>
+                </form>
+              ) : null}
+              <div className="hello-actions">
+                <button type="button" className="chip-btn" onClick={mx.openCompose}>
+                  <Px name="compose" size={13} /> New message
+                </button>
+                {flags.ai &&
+                  TOOLKIT_PROMPTS.map((p) => (
+                    <button key={p.id} type="button" className="chip-btn" onClick={() => ask(p.prompt)}>
+                      <Px name={PROMPT_ICON[p.id] ?? "spark"} size={13} /> {p.label}
+                    </button>
+                  ))}
+                {flags.docks && !flags.ai && (
+                  <button type="button" className="chip-btn" onClick={() => nav("/docks")}>
+                    <Px name="people" size={13} /> Find a dock
+                  </button>
+                )}
+              </div>
             </div>
             <motion.img
               src={island}
@@ -186,53 +242,11 @@ export function HomeScreen() {
             />
           </motion.section>
 
-          <motion.div className="quick" variants={rise} initial="hidden" animate="show" custom={i++}>
-            <button type="button" className="quick-tile" onClick={mx.openCompose}>
-              <span className="cube" data-tone="lilac">
-                <Px name="compose" size={18} />
-              </span>
-              <b>New message</b>
-              <span>Write to a person or a group</span>
-            </button>
-            {flags.ai && (
-              <button type="button" className="quick-tile" onClick={() => nav("/ai")}>
-                <span className="cube" data-tone="sky">
-                  <Px name="spark" size={18} />
-                </span>
-                <b>Ask an agent</b>
-                <span>Describe a task, review the plan</span>
-              </button>
-            )}
-            {flags.docks && (
-              <button type="button" className="quick-tile" onClick={() => nav("/docks")}>
-                <span className="cube" data-tone="mint">
-                  <Px name="people" size={18} />
-                </span>
-                <b>Find a dock</b>
-                <span>Spaces for your teams and friends</span>
-              </button>
-            )}
-          </motion.div>
-
-          {flags.ai && (
-            <motion.section className="panel run-panel" variants={rise} initial="hidden" animate="show" custom={i++}>
-              <header className="panel-head">
-                <h2>{focus && live[focus.id] ? "Building now" : "Latest agent run"}</h2>
-                {runs.length > 1 && (
-                  <Link to="/ai" className="panel-more">
-                    All runs <Px name="arrow" size={11} />
-                  </Link>
-                )}
-              </header>
-              {focus ? <RunCard chat={focus} live={!!live[focus.id]} /> : <RunEmpty />}
-            </motion.section>
-          )}
-
           <motion.section className="panel" variants={rise} initial="hidden" animate="show" custom={i++}>
             <header className="panel-head">
-              <h2>Pick up where you left off</h2>
+              <h2>{unread ? "Unread first" : "Pick up where you left off"}</h2>
               <Link to="/chats" className="panel-more">
-                Messages <Px name="arrow" size={11} />
+                All messages <Px name="arrow" size={11} />
               </Link>
             </header>
             {recent.length ? (
@@ -271,11 +285,25 @@ export function HomeScreen() {
               </div>
             )}
           </motion.section>
+          {flags.ai && focus && (live[focus.id] || pendingApprovals(focus) > 0) && (
+            <motion.section className="panel run-panel" variants={rise} initial="hidden" animate="show" custom={i++}>
+              <header className="panel-head">
+                <h2>{live[focus.id] ? "Working now" : "Waiting on you"}</h2>
+                {runs.length > 1 && (
+                  <Link to="/ai" className="panel-more">
+                    All runs <Px name="arrow" size={11} />
+                  </Link>
+                )}
+              </header>
+              <RunCard chat={focus} live={!!live[focus.id]} />
+            </motion.section>
+          )}
+
         </div>
 
         <aside className="home-rail" aria-label="At a glance">
           <motion.div variants={rise} initial="hidden" animate="show" custom={0}>
-            <ProfileNudge />
+            <ProfileNudge hideWhenDone />
           </motion.div>
           {flags.ai && runs.length > 0 && (
             <motion.section className="panel" variants={rise} initial="hidden" animate="show" custom={1}>
@@ -349,7 +377,7 @@ export function HomeScreen() {
           {changelog && (
             <motion.section className="panel news" variants={rise} initial="hidden" animate="show" custom={3}>
               <header className="panel-head">
-                <h2>New this week</h2>
+                <h2>What's new</h2>
                 <span className="m-mono m-faint">{changelog.version}</span>
               </header>
               <Link to="/changelog" className="news-body">
@@ -414,25 +442,6 @@ function RunCard({ chat, live }: { chat: AiChat; live: boolean }) {
           <Px name="arrow" size={12} />
         </Link>
       </div>
-    </div>
-  );
-}
-
-function RunEmpty() {
-  return (
-    <div className="run run-empty">
-      <div className="segs" aria-hidden>
-        {Array.from({ length: 7 }, (_, k) => (
-          <i key={k} data-ghost style={{ animationDelay: `${k * 60}ms` }} />
-        ))}
-      </div>
-      <p>
-        Agents work in the open here. Give one a task, read its plan, and approve each change
-        before it touches your code.
-      </p>
-      <Link to="/ai" className="m-btn m-btn-primary">
-        Start a run <Px name="arrow" size={12} />
-      </Link>
     </div>
   );
 }

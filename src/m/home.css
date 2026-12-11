@@ -1,0 +1,81 @@
+/* Home v0.7: a compact hero with an ask bar and one-tap toolkit prompts. */
+@scope (.mx) to (.legacy) {
+  :scope .home .hello-card {
+    min-height: 0;
+    padding: 26px 22px 24px 30px;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 220px);
+  }
+  :scope .home .hello-island { max-width: 220px; margin: -10px -4px -16px 0; }
+  :scope .home .hello-card h1 { font-size: clamp(26px, 2.8vw, 34px); }
+  :scope .home .hello-line { margin-top: 8px; }
+  :scope .home .hello-pills { margin-top: 14px; }
+  :scope .ask {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    max-width: 560px;
+    min-height: 50px;
+    padding: 5px 5px 5px 16px;
+    border-radius: 16px;
+    background: rgba(var(--hi), 0.92);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 1px 0 rgba(var(--hi), 0.9) inset, 0 10px 24px -18px rgba(60, 44, 140, 0.55);
+    color: var(--violet-deep);
+    transition: border-color 0.15s, box-shadow 0.2s;
+  }
+  :scope .ask:focus-within {
+    border-color: var(--ember);
+    box-shadow: 0 0 0 3px var(--ember-tint), 0 10px 24px -18px rgba(60, 44, 140, 0.55);
+  }
+  :scope .ask input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  :scope .ask input::placeholder { color: var(--ink-3); }
+  :scope .ask .m-btn { min-height: 40px; padding: 0 18px; border-radius: 12px; }
+  :scope .ask .m-btn:disabled { opacity: 0.5; cursor: default; }
+  :scope .hello-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  :scope .chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: rgba(var(--hi), 0.7);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: transform 0.2s var(--spring), background 0.15s, color 0.15s;
+  }
+  :scope .chip-btn:hover { background: rgba(var(--hi), 1); color: var(--violet-deep); transform: translateY(-1px); }
+  :scope .chip-btn:active { transform: scale(0.97); }
+  :scope .chip-btn:focus-visible, :scope .ask .m-btn:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+  }
+  @media (max-width: 720px) {
+    :scope .home .hello-card { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
+    :scope .home .hello-island { display: none; }
+    :scope .ask { max-width: none; }
+    :scope .hello-actions { flex-wrap: nowrap; overflow-x: auto; margin-right: -18px; padding-right: 18px; scrollbar-width: none; }
+    :scope .chip-btn { flex: none; }
+  }
+}
+:root[data-mx-theme="dark"] .mx .ask { background: rgba(20, 18, 32, 0.7); }
+:root[data-mx-theme="dark"] .mx .chip-btn { background: rgba(255, 255, 255, 0.06); color: var(--ink-2); }
