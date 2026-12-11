@@ -371,6 +371,13 @@ class AiChatsController extends AsyncNotifier<List<AiChat>> {
           case 'reasoning':
             reasoning.write(ev.delta);
             paint();
+          case 'activity':
+            final label = ev.data['label'] as String?;
+            if (label != null && label.isNotEmpty) {
+              if (reasoning.isNotEmpty) reasoning.write('\n');
+              reasoning.write(label);
+              paint();
+            }
           case 'error':
             failure =
                 (ev.data['message'] as String?) ??

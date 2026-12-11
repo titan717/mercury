@@ -65,6 +65,7 @@ class AiClient {
     required List<AiTurn> messages,
     String? key,
     CancelToken? cancel,
+    bool web = true,
   }) async* {
     final Response<ResponseBody> res;
     try {
@@ -75,8 +76,10 @@ class AiClient {
           'model': model,
           'effort': {'level': effort.name, 'maxSteps': effort.steps},
           'messages': messages.map((m) => m.toJson()).toList(),
-          'agent_mode': false,
-          'tools_enabled': {'github': false, 'secrets': false},
+          // Agent toolkit: native chats get the server's web tools (search, read a page,
+          // deep research). None of them change anything, so no approval round-trips.
+          'agent_mode': web,
+          'tools_enabled': {'github': false, 'secrets': false, 'web': web},
           'auto_approve': false,
         },
         cancelToken: cancel,
