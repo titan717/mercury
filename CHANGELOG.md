@@ -2,6 +2,23 @@
 
 <!-- Generated from src/shared/changelog.json by `npm run changelog`. Edit the JSON, not this file. -->
 
+## Mercury v0.7
+
+**An agent that can look things up.** Grace gets a toolkit: web search, deep research with cited sources and Dock actions, each with its own On, Ask or Off switch. Home is simpler, legal pages scroll again, and Mercury now has native apps.
+
+### New
+- **Agent toolkit**: Every tool Grace can use is now in one list in Agent settings, grouped by what it touches. Set each one to On, Ask or Off. Anything that changes something always asks you first.
+- **Web search and deep research**: Ask Grace to research a topic and she runs several searches in parallel, reads the best pages and writes a report with numbered sources you can open. Only your search words leave Mercury, and there's an hourly limit per person.
+- **Dock tools**: Ask Grace to list your Docks, create one, rename it, add a channel or make an invite link. She shows you exactly what will change before she does it.
+- **Native apps**: Mercury for Android, Windows, macOS and iOS, built in Flutter with no web views. Get them from the download page.
+
+### Better
+- **A new Home**: Ask Grace straight from Home, or tap a ready-made prompt like "List my Docks" or "Research with sources". Unread chats come first, and there are no more placeholder cards.
+- **Easier to use**: Clearer labels, larger tap targets, visible focus rings, plain-text previews in the runs list, and a profile card that goes away once your profile is done.
+
+### Fixed
+- **Legal pages scroll again**: The Terms, Privacy and other legal pages, and the download page, now scroll on every screen size. Page titles no longer say Mercury twice.
+
 ## Mercury v0.6
 
 **Chat that keeps up with you.** Swipe to reply, hold for reactions, @mentions, photos and GIFs from a new + menu, and agents that can actually do things in Mercury, with a model switcher and memory.

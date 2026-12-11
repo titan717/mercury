@@ -45,8 +45,8 @@ describe("chat rich text", () => {
 });
 
 describe("changelog", () => {
-  it("has no dates and a v0.6 entry first", () => {
-    expect(CHANGELOG_ENTRIES[0].version).toBe("0.6");
+  it("has no dates and a v0.7 entry first", () => {
+    expect(CHANGELOG_ENTRIES[0].version).toBe("0.7");
     expect(JSON.stringify(CHANGELOG_ENTRIES)).not.toMatch(/"date"/);
   });
   it("marks entries newer than the last one opened", () => {
