@@ -129,6 +129,17 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
     return;
   }
 
+  // Demo toolkit: "list my docks" runs the real app tool; "research …" runs a cited report.
+  if (body.agent_mode && /\b(list|show)\s+(all\s+)?my\s+docks?\b/i.test(lastUser)) {
+    yield* demoListDocks(signal);
+    return;
+  }
+  const research = lastUser.match(/^(?:please\s+)?(?:do\s+)?(?:deep\s+)?research\s+(?:the\s+latest\s+on\s+|on\s+|about\s+)?(.{3,200}?)(?:\s+and\s+write.*|\s+with\s+sources.*)?[.?!]*$/i);
+  if (body.agent_mode && research && body.tools_enabled.web !== false && !(body.disabled_tools ?? []).includes("deep_research")) {
+    yield* demoResearch(research[1].trim(), signal);
+    return;
+  }
+
   const greeting = GREETING.test(lastUser);
   if (!greeting && lastUser.length > 12) {
     // p21: a short "Searching the web…" activity before the answer.
@@ -218,5 +229,83 @@ export async function* mockChatStream(body: AiChatRequest, signal: AbortSignal):
     }
   }
 
+  yield { type: "done", reason: signal.aborted ? "stopped" : "complete" };
+}
+
+async function* say(text: string, signal: AbortSignal): AsyncGenerator<AiStreamEvent> {
+  for (const w of text.split(/(\s+)/)) {
+    if (signal.aborted) return;
+    if (w) yield { type: "text", delta: w };
+    if (w.trim()) await sleep(10, signal);
+  }
+}
+
+async function* demoListDocks(signal: AbortSignal): AsyncGenerator<AiStreamEvent> {
+  const { runAppTool } = await import("../../lib/ai/appTools");
+  const callId = uuid();
+  yield { type: "step", step: 1, max_steps: 4 };
+  yield { type: "tool_call", call_id: callId, name: "list_docks", args: {}, writes: false };
+  yield { type: "activity", label: "Checking your Docks…" };
+  const result = (await runAppTool("list_docks", {}).catch((e: Error) => ({ error: e.message }))) as
+    | { name: string; handle?: string; channels: { name: string }[] }[]
+    | { error: string };
+  yield { type: "tool_result", call_id: callId, name: "list_docks", result };
+  const text = Array.isArray(result)
+    ? result.length
+      ? `You're in ${result.length} Dock${result.length === 1 ? "" : "s"}:\n\n${result
+          .map((d) => `- **${d.name}**${d.handle ? ` (@${d.handle})` : ""}: ${d.channels.map((c) => c.name).join(", ") || "no channels yet"}`)
+          .join("\n")}\n\nWant me to rename one, add a channel or make an invite link?`
+      : "You aren't in any Docks yet. Want me to create a private one?"
+    : `I couldn't load your Docks: ${result.error}`;
+  yield* say(text, signal);
+  yield { type: "done", reason: signal.aborted ? "stopped" : "complete" };
+}
+
+interface DemoSource { n: number; title: string; url: string; excerpt: string }
+
+/** Demo research uses Wikipedia's public search (CORS-enabled), so sources are real links. */
+async function wikiSources(q: string): Promise<DemoSource[]> {
+  try {
+    const r = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=5&srsearch=${encodeURIComponent(q)}`,
+    );
+    const j = (await r.json()) as { query?: { search?: { title: string; snippet: string }[] } };
+    return (j.query?.search ?? []).map((x, i) => ({
+      n: i + 1,
+      title: x.title,
+      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, "_")).replace(/\(/g, "%28").replace(/\)/g, "%29")}`,
+      excerpt: x.snippet.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#0?39;/g, "'"),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function* demoResearch(question: string, signal: AbortSignal): AsyncGenerator<AiStreamEvent> {
+  const callId = uuid();
+  const queries = [question, `${question} overview`];
+  yield { type: "step", step: 1, max_steps: 6 };
+  yield { type: "tool_call", call_id: callId, name: "deep_research", args: { question, queries }, writes: false };
+  yield { type: "activity", label: "Researching across sources…" };
+  const sources = await wikiSources(question);
+  if (signal.aborted) return yield { type: "done", reason: "stopped" };
+  yield { type: "tool_result", call_id: callId, name: "deep_research", result: { question, sources } };
+  if (!sources.length) {
+    yield* say("I couldn't reach any sources just now. Try again in a moment, or narrow the question.", signal);
+    return yield { type: "done", reason: "complete" };
+  }
+  const cite = (s: DemoSource) => `[${s.n}](${s.url})`;
+  const body = [
+    `## ${question.charAt(0).toUpperCase()}${question.slice(1)}`,
+    "",
+    `This is a demo report built from ${sources.length} public sources. With a real model, Grace plans several searches, reads each page and writes the analysis.`,
+    "",
+    "### What the sources say",
+    ...sources.slice(0, 4).map((s) => `- **${s.title}**: ${s.excerpt.slice(0, 180)}${s.excerpt.length > 180 ? "…" : ""} ${cite(s)}`),
+    "",
+    "### Sources",
+    ...sources.map((s) => `${s.n}. [${s.title}](${s.url})`),
+  ].join("\n");
+  yield* say(body, signal);
   yield { type: "done", reason: signal.aborted ? "stopped" : "complete" };
 }

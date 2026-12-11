@@ -9,7 +9,7 @@ import { api } from "../api";
 import { useChat, conversationTitle } from "../../stores/chat";
 import { useSession } from "../../stores/session";
 import { useFriends } from "../../stores/friends";
-import { useDocks } from "../../stores/docks";
+import { useDocks, inviteLink } from "../../stores/docks";
 import { useAiMemory } from "./memory";
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required });
@@ -71,6 +71,38 @@ export const APP_TOOLS: AiClientTool[] = [
     name: "list_docks",
     description: "List the Docks (communities) the user is in, with their channels.",
     parameters: obj({}),
+  },
+  {
+    name: "create_dock",
+    description: "Create a new Dock (community). Public Docks are not end-to-end encrypted; private Docks are. The user approves first.",
+    parameters: obj(
+      {
+        name: str("Dock name, up to 40 characters"),
+        handle: str("Optional short handle, lowercase letters, digits and dashes"),
+        description: str("Optional one-line description"),
+        visibility: { type: "string", enum: ["public", "private"], description: "Default private" },
+      },
+      ["name"],
+    ),
+    writes: true,
+  },
+  {
+    name: "rename_dock",
+    description: "Rename a Dock or change its description. Pass the Dock id, name or handle. The user approves first.",
+    parameters: obj({ dock: str("Dock id, name or handle"), name: str("New name"), description: str("Optional new description") }, ["dock", "name"]),
+    writes: true,
+  },
+  {
+    name: "create_dock_invite",
+    description: "Make an invite link for a Dock so the user can share it. The user approves first.",
+    parameters: obj({ dock: str("Dock id, name or handle") }, ["dock"]),
+    writes: true,
+  },
+  {
+    name: "add_dock_channel",
+    description: "Add a text channel to a Dock the user manages. The user approves first.",
+    parameters: obj({ dock: str("Dock id, name or handle"), name: str("Channel name, lowercase"), topic: str("Optional topic") }, ["dock", "name"]),
+    writes: true,
   },
   {
     name: "set_status",
@@ -171,6 +203,20 @@ async function messagesOf(id: string): Promise<MessageView[]> {
   return useChat.getState().messages[id] ?? [];
 }
 
+async function resolveDock(ref: unknown) {
+  const s = String(ref ?? "").trim().replace(/^[@#]/, "").toLowerCase();
+  if (!s) throw new Error("dock is required");
+  await useDocks.getState().loadMine();
+  const all = Object.values(useDocks.getState().docks);
+  const d = all.find((x) => x.id === s) ?? all.find((x) => x.handle?.toLowerCase() === s) ?? all.find((x) => x.name.toLowerCase() === s) ??
+    all.find((x) => x.name.toLowerCase().includes(s));
+  if (!d) throw new Error(`No Dock matches "${String(ref)}". Use list_docks to see them.`);
+  return d;
+}
+
+export const slugHandle = (name: string) =>
+  name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "dock";
+
 export function navigateTo(path: string) {
   window.dispatchEvent(new CustomEvent("mercury:navigate", { detail: path }));
 }
@@ -253,6 +299,36 @@ export async function runAppTool(name: string, a: Record<string, any>): Promise<
     case "list_docks": {
       await useDocks.getState().loadMine();
       return Object.values(useDocks.getState().docks).map((d) => ({ id: d.id, name: d.name, handle: d.handle, channels: (d.channels ?? []).map((ch) => ({ id: ch.id, name: `#${ch.name}` })) }));
+    }
+    case "create_dock": {
+      const name = String(a.name ?? "").trim().slice(0, 40);
+      if (!name) throw new Error("name is required");
+      const d = await useDocks.getState().create({
+        name,
+        handle: slugHandle(String(a.handle ?? "") || name),
+        description: a.description ? String(a.description).slice(0, 200) : undefined,
+        visibility: a.visibility === "public" ? "public" : "private",
+      });
+      return { created: true, id: d.id, name: d.name, handle: d.handle, visibility: d.visibility, encrypted: d.visibility !== "public" };
+    }
+    case "rename_dock": {
+      const d = await resolveDock(a.dock);
+      const name = String(a.name ?? "").trim().slice(0, 40);
+      if (!name) throw new Error("name is required");
+      const u = await useDocks.getState().update(d.id, { name, ...(a.description != null ? { description: String(a.description).slice(0, 200) } : {}) });
+      return { renamed: true, id: u.id, from: d.name, to: u.name };
+    }
+    case "create_dock_invite": {
+      const d = await resolveDock(a.dock);
+      const code = await useDocks.getState().invite(d.id);
+      return { dock: d.name, invite_code: code, link: inviteLink(code) };
+    }
+    case "add_dock_channel": {
+      const d = await resolveDock(a.dock);
+      const name = String(a.name ?? "").trim().toLowerCase().replace(/^#/, "").replace(/[^a-z0-9-]+/g, "-").slice(0, 32);
+      if (!name) throw new Error("name is required");
+      const ch = await useDocks.getState().addChannel(d.id, name, a.topic ? String(a.topic).slice(0, 120) : undefined);
+      return { created: true, dock: d.name, channel: `#${ch.name}`, id: ch.id };
     }
     case "set_status": {
       const status = String(a.status ?? "").trim().slice(0, 80) || null;

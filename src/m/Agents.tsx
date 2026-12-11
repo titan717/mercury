@@ -1,3 +1,5 @@
+import { AgentToolkit } from "./AgentToolkit";
+import "./toolkit.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { lazy, Suspense } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -197,7 +199,7 @@ export function AgentsScreen() {
               const c = r.c;
               const l = dlive[c.id];
               const lastEv = [...c.events].reverse().find((e) => e.ev.type === "text" || e.ev.type === "user");
-              const preview = lastEv ? (lastEv.ev.type === "text" || lastEv.ev.type === "user" ? lastEv.ev.text : "") : "Empty";
+              const preview = lastEv ? plainPreview(lastEv.ev.type === "text" || lastEv.ev.type === "user" ? lastEv.ev.text : "") : "Empty";
               return (
                 <button
                   key={c.id}
@@ -251,9 +253,11 @@ export function AgentsScreen() {
                   <span className="row-sub">
                     <span className="d-run-agent">Cloud</span>{" "}
                     {last
-                      ? last.kind === "user"
-                        ? last.text
-                        : assistantText(last) || statusText(last)
+                      ? plainPreview(
+                          last.kind === "user"
+                            ? last.text
+                            : assistantText(last) || statusText(last),
+                        )
                       : "Empty"}
                   </span>
                 </span>
@@ -944,6 +948,19 @@ function AgentComposer({
   );
 }
 
+/** One readable line for run lists: Markdown, links and extra spaces removed. */
+function plainPreview(md: string, max = 110): string {
+  const t = md
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/[*_`~>]+/g, "")
+    .replace(/^\s*[-+]\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+}
+
 /* ---------- Settings ---------- */
 
 function AgentSettings({ onClose }: { onClose: () => void }) {
@@ -1038,13 +1055,14 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
       <div className="set-card">
         <div className="set-row">
           <div className="row-main">
-            <b>Ask before every tool call</b>
+            <b>Approve changes myself</b>
             <span>
-              When off, read-only tools run without asking. Writes always ask.
+              Turn off to let this session send, create and rename without
+              asking. It turns back on when you reload.
             </span>
           </div>
           <Toggle
-            label="Ask before every tool call"
+            label="Approve changes myself"
             on={!s.autoApprove}
             onChange={(v) => s.set({ autoApprove: !v })}
           />
@@ -1062,6 +1080,7 @@ function AgentSettings({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       {s.memoryEnabled && <MemoryList />}
+      <AgentToolkit />
       <p className="m-faint" style={{ margin: 0, fontSize: 12 }}>
         <Kbd>{MOD}</Kbd> <Kbd>Shift</Kbd> <Kbd>O</Kbd> starts a new run.{" "}
         <Kbd>Esc</Kbd> stops one.

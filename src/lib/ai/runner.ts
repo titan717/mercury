@@ -9,7 +9,8 @@ import { useAiMemory, memoryPrompt, proposeFact } from "./memory";
 import { getProject } from "./projects";
 import { toolLabel } from "./tools";
 import { confirmCall, postToolResult, stopRun, streamChat } from "./client";
-import { APP_TOOLS, runAppTool } from "./appTools";
+import { runAppTool } from "./appTools";
+import { toolkitRequest } from "./toolkit";
 import { USE_MOCKS as USE_MOCKS_FOR_GH } from "../../config";
 import { getServiceToken } from "./serviceToken";
 
@@ -145,6 +146,7 @@ export async function sendMessage(chatId: string, text: string) {
     .filter(Boolean)
     .join("\n\n");
 
+  const kit = toolkitRequest(s.toolModes, s.tools.web);
   const body: AiChatRequest = {
     provider: s.provider,
     model,
@@ -152,10 +154,12 @@ export async function sendMessage(chatId: string, text: string) {
     system_prompt: system || undefined,
     messages: historyOf(chatId),
     agent_mode: s.agentMode,
-    tools_enabled: { github: s.tools.github && (s.githubConnected || !!s.githubToken), secrets: s.tools.secrets },
+    tools_enabled: { github: s.tools.github && (s.githubConnected || !!s.githubToken), secrets: s.tools.secrets, web: kit.web },
+    disabled_tools: kit.disabled_tools,
+    confirm_tools: kit.confirm_tools,
     auto_approve: s.autoApprove,
     secrets_api_url: apiBase(),
-    client_tools: s.agentMode && s.tools.secrets && s.provider !== "mock" ? APP_TOOLS : undefined,
+    client_tools: s.agentMode && s.tools.secrets && s.provider !== "mock" ? kit.client_tools : undefined,
   };
 
   // Batch text deltas to one store write per animation frame.
@@ -169,7 +173,7 @@ export async function sendMessage(chatId: string, text: string) {
   };
 
   try {
-    const secretsToken = s.provider === "mock" || !s.tools.secrets ? null : await getServiceToken();
+    const secretsToken = s.provider === "mock" || (!s.tools.secrets && !kit.web) ? null : await getServiceToken();
     for await (const ev of streamChat(body, { providerKey: currentKey(s), githubToken: s.tools.github && USE_MOCKS_FOR_GH ? s.githubToken : "", secretsToken }, ctrl.signal)) {
       if (ev.type === "run") {
         const l = useAiRuns.getState().live[chatId];

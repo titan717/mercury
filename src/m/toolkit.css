@@ -1,0 +1,38 @@
+/* Agent toolkit settings: grouped tools with On / Ask / Off. */
+@scope (.mx) to (.legacy) {
+  :scope .tk { display: grid; gap: 10px; }
+  :scope .tk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  :scope .tk-head h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--ink); }
+  :scope .tk-head p, :scope .tk-blurb { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+  :scope .tk-reset {
+    font-size: 12.5px; color: var(--ember-ink); background: none; border: 0; padding: 4px 6px; border-radius: 6px; cursor: pointer;
+  }
+  :scope .tk-reset:focus-visible, :scope .tk-group summary:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  :scope .tk-group { border: 1px solid var(--line); border-radius: var(--r3); background: var(--s1); padding: 0 14px; }
+  :scope .tk-group summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
+    font-size: 13.5px; color: var(--ink); border-radius: 8px;
+  }
+  :scope .tk-group summary::-webkit-details-marker { display: none; }
+  :scope .tk-group summary::after { content: "›"; color: var(--ink-3); transition: transform 0.15s; margin-left: 4px; }
+  :scope .tk-group[open] summary::after { transform: rotate(90deg); }
+  :scope .tk-group summary span { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+  :scope .tk-group ul { list-style: none; margin: 6px 0 10px; padding: 0; }
+  :scope .tk-group li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  :scope .tk-group li.is-off { opacity: 0.55; }
+  :scope .tk-group li .row-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  :scope .tk-group li .row-main b { font-size: 13px; font-weight: 600; color: var(--ink); }
+  :scope .tk-group li .row-main span { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+  :scope .tk-perm {
+    font-style: normal; font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 99px; margin-right: 4px;
+    background: var(--s3, rgba(30, 27, 46, 0.06)); color: var(--ink-2);
+  }
+  :scope .tk-write { background: var(--ember-tint); color: var(--ember-ink); }
+  :scope .tk-seg { flex: none; }
+  :scope .tk-seg button { min-width: 42px; min-height: 30px; font-size: 12px; }
+  @media (max-width: 520px) {
+    :scope .tk-group li { flex-wrap: wrap; }
+    :scope .tk-seg { width: 100%; }
+    :scope .tk-seg button { flex: 1; }
+  }
+}

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AiProvider, Effort, EffortLevel } from "@shared";
 import { toEffort } from "./effort";
+import type { ToolMode } from "./toolkit";
 import { bestFor, findModel, modelDisplayName } from "./catalog";
 
 /** AI settings live on this device only (localStorage "secrets.ai.settings"). Keys never leave the browser except as request headers to the AI service. */
@@ -18,7 +19,9 @@ export interface AiSettingsState {
   effort: EffortLevel;
   customSteps: number;
   thinkingBudget: number;
-  tools: { github: boolean; secrets: boolean };
+  tools: { github: boolean; secrets: boolean; web: boolean };
+  /** Agent toolkit: per-tool On / Ask / Off. Missing tools use their default. */
+  toolModes: Record<string, ToolMode>;
   /** Demo mode only: kept in memory, never persisted. Real mode keeps the token on the server. */
   githubToken: string;
   /** The server holds a GitHub token for this account (real mode). */
@@ -61,7 +64,8 @@ export const useAiSettings = create<AiSettingsState>()(
       effort: "medium",
       customSteps: 12,
       thinkingBudget: 4096,
-      tools: { github: false, secrets: true },
+      tools: { github: false, secrets: true, web: true },
+      toolModes: {},
       githubToken: "",
       githubConnected: false,
       agentMode: true,
@@ -73,7 +77,7 @@ export const useAiSettings = create<AiSettingsState>()(
     }),
     {
       name: "secrets.ai.settings",
-      version: 5,
+      version: 6,
       migrate: (state, version) => {
         const s = (state ?? {}) as Partial<AiSettingsState>;
         // v4: the GitHub token no longer lives in localStorage. Hand it to the GitHub store once,
@@ -84,6 +88,9 @@ export const useAiSettings = create<AiSettingsState>()(
         const base = version < 2 ? { modelChoice: "pinned" as const } : {};
         // v5: drop retired Gemini 2.x picks so nobody is stuck on a model Google no longer serves.
         if (s.models && /^gemini-(1|2)\./.test(s.models.gemini ?? "")) s.models = { ...s.models, gemini: DEFAULT_MODELS.gemini };
+        // v6: the agent toolkit adds web tools (on by default) and per-tool modes.
+        s.tools = { github: false, secrets: true, ...(s.tools ?? {}), web: s.tools?.web ?? true };
+        s.toolModes = s.toolModes ?? {};
         return { memoryEnabled: true, bridgeSync: false, bridgeToken: "", ...base, pick: null, plan: "free", ...s } as AiSettingsState;
       },
       partialize: ({ autoApprove: _a, set: _s, githubToken: _g, ...rest }) => rest as Partial<AiSettingsState>,
