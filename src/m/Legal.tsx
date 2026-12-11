@@ -15,22 +15,24 @@ export function LegalScreen() {
   const cur = DOCS.find((d) => d.id === (doc ?? "terms"));
   useTitle(cur ? `${cur.title} · Mercury` : "Legal · Mercury");
   const body = useRef<HTMLElement>(null);
+  const page = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    page.current?.scrollTo({ top: 0 });
     body.current?.focus({ preventScroll: true });
   }, [doc]);
 
   useEffect(() => {
+    const el = page.current;
+    if (!el) return;
     const on = () => {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      setProgress(max > 0 ? Math.min(1, h.scrollTop / max) : 1);
+      const max = el.scrollHeight - el.clientHeight;
+      setProgress(max > 0 ? Math.min(1, el.scrollTop / max) : 1);
     };
     on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    el.addEventListener("scroll", on, { passive: true });
+    return () => el.removeEventListener("scroll", on);
   }, [doc]);
 
   if (!cur) return <Navigate to="/legal/terms" replace />;
@@ -38,7 +40,7 @@ export function LegalScreen() {
   const next = DOCS[(idx + 1) % DOCS.length];
 
   return (
-    <div className="mx lg-page">
+    <div className="mx lg-page" ref={page}>
       <div className="lg-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden />
       <header className="lg-top">
         <Link to={token ? "/home" : "/hello"} className="brand" aria-label="Mercury home">

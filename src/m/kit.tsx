@@ -366,7 +366,7 @@ export function dayLabel(iso: string, now = Date.now()) {
 
 export function useTitle(t: string) {
   useEffect(() => {
-    document.title = t ? `${t} · Mercury` : "Mercury";
+    document.title = !t || t === "Mercury" ? "Mercury" : t.endsWith(" · Mercury") ? t : `${t} · Mercury`;
   }, [t]);
 }
 
