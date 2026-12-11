@@ -65,6 +65,14 @@ untouched and are not part of the Flutter build.
   them the update check still offers the download page.
 - Android release builds skip AGP lint (it crashed on a plugin's Javadoc); the Dart analyzer is the gate.
 
+## 0.7.0
+
+- Version 0.7.0+2. AI chats now use the agent toolkit's web tools (web search, read a page, deep
+  research with numbered sources). They run on the server and change nothing, so the native app
+  needs no approval UI yet. Tool activity shows in the thinking panel.
+- Assumption: Dock and chat tools stay web-only for now; they need on-device decryption and an
+  approval sheet in the native app, which is the next step.
+
 ## Blockers
 
 - None. CI runner queues are slow (a full run takes about 15 minutes, newer pushes supersede
