@@ -34,7 +34,7 @@
     "@yume-chan/adb": "^2.6.4",
     "@yume-chan/adb-credential-web": "^2.1.0",
     "@yume-chan/adb-daemon-webusb": "^2.3.2",
-    "framer-motion": "^11.11.17",
+    "framer-motion": "^14.14.0",
     "lucide-react": "^0.460.0",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
